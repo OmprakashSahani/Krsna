@@ -100,8 +100,8 @@
   .hub:not([data-panel="closed"]) :is(.identityEyebrow, .identityRole, .identitySummary, .identityPhoto, .quickLinks) { display: none; }
   .hub:not([data-panel="closed"]) .identityName { color: #454549; font: 500 10px/1.6 var(--font-editorial-mono); letter-spacing: .08em; text-transform: uppercase; }
   .hub:not([data-panel="closed"]) .legend { visibility: hidden; }
-  /* With a panel open the legend hides; the pause control moves level with the name line. */
-  .hub:not([data-panel="closed"]) .motionControl { top: 13px; bottom: auto; }
+  /* With a panel open the legend hides; the pause control sits bottom-centre, mirroring the name line at the top. */
+  .hub:not([data-panel="closed"]) .motionControl { left: 50%; right: auto; bottom: 13px; transform: translateX(-50%); }
 }
 .hub:not([data-panel="closed"]) .navLabel { color: #4a4a50; }
 .hub:not([data-panel="closed"]) .navLabel[aria-expanded="true"] { color: var(--ink); }
