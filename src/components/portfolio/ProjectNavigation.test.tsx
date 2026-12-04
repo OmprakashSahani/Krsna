@@ -43,7 +43,8 @@ it.each(Object.keys(projectDetails) as ProjectSlug[])("replaces the list with %s
   expect(view.container.querySelectorAll("[data-side]")).toHaveLength(2);
   expect(view.container.querySelectorAll('[data-side][data-open="true"]')).toHaveLength(1);
   expect(view.container.querySelector("#portfolio-panel-right [data-project]")).toBeNull();
-  expect(view.container.querySelector("main")?.children).toHaveLength(3);
+  // Stage, the two side panels, and the closed introduction dialog: no extra project shell.
+  expect(Array.from(view.container.querySelector("main")!.children, child => child.tagName)).toEqual(["DIV", "ASIDE", "ASIDE", "DIALOG"]);
   expect(view.queryByRole("link", { name: `${projectDetails[slug].title} — View project` })).toBeNull();
   expect(work.querySelector("video")).toBe(video);
   expect(detail.contains(document.activeElement)).toBe(true);

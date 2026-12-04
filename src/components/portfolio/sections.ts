@@ -10,7 +10,6 @@ export const sections = [
 ] as const;
 export type SectionId = typeof sections[number]["id"];
 
-// Kṛṣṇa is a panel destination, separate from the eight visible navigation items.
-export const panelDefinitions = [...sections, { id: "krishna", label: "Kṛṣṇa", side: "right" }] as const;
+export const panelDefinitions = sections;
 export type PanelId = typeof panelDefinitions[number]["id"];
 export type PanelDefinition = { id: PanelId; label: string; side: "left" | "right"; index?: string };

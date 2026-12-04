@@ -5,6 +5,7 @@ import SearchEvalPage from "./searcheval-lab/page";
 import EvidencePatchPage from "./evidencepatch/page";
 import AboutPage from "../about/page";
 import ResumePage from "../resume/page";
+import KrishnaPage from "../krishna/page";
 
 vi.mock("next/navigation", () => ({
   permanentRedirect: (url: string) => { throw new Error(`308:${url}`); },
@@ -23,6 +24,7 @@ it.each([
   [LeRobotPage, "/?panel=work&project=lerobot-state-atlas"],
   [SearchEvalPage, "/?panel=work&project=searcheval-lab"],
   [EvidencePatchPage, "/?panel=work&project=evidencepatch"],
+  [KrishnaPage, "/"],
 ] as const)("redirects %s to its canonical panel URL", (route, url) => {
   expect(() => route()).toThrow(`308:${url}`);
 });

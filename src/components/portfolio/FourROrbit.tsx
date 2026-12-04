@@ -7,6 +7,9 @@ export const reviews = [
   ["REJECT", "what no longer serves"],
 ];
 
+// Radius of the outer review ring; it leaves a clear gap outside the optimization orbit (r = 184).
+const RADIUS = 307;
+
 export function FourROrbit() {
   return (
     <g className={styles.reviewOrbit}>
@@ -15,9 +18,9 @@ export function FourROrbit() {
         const angle = -index * 90 - 60;
         return (
           <g key={title} transform={`rotate(${angle})`}>
-            <path d="M 225 -109 A 250 250 0 0 0 130 -213" className={styles.reviewTrack} />
-            <path d="m 137 -212 -7 -1 2 7" className={styles.direction} />
-            <g transform={`translate(250 0) rotate(${-angle})`}>
+            <path d="M 276.2 -134.2 A 307 307 0 0 0 159.2 -262.5" className={styles.reviewTrack} />
+            <path d="m 168.3 -261.4 -7 -1 2 7" className={styles.direction} />
+            <g transform={`translate(${RADIUS} 0) rotate(${-angle})`}>
               <g className={styles.reviewText}>
                 <rect x="-79" y="-19" width="158" height="49" className={styles.labelGround} />
                 <text textAnchor="middle" className={styles.reviewName}>{title}</text>

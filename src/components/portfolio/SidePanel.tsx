@@ -48,12 +48,7 @@ export function SidePanel({ section, open, onClose, children }: { section: Panel
 
   return <aside ref={panel} id={`portfolio-panel-${section.side}`} className={styles.panel} data-side={section.side} data-open={open} aria-labelledby={`panel-title-${section.side}`} aria-hidden={!open} inert={!open}>
     <div className={styles.panelTop}>
-      <h2
-        id={`panel-title-${section.side}`}
-        ref={heading}
-        tabIndex={-1}
-        className={section.id === "krishna" ? styles.krishnaPanelTitle : undefined}
-      >{section.index && <><span>{section.index} /</span>{" "}</>}{section.label}</h2>
+      <h2 id={`panel-title-${section.side}`} ref={heading} tabIndex={-1}>{section.index && <><span>{section.index} /</span>{" "}</>}{section.label}</h2>
       <button type="button" onClick={onClose} aria-label={`Close ${section.label.toLowerCase()}`}><span aria-hidden="true">×</span></button>
     </div>
     <div className={styles.panelContent}>{children}</div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
 import { projectDetails, projectHref, type ProjectSlug } from "@/data/project-details";
 import { portfolioState, sectionHref } from "./navigation-state";
 import { CentralSystem } from "./CentralSystem";
@@ -14,8 +15,8 @@ import { FavoritesPanel } from "./FavoritesPanel";
 import { ResearchPanel } from "./ResearchPanel";
 import { WritingPanel } from "./WritingPanel";
 import { ContactPanel } from "./ContactPanel";
-import { KrishnaPanel } from "./KrishnaPanel";
 import { NotePanel, type NotePanelHandle } from "./NotePanel";
+import { IntroductionDialog } from "./IntroductionDialog";
 import { panelDefinitions, type PanelId, type SectionId } from "./sections";
 import styles from "./portfolio.module.css";
 
@@ -53,11 +54,10 @@ function syncPortfolioMetadata(project: ProjectSlug | null) {
 
 export function PortfolioHub() {
   const router = useRouter();
-  const routePanel = usePathname() === "/krishna" ? "krishna" : null;
   const searchParams = useSearchParams();
   const panelParams = searchParams.getAll("panel");
   const projectParams = searchParams.getAll("project");
-  const { section: active, project } = routePanel ? { section: routePanel, project: null } as const : portfolioState(
+  const { section: active, project } = portfolioState(
     panelParams.length === 1 ? panelParams[0] : undefined,
     projectParams.length === 1 ? projectParams[0] : undefined,
   );
@@ -69,6 +69,8 @@ export function PortfolioHub() {
     right: initialSide === "right" && active ? active : "favorites",
   } as Record<"left" | "right", PanelId>);
   const [paused, setPaused] = useState(false);
+  const [introductionOpen, setIntroductionOpen] = useState(false);
+  const introductionOpener = useRef<HTMLElement | null>(null);
   const note = useRef<NotePanelHandle>(null);
   const stage = useRef<HTMLDivElement>(null);
   const previousProject = useRef(project);
@@ -85,7 +87,7 @@ export function PortfolioHub() {
   function select(id: SectionId) {
     if (id === active && !project) return;
     const href = sectionHref(id);
-    if (project || routePanel) {
+    if (project) {
       router.push(href, { scroll: false });
       return;
     }
@@ -97,17 +99,28 @@ export function PortfolioHub() {
     if (active) {
       document.getElementById(`hub-${active}`)?.focus({ preventScroll: true });
     }
-    if (project || routePanel) {
+    if (project) {
       router.push("/", { scroll: false });
       return;
     }
     window.history.pushState(null, "", "/");
-  }, [active, project, routePanel, router]);
+  }, [active, project, router]);
 
   const closeProject = useCallback(() => {
     // Replacing also works for direct arrivals; Back never reopens a closed detail.
     router.replace(sectionHref("work"), { scroll: false });
   }, [router]);
+
+  function openIntroduction(opener: HTMLElement) {
+    introductionOpener.current = opener;
+    setIntroductionOpen(true);
+  }
+
+  function closeIntroduction() {
+    setIntroductionOpen(false);
+    // Return focus to whichever control opened it: the chakra or the cue.
+    (introductionOpener.current ?? document.getElementById("hub-introduction"))?.focus({ preventScroll: true });
+  }
 
   function openProject(slug: ProjectSlug) {
     if (project === slug) return;
@@ -115,8 +128,8 @@ export function PortfolioHub() {
   }
 
   useEffect(() => {
-    if (!routePanel) syncPortfolioMetadata(project);
-  }, [project, routePanel]);
+    syncPortfolioMetadata(project);
+  }, [project]);
 
   useEffect(() => {
     if (previousProject.current && !project && active === "work") {
@@ -135,15 +148,18 @@ export function PortfolioHub() {
   }, [active]);
 
   useEffect(() => {
-    if (!routePanel && searchParams.has("project") && (!project || panelParams.length !== 1 || searchParams.get("panel") !== "work")) {
+    if (searchParams.has("project") && (!project || panelParams.length !== 1 || searchParams.get("panel") !== "work")) {
       router.replace(project ? projectHref(project) : sectionHref(active), { scroll: false });
     }
-  }, [active, project, panelParams.length, routePanel, router, searchParams]);
+  }, [active, project, panelParams.length, router, searchParams]);
 
   useEffect(() => {
     if (!active) return;
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); if (project) closeProject(); else close(); }
+      // An open dialog handles its own Escape; the panel behind it stays open.
+      if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      if (project) closeProject(); else close();
     };
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
@@ -161,13 +177,26 @@ export function PortfolioHub() {
   const panels = {
     about: <AboutPanel />, resume: <ResumePanel showPreview={visited.includes("resume")} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
     favorites: <FavoritesPanel active={active === "favorites"} />, research: <ResearchPanel />, writing: <WritingPanel />,
-    contact: <ContactPanel />, note: <NotePanel ref={note} />, krishna: <KrishnaPanel />,
+    contact: <ContactPanel />, note: <NotePanel ref={note} />,
   };
 
   return <main id="main-content" className={`portfolio-home ${styles.hub}`} data-panel={active ? section.side : "closed"}>
     <div ref={stage} className={styles.stage}>
-      <div className={styles.identityNote}>Omprakash Sahani <span>/ a practice in learning</span></div>
-      <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} />
+      <div className={styles.identity}>
+        <p className={styles.identityEyebrow}>A practice in learning</p>
+        <div className={styles.identityHead}>
+          {/* Decorative: the name beside it already says who this is. */}
+          <Image className={styles.identityPhoto} src="/images/about/omprakash-r-sahani.png" alt="" width={160} height={160} sizes="80px" priority />
+          <h1 className={styles.identityName}>Omprakash Sahani</h1>
+        </div>
+        <p className={styles.identityRole}>Software engineer · ML systems</p>
+        <nav className={styles.quickLinks} aria-label="Contact">
+          <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><i className="fas fa-envelope" aria-hidden="true" /></a>
+          <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><i className="fab fa-github" aria-hidden="true" /></a>
+        </nav>
+        <p className={styles.identitySummary}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. I like building something, measuring it, finding where it breaks, and making it better.</p>
+      </div>
+      <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
       <HubNavigation active={active} onSelect={select} />
     </div>
     {(["left", "right"] as const).map(side => {
@@ -176,5 +205,6 @@ export function PortfolioHub() {
         {panelDefinitions.filter(item => item.side === side).map(item => <div key={item.id} hidden={item.id !== current.id}>{panels[item.id]}</div>)}
       </SidePanel>;
     })}
+    <IntroductionDialog open={introductionOpen} onClose={closeIntroduction} />
   </main>;
 }
