@@ -1,7 +1,7 @@
 import styles from "./portfolio.module.css";
 
-// The update rule and the loop's verbs orbit the chakra as an inscription, one on each side.
-// Text that follows the circle stays clear of the chakra and its corner brackets (r ≈ 108)
+// The update rule and the loop's verbs orbit the Moon as an inscription, one on each side.
+// Text that follows the circle stays clear of the Moon and its corner brackets (r ≈ 108)
 // at every angle. The main circle runs clockwise from the bottom, so the left, top and right
 // labels sit at 25%, 50% and 75% of it; the bottom label runs anticlockwise so it reads at rest.
 export function NoteOrbit() {

@@ -13,6 +13,7 @@ import { ResumePanel } from "./ResumePanel";
 import { WorkPanel } from "./WorkPanel";
 import { FavoritesPanel } from "./FavoritesPanel";
 import { ResearchPanel } from "./ResearchPanel";
+import { WritingPanel } from "./WritingPanel";
 import { ContactPanel } from "./ContactPanel";
 import { NotePanel, type NotePanelHandle } from "./NotePanel";
 import { IntroductionDialog } from "./IntroductionDialog";
@@ -119,7 +120,7 @@ export function PortfolioHub() {
 
   function closeIntroduction() {
     setIntroductionOpen(false);
-    // Return focus to whichever control opened it: the chakra or the cue.
+    // Return focus to whichever control opened it: the Moon or the cue.
     (introductionOpener.current ?? document.getElementById("hub-introduction"))?.focus({ preventScroll: true });
   }
 
@@ -168,7 +169,7 @@ export function PortfolioHub() {
 
   useEffect(() => {
     // Desktop panels are nonmodal. Only the covered mobile stage is inert.
-    const media = window.matchMedia("(max-width: 800px)");
+    const media = window.matchMedia("(max-width: 1000px)");
     const update = () => { if (stage.current) stage.current.inert = Boolean(active) && media.matches; };
     update();
     media.addEventListener("change", update);
@@ -177,7 +178,7 @@ export function PortfolioHub() {
 
   const panels = {
     about: <AboutPanel />, resume: <ResumePanel showPreview={visited.includes("resume")} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
-    favorites: <FavoritesPanel active={active === "favorites"} />, research: <ResearchPanel />,
+    favorites: <FavoritesPanel active={active === "favorites"} />, research: <ResearchPanel />, writing: <WritingPanel />,
     contact: <ContactPanel />, note: <NotePanel ref={note} />,
   };
 

@@ -24,7 +24,6 @@ it("redirects retired /?panel=krishna links home unless a project is named", asy
   await expect(HomePage({ searchParams: Promise.resolve({ panel: "krishna" }) })).rejects.toThrow("308:/");
   await expect(HomePage({ searchParams: Promise.resolve({ panel: "krishna", project: "searcheval-lab" }) })).resolves.toBeNull();
   await expect(HomePage({ searchParams: Promise.resolve({ panel: "about" }) })).resolves.toBeNull();
-  await expect(HomePage({ searchParams: Promise.resolve({ panel: "writing" }) })).rejects.toThrow("307:/");
 });
 
 it.each([

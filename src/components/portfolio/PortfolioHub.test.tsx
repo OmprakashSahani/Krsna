@@ -24,7 +24,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Omprakash.Sahani1206@gmail.com"])
+  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "The first post is on its way.", "Omprakash.Sahani1206@gmail.com"])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(document.querySelector('a[aria-label="LeRobot State Atlas — View project"]')?.getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
@@ -97,7 +97,7 @@ it("keeps the shared Resume dialog preview enabled by default", () => {
   expect(view.container.querySelector("a[download]")?.getAttribute("href")).toBe(preview?.getAttribute("data"));
 });
 
-it("starts with the name as the page heading, the chakra, eight section controls, and no modal", () => {
+it("starts with the name as the page heading, the Moon, eight section controls, and no modal", () => {
   const view = render(<PortfolioHub />);
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Omprakash Sahani");
   expect(view.getByText("Software engineer · ML systems")).toBeTruthy();
@@ -130,7 +130,7 @@ it.each(sections)("opens $label on its assigned side and restores focus on Escap
   }
 });
 
-it("preserves the complete About narrative and PDF actions, and hides Writing until the first post", () => {
+it("preserves the complete About narrative, PDF actions, and honest writing state", () => {
   const view = render(<PortfolioHub />);
   fireEvent.click(view.getByRole("button", { name: "01 About" }));
   const about = view.getByRole("complementary");
@@ -141,14 +141,16 @@ it("preserves the complete About narrative and PDF actions, and hides Writing un
   expect(download.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(download.hasAttribute("download")).toBe(true);
   expect(view.getByLabelText("Omprakash Sahani resume preview").getAttribute("data")).toBe(download.getAttribute("href"));
-  expect(view.queryByRole("button", { name: /Writing/ })).toBeNull();
-  expect(view.getAllByRole("button", { name: /^0[1-7] / }).map(button => button.getAttribute("aria-label"))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Contact", "07 Leave a note"]);
+  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => button.getAttribute("aria-label"))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
+  fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
+  expect(view.getByRole("heading", { name: "The first post is on its way." })).toBeTruthy();
+  expect(view.getByText("Notes on ML systems, evaluation, and what I learn while building.")).toBeTruthy();
 });
 
 it("makes only the covered mobile background inert, and restores it on close", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
-  const trigger = view.getByRole("button", { name: "06 Contact" });
+  const trigger = view.getByRole("button", { name: "07 Contact" });
   const stage = trigger.closest("nav")!.parentElement!;
   fireEvent.click(trigger);
   expect(stage.inert).toBe(true);
@@ -187,7 +189,7 @@ it("restarts Favorites at the first book after closing or switching panels", () 
   expect(view.getByRole("link", { name: /Kṛṣṇa: The Supreme Personality of Godhead/ }).getAttribute("href")).toBe("https://vedabase.io/en/library/kb/");
 });
 
-it("opens the introduction video from the chakra and closes it back to the chakra", () => {
+it("opens the introduction video from the Moon and closes it back to the Moon", () => {
   const view = render(<PortfolioHub />);
   const chakra = view.getByRole("button", { name: "Play Omprakash’s introduction video" });
   fireEvent.click(chakra);
@@ -213,7 +215,7 @@ it("opens the introduction video from the chakra and closes it back to the chakr
 
 it("opens the introduction from the legend cue and returns focus to the cue", () => {
   const view = render(<PortfolioHub />);
-  const cue = view.getByRole("button", { name: /Select the chakra · 70-sec intro/ });
+  const cue = view.getByRole("button", { name: /Select the moon · 70-sec intro/ });
   expect(cue.getAttribute("aria-controls")).toBe("introduction-dialog");
   fireEvent.click(cue);
   const dialog = view.container.querySelector("dialog#introduction-dialog")!;
@@ -257,6 +259,15 @@ it("names recent projects on the home page and opens each in Work", () => {
   expect(view.getByRole("link", { name: "EvidencePatch" }).getAttribute("href")).toBe("/?panel=work&project=evidencepatch");
   fireEvent.click(link);
   expect(window.location.search).toBe("?panel=work&project=searcheval-lab");
+});
+
+it("shows a still Moon when WebGL is unavailable, inside the introduction button", () => {
+  const view = render(<PortfolioHub />);
+  const moonButton = view.getByRole("button", { name: "Play Omprakash’s introduction video" });
+  const still = moonButton.querySelector("img");
+  expect(still?.getAttribute("src")).toContain("moon-still.png");
+  expect(still?.getAttribute("alt")).toBe("");
+  expect(moonButton.querySelector("[data-live]")?.getAttribute("data-live")).toBe("false");
 });
 
 it("puts the section links before the diagram so phones reach them first", () => {
