@@ -213,7 +213,7 @@ it("opens the introduction video from the chakra and closes it back to the chakr
 
 it("opens the introduction from the legend cue and returns focus to the cue", () => {
   const view = render(<PortfolioHub />);
-  const cue = view.getByRole("button", { name: /Select the chakra · 1-min intro/ });
+  const cue = view.getByRole("button", { name: /Select the chakra · 70-sec intro/ });
   expect(cue.getAttribute("aria-controls")).toBe("introduction-dialog");
   fireEvent.click(cue);
   const dialog = view.container.querySelector("dialog#introduction-dialog")!;
@@ -221,6 +221,39 @@ it("opens the introduction from the legend cue and returns focus to the cue", ()
   fireEvent.click(view.getByRole("button", { name: "Close introduction" }));
   if (dialog.hasAttribute("open")) { dialog.removeAttribute("open"); fireEvent(dialog, new Event("close")); }
   expect(document.activeElement).toBe(cue);
+});
+
+it("keeps the introduction open when a drag on the video ends on the backdrop", () => {
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Play Omprakash’s introduction video" }));
+  const dialog = view.container.querySelector("dialog#introduction-dialog")!;
+  fireEvent.pointerDown(dialog.querySelector("video")!);
+  fireEvent.click(dialog);
+  expect(dialog.hasAttribute("open")).toBe(true);
+  // A press that starts and ends on the backdrop still closes it.
+  fireEvent.pointerDown(dialog);
+  fireEvent.click(dialog);
+  if (dialog.hasAttribute("open")) { dialog.removeAttribute("open"); fireEvent(dialog, new Event("close")); }
+  expect(view.container.querySelector("dialog video")).toBeNull();
+});
+
+it("closes the introduction with Escape where native modal dialogs are missing", () => {
+  setTestUrl("/?panel=about");
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Play Omprakash’s introduction video" }));
+  const dialog = view.container.querySelector("dialog#introduction-dialog")! as HTMLDialogElement;
+  if (typeof dialog.showModal === "function") return; // native dialogs handle Escape themselves
+  expect(document.activeElement).toBe(view.getByRole("button", { name: "Close introduction" }));
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(dialog.hasAttribute("open")).toBe(false);
+  expect(window.location.search).toBe("?panel=about");
+});
+
+it("keeps the motion control outside the legend so a panel cannot hide it", () => {
+  setTestUrl("/?panel=about");
+  const view = render(<PortfolioHub />);
+  const control = view.getByRole("button", { name: /Pause motion/ });
+  expect(control.closest('[class*="legend"]')).toBeNull();
 });
 
 it("lets Escape close the introduction without closing an open panel behind it", () => {

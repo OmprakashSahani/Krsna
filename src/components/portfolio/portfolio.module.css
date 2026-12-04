@@ -67,7 +67,7 @@
 .instrument[data-paused="true"] :is(.noteOrbit, .optimization, .optimizationText, .reviewOrbit, .reviewText) { animation-play-state: paused; }
 @keyframes orbit { to { transform: rotate(360deg); } }
 .mobileReview { display: none; }
-.legend { position: absolute; right: var(--edge); bottom: var(--edge); width: var(--side); color: #454549; font: 500 11px/1.65 var(--font-editorial-mono); text-align: right; }
+.legend { position: absolute; right: var(--edge); bottom: calc(var(--edge) + 30px); width: var(--side); color: #454549; font: 500 11px/1.65 var(--font-editorial-mono); text-align: right; }
 .legend p { margin: 0; }
 .legend .introductionCue { display: block; width: 100%; margin: 0 0 10px; padding: 0 0 9px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); font: 500 12px/1.5 var(--font-editorial-mono); text-align: inherit; }
 .legend .introductionCue:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
@@ -76,7 +76,7 @@
 .legend .legendLoop { margin-top: 4px; color: var(--ink); }
 .captionMark { position: relative; margin-right: 5px; color: transparent; }
 .captionMark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; background: var(--accent); transform: translate(-50%, -50%); }
-.motionControl { margin-top: 4px; padding: 6px 0; border: 0; background: transparent; color: var(--muted) !important; font: 10.5px/1.6 var(--font-editorial-mono); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.motionControl { position: absolute; right: var(--edge); bottom: var(--edge); margin: 0; padding: 6px 0; border: 0; background: transparent; color: var(--muted) !important; font: 10.5px/1.6 var(--font-editorial-mono); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .navigation { position: absolute; inset: 0; pointer-events: none; }
 .navLabel { position: absolute; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: #141416; font: 600 12px/1.5 var(--font-editorial-mono); letter-spacing: .035em; text-transform: uppercase; white-space: nowrap; pointer-events: auto; transform: translateX(0); transition: left var(--composition-duration) var(--composition-ease), top var(--composition-duration) var(--composition-ease), transform var(--composition-duration) var(--composition-ease), color var(--composition-duration) var(--composition-ease); }
 .navIndex { color: var(--accent); font-size: 10px; font-weight: 500; }
@@ -100,6 +100,8 @@
   .hub:not([data-panel="closed"]) :is(.identityEyebrow, .identityRole, .identitySummary, .identityPhoto, .quickLinks) { display: none; }
   .hub:not([data-panel="closed"]) .identityName { color: #454549; font: 500 10px/1.6 var(--font-editorial-mono); letter-spacing: .08em; text-transform: uppercase; }
   .hub:not([data-panel="closed"]) .legend { visibility: hidden; }
+  /* With a panel open the legend hides; the pause control moves level with the name line. */
+  .hub:not([data-panel="closed"]) .motionControl { top: 13px; bottom: auto; }
 }
 .hub:not([data-panel="closed"]) .navLabel { color: #4a4a50; }
 .hub:not([data-panel="closed"]) .navLabel[aria-expanded="true"] { color: var(--ink); }
@@ -155,6 +157,7 @@
 
   .legend { position: static; width: min(100%, 470px); margin: 4px auto 30px; text-align: center; }
   .legend .introductionCue { font-size: 13px; }
+  .motionControl { position: static; display: block; margin: -26px auto 30px; }
   .navigation { position: static; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; width: min(100%, 470px); margin: auto; }
   .hub[data-panel] .navLabel:nth-child(n) { position: static; transform: none; transition: none; justify-content: flex-start; gap: 8px; min-height: 52px; border-bottom: 1px solid #d4d1c7; white-space: normal; text-align: left; font-size: 10px; }
   .hub[data-panel] .navMarker { display: none; }

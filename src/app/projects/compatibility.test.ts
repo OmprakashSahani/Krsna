@@ -6,6 +6,7 @@ import EvidencePatchPage from "./evidencepatch/page";
 import AboutPage from "../about/page";
 import ResumePage from "../resume/page";
 import KrishnaPage from "../krishna/page";
+import HomePage from "../(portfolio)/page";
 
 vi.mock("next/navigation", () => ({
   permanentRedirect: (url: string) => { throw new Error(`308:${url}`); },
@@ -17,6 +18,12 @@ it.each([
   [ResumePage, "/?panel=resume"],
 ] as const)("preserves the temporary compatibility redirect for %s", (route, url) => {
   expect(() => route()).toThrow(`307:${url}`);
+});
+
+it("redirects retired /?panel=krishna links home unless a project is named", async () => {
+  await expect(HomePage({ searchParams: Promise.resolve({ panel: "krishna" }) })).rejects.toThrow("308:/");
+  await expect(HomePage({ searchParams: Promise.resolve({ panel: "krishna", project: "searcheval-lab" }) })).resolves.toBeNull();
+  await expect(HomePage({ searchParams: Promise.resolve({ panel: "about" }) })).resolves.toBeNull();
 });
 
 it.each([

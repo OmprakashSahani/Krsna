@@ -9,13 +9,20 @@ import styles from "./IntroductionDialog.module.css";
 export function IntroductionDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  // A drag that starts on the video (e.g. its seek bar) and ends on the backdrop must not close it.
+  const pressStartedOnBackdrop = useRef(false);
 
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (open && !element.open) {
       if (typeof element.showModal === "function") element.showModal();
-      else element.setAttribute("open", "");
+      else {
+        // Without native modal support, open it and move focus in so the Escape handler below works.
+        element.setAttribute("open", "");
+        closeButton.current?.focus();
+      }
       // The click that opened the dialog allows playback with sound.
       video.current?.play?.()?.catch(() => {});
     } else if (!open && element.open) {
@@ -37,10 +44,21 @@ export function IntroductionDialog({ open, onClose }: { open: boolean; onClose: 
       className={styles.dialog}
       aria-label="Omprakash Sahani’s introduction video"
       onClose={onClose}
-      onClick={event => { if (event.target === event.currentTarget) requestClose(); }}
+      onPointerDown={event => { pressStartedOnBackdrop.current = event.target === event.currentTarget; }}
+      onClick={event => {
+        if (event.target === event.currentTarget && pressStartedOnBackdrop.current) requestClose();
+        pressStartedOnBackdrop.current = false;
+      }}
+      onKeyDown={event => {
+        // Native modal dialogs close on Escape themselves; the fallback needs this.
+        if (event.key === "Escape" && typeof dialog.current?.showModal !== "function") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
     >
       {/* Video only: the close button sits just outside its top-right corner. */}
-      <button type="button" className={styles.close} aria-label="Close introduction" onClick={requestClose}>
+      <button ref={closeButton} type="button" className={styles.close} aria-label="Close introduction" onClick={requestClose}>
         <span aria-hidden="true">×</span>
       </button>
       {open && (
