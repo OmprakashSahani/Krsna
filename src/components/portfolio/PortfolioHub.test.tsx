@@ -12,7 +12,7 @@ import { ResumeDownloadDialog } from "@/components/ResumeDownloadDialog";
 beforeEach(() => { setTestUrl("/"); vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-it.each(["invalid", "__proto__", "about&panel=resume", "krishna&panel=krishna", "krishna&panel=about", "about&panel=krishna"])("ignores malformed or repeated panel values: %s", panel => {
+it.each(["invalid", "krishna", "__proto__", "about&panel=resume", "krishna&panel=krishna", "krishna&panel=about", "about&panel=krishna"])("ignores malformed or repeated panel values: %s", panel => {
   setTestUrl(`/?panel=${panel}`);
   const view = render(<PortfolioHub />);
   expect(view.queryByRole("complementary")).toBeNull();
@@ -97,10 +97,13 @@ it("keeps the shared Resume dialog preview enabled by default", () => {
   expect(view.container.querySelector("a[download]")?.getAttribute("href")).toBe(preview?.getAttribute("data"));
 });
 
-it("starts with a stable Krsna link, eight section controls, and no modal", () => {
+it("starts with the name as the page heading, the chakra, eight section controls, and no modal", () => {
   const view = render(<PortfolioHub />);
-  expect(view.getByRole("link", { name: "Kṛṣṇa — open the Kṛṣṇa panel" }).getAttribute("href")).toBe("/krishna");
-  expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Krsna");
+  expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Omprakash Sahani");
+  expect(view.getByText("Software engineer · ML systems")).toBeTruthy();
+  expect(view.getByRole("button", { name: "Play Omprakash’s introduction video" }).getAttribute("aria-haspopup")).toBe("dialog");
+  expect(view.queryByRole("link", { name: /Kṛṣṇa — open/ })).toBeNull();
+  expect(view.container.querySelector("video")).toBeNull();
   expect(view.queryByRole("complementary")).toBeNull();
   expect(view.queryByRole("dialog")).toBeNull();
   for (const section of sections) expect(view.getByRole("button", { name: `${section.index} ${section.label}` }).getAttribute("aria-expanded")).toBe("false");
@@ -182,4 +185,81 @@ it("restarts Favorites at the first book after closing or switching panels", () 
   open();
   expect(view.getByRole("status").textContent).toMatch(/^01/);
   expect(view.getByRole("link", { name: /Kṛṣṇa: The Supreme Personality of Godhead/ }).getAttribute("href")).toBe("https://vedabase.io/en/library/kb/");
+});
+
+it("opens the introduction video from the chakra and closes it back to the chakra", () => {
+  const view = render(<PortfolioHub />);
+  const chakra = view.getByRole("button", { name: "Play Omprakash’s introduction video" });
+  fireEvent.click(chakra);
+  const dialog = view.container.querySelector("dialog#introduction-dialog")!;
+  expect(dialog.hasAttribute("open")).toBe(true);
+  const video = dialog.querySelector("video")!;
+  expect(video.getAttribute("src")).toBe("/videos/introduction/introduction.mp4");
+  expect(video.getAttribute("poster")).toBe("/images/introduction/introduction-poster.webp");
+  expect(video.hasAttribute("controls")).toBe(true);
+  const track = video.querySelector("track")!;
+  expect(track.getAttribute("kind")).toBe("captions");
+  expect(track.getAttribute("src")).toBe("/videos/introduction/introduction.vtt");
+  // Video only: no title, note or transcript around it.
+  expect(dialog.querySelectorAll("h2, p, details")).toHaveLength(0);
+  expect(dialog.getAttribute("aria-label")).toBe("Omprakash Sahani’s introduction video");
+
+  fireEvent.click(view.getByRole("button", { name: "Close introduction" }));
+  // jsdom may not implement HTMLDialogElement.close(); fire the event the browser would.
+  if (dialog.hasAttribute("open")) { dialog.removeAttribute("open"); fireEvent(dialog, new Event("close")); }
+  expect(view.container.querySelector("dialog video")).toBeNull();
+  expect(document.activeElement).toBe(chakra);
+});
+
+it("opens the introduction from the legend cue and returns focus to the cue", () => {
+  const view = render(<PortfolioHub />);
+  const cue = view.getByRole("button", { name: /Select the chakra · 70-sec intro/ });
+  expect(cue.getAttribute("aria-controls")).toBe("introduction-dialog");
+  fireEvent.click(cue);
+  const dialog = view.container.querySelector("dialog#introduction-dialog")!;
+  expect(dialog.hasAttribute("open")).toBe(true);
+  fireEvent.click(view.getByRole("button", { name: "Close introduction" }));
+  if (dialog.hasAttribute("open")) { dialog.removeAttribute("open"); fireEvent(dialog, new Event("close")); }
+  expect(document.activeElement).toBe(cue);
+});
+
+it("keeps the introduction open when a drag on the video ends on the backdrop", () => {
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Play Omprakash’s introduction video" }));
+  const dialog = view.container.querySelector("dialog#introduction-dialog")!;
+  fireEvent.pointerDown(dialog.querySelector("video")!);
+  fireEvent.click(dialog);
+  expect(dialog.hasAttribute("open")).toBe(true);
+  // A press that starts and ends on the backdrop still closes it.
+  fireEvent.pointerDown(dialog);
+  fireEvent.click(dialog);
+  if (dialog.hasAttribute("open")) { dialog.removeAttribute("open"); fireEvent(dialog, new Event("close")); }
+  expect(view.container.querySelector("dialog video")).toBeNull();
+});
+
+it("closes the introduction with Escape where native modal dialogs are missing", () => {
+  setTestUrl("/?panel=about");
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Play Omprakash’s introduction video" }));
+  const dialog = view.container.querySelector("dialog#introduction-dialog")! as HTMLDialogElement;
+  if (typeof dialog.showModal === "function") return; // native dialogs handle Escape themselves
+  expect(document.activeElement).toBe(view.getByRole("button", { name: "Close introduction" }));
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(dialog.hasAttribute("open")).toBe(false);
+  expect(window.location.search).toBe("?panel=about");
+});
+
+it("keeps the motion control outside the legend so a panel cannot hide it", () => {
+  setTestUrl("/?panel=about");
+  const view = render(<PortfolioHub />);
+  const control = view.getByRole("button", { name: /Pause motion/ });
+  expect(control.closest('[class*="legend"]')).toBeNull();
+});
+
+it("lets Escape close the introduction without closing an open panel behind it", () => {
+  setTestUrl("/?panel=about");
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Play Omprakash’s introduction video" }));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(window.location.search).toBe("?panel=about");
 });
