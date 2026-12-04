@@ -13,7 +13,7 @@ export function AboutPanel() {
         </figure>
         <div>
           <p className={styles.aboutName}>Omprakash Sahani</p>
-          <p className={styles.aboutProfession}>Software Engineer</p>
+          <p className={styles.aboutProfession}>Software Engineer · ML Systems</p>
           <h3 id="about-introduction">{introduction.title}</h3>
           {introduction.paragraphs.map((paragraph, index) => <p key={index} className={styles[paragraph.kind]}>{paragraph.text}</p>)}
         </div>

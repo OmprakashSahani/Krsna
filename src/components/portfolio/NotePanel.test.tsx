@@ -44,7 +44,7 @@ afterEach(async () => {
 
 function fillNote() {
   const view = render(<PortfolioHub />);
-  fireEvent.click(screen.getByRole("button", { name: "08 Leave a note" }));
+  fireEvent.click(screen.getByRole("button", { name: "07 Leave a note" }));
   const message = screen.getByLabelText<HTMLTextAreaElement>("Your note");
   const email = screen.getByLabelText<HTMLInputElement>("EMAIL (OPTIONAL)");
   fireEvent.change(message, { target: { value: "Please keep this draft." } });
@@ -85,7 +85,7 @@ function closeNote() {
 }
 
 function reopenNote() {
-  fireEvent.click(screen.getByRole("button", { name: "08 Leave a note" }));
+  fireEvent.click(screen.getByRole("button", { name: "07 Leave a note" }));
 }
 
 it("preserves the draft and enables retry after a non-JSON 429 response", async () => {
@@ -261,7 +261,7 @@ it("focuses the note on open and restores the trigger on close", () => {
   const { message } = fillNote();
   expect(document.activeElement).toBe(message);
   closeNote();
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "08 Leave a note" }));
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "07 Leave a note" }));
 });
 
 it.each(["close", "unmount"])("leaves body styles and scroll position intact on %s", (action) => {

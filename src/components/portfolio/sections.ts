@@ -4,9 +4,11 @@ export const sections = [
   { id: "work", index: "03", label: "Current work", side: "left" },
   { id: "favorites", index: "04", label: "Favorites", side: "right" },
   { id: "research", index: "05", label: "Research interest", side: "right" },
-  { id: "writing", index: "06", label: "Writing", side: "right" },
-  { id: "contact", index: "07", label: "Contact", side: "right" },
-  { id: "note", index: "08", label: "Leave a note", side: "right" },
+  // Writing is hidden until the first post. To bring it back, restore
+  // { id: "writing", index: "06", label: "Writing", side: "right" } here, renumber the
+  // two below, and add `writing: <WritingPanel />` to the panels in PortfolioHub.
+  { id: "contact", index: "06", label: "Contact", side: "right" },
+  { id: "note", index: "07", label: "Leave a note", side: "right" },
 ] as const;
 export type SectionId = typeof sections[number]["id"];
 

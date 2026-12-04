@@ -24,7 +24,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Coming soon.", "Omprakash.Sahani1206@gmail.com"])
+  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Omprakash.Sahani1206@gmail.com"])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(document.querySelector('a[aria-label="LeRobot State Atlas — View project"]')?.getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
@@ -130,7 +130,7 @@ it.each(sections)("opens $label on its assigned side and restores focus on Escap
   }
 });
 
-it("preserves the complete About narrative, PDF actions, and honest writing state", () => {
+it("preserves the complete About narrative and PDF actions, and hides Writing until the first post", () => {
   const view = render(<PortfolioHub />);
   fireEvent.click(view.getByRole("button", { name: "01 About" }));
   const about = view.getByRole("complementary");
@@ -141,14 +141,14 @@ it("preserves the complete About narrative, PDF actions, and honest writing stat
   expect(download.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(download.hasAttribute("download")).toBe(true);
   expect(view.getByLabelText("Omprakash Sahani resume preview").getAttribute("data")).toBe(download.getAttribute("href"));
-  fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
-  expect(view.getByRole("heading", { name: "Coming soon." })).toBeTruthy();
+  expect(view.queryByRole("button", { name: /Writing/ })).toBeNull();
+  expect(view.getAllByRole("button", { name: /^0[1-7] / }).map(button => button.getAttribute("aria-label"))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Contact", "07 Leave a note"]);
 });
 
 it("makes only the covered mobile background inert, and restores it on close", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
-  const trigger = view.getByRole("button", { name: "07 Contact" });
+  const trigger = view.getByRole("button", { name: "06 Contact" });
   const stage = trigger.closest("nav")!.parentElement!;
   fireEvent.click(trigger);
   expect(stage.inert).toBe(true);
@@ -247,6 +247,23 @@ it("closes the introduction with Escape where native modal dialogs are missing",
   fireEvent.keyDown(document.activeElement!, { key: "Escape" });
   expect(dialog.hasAttribute("open")).toBe(false);
   expect(window.location.search).toBe("?panel=about");
+});
+
+it("names recent projects on the home page and opens each in Work", () => {
+  const view = render(<PortfolioHub />);
+  const link = view.getByRole("link", { name: "SearchEval Lab" });
+  expect(link.getAttribute("href")).toBe("/?panel=work&project=searcheval-lab");
+  expect(view.getByRole("link", { name: "LeRobot State Atlas" }).getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
+  expect(view.getByRole("link", { name: "EvidencePatch" }).getAttribute("href")).toBe("/?panel=work&project=evidencepatch");
+  fireEvent.click(link);
+  expect(window.location.search).toBe("?panel=work&project=searcheval-lab");
+});
+
+it("puts the section links before the diagram so phones reach them first", () => {
+  const view = render(<PortfolioHub />);
+  const links = view.getByRole("navigation", { name: "Explore Omprakash’s portfolio" });
+  const chakra = view.getByRole("button", { name: "Play Omprakash’s introduction video" });
+  expect(links.compareDocumentPosition(chakra) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 it("keeps the motion control outside the legend so a panel cannot hide it", () => {

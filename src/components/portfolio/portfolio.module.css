@@ -34,6 +34,10 @@
 .quickLinks { display: flex; gap: 2px; margin: 2px 0 -13px -13px; }
 .quickLinks a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #141416; font-size: 18px; text-decoration: none; transition: color 180ms, background 180ms; }
 .quickLinks a:hover { color: var(--accent); background: #e8e4da; }
+.identityRecent { margin: 12px 0 0; color: #3c3c42; font: 12px/1.7 var(--font-editorial-mono); }
+.recentLabel { display: block; color: var(--accent); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; }
+.identityRecent a { color: var(--ink); font-weight: 600; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.identityRecent a:hover { text-decoration-color: var(--accent); }
 .identitySummary { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: #3c3c42; font: 12.5px/1.7 var(--font-editorial-mono); }
 .instrument { position: absolute; left: 50%; top: 50%; width: var(--s); transform: translate(-50%, -50%); transition: width var(--composition-duration) var(--composition-ease); }
 .system { position: relative; width: 100%; aspect-ratio: 1; }
@@ -86,18 +90,18 @@
 .navLabel:is(:hover,[aria-expanded="true"]) > span:nth-child(2) { text-decoration: underline; text-underline-offset: 5px; }
 .navLabel[data-section="about"] { left: calc(50% - 45 * var(--u)); transform: translateX(-100%); top: calc(50% - 398 * var(--u)); }
 .navLabel[data-section="resume"] { left: calc(50% + 45 * var(--u)); top: calc(50% - 398 * var(--u)); }
-.navLabel[data-section="work"] { left: calc(50% - 404 * var(--u)); transform: translateX(-100%); top: calc(50% + 30 * var(--u)); }
+.navLabel[data-section="work"] { left: calc(50% - 404 * var(--u)); transform: translateX(-100%); top: calc(50% + 96 * var(--u)); }
 .navLabel[data-section="favorites"] { left: calc(50% + 340 * var(--u)); top: calc(50% - 262 * var(--u)); }
 .navLabel[data-section="research"] { left: calc(50% + 404 * var(--u)); top: calc(50% - 6 * var(--u)); }
 .navLabel[data-section="writing"] { left: calc(50% + 372 * var(--u)); top: calc(50% + 160 * var(--u)); }
 .navLabel[data-section="contact"] { left: 50%; transform: translateX(-50%); top: calc(50% + 346 * var(--u)); }
-.navLabel[data-section="note"] { left: calc(50% - 372 * var(--u)); transform: translateX(-100%); top: calc(50% + 160 * var(--u)); }
+.navLabel[data-section="note"] { left: calc(50% - 372 * var(--u)); transform: translateX(-100%); top: calc(50% + 200 * var(--u)); }
 .hub[data-panel="left"] .stage { left: 44%; width: 56%; }
 .hub[data-panel="right"] .stage { width: 56%; }
 .hub:not([data-panel="closed"]) { --stage-w: 56vw; --s: clamp(340px, min(calc(var(--stage-w) * .74), calc((100svh - 270px) * .97)), 760px); }
 @media (min-width: 801px) {
   .hub:not([data-panel="closed"]) .identity { left: 50%; top: 20px; width: max-content; transform: translateX(-50%); }
-  .hub:not([data-panel="closed"]) :is(.identityEyebrow, .identityRole, .identitySummary, .identityPhoto, .quickLinks) { display: none; }
+  .hub:not([data-panel="closed"]) :is(.identityEyebrow, .identityRole, .identitySummary, .identityRecent, .identityPhoto, .quickLinks) { display: none; }
   .hub:not([data-panel="closed"]) .identityName { color: #454549; font: 500 10px/1.6 var(--font-editorial-mono); letter-spacing: .08em; text-transform: uppercase; }
   .hub:not([data-panel="closed"]) .legend { visibility: hidden; }
   /* With a panel open the legend hides; the pause control sits bottom-centre, mirroring the name line at the top. */
@@ -155,9 +159,10 @@
   .mobileReview dt { color: var(--ink); font: 10px/1.5 var(--font-editorial-mono); letter-spacing: .06em; }
   .mobileReview dd { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 
-  .legend { position: static; width: min(100%, 470px); margin: 4px auto 30px; text-align: center; }
+  /* Phone order: identity, links, intro cue and legend, diagram, review list, pause. */
+  .legend { position: static; width: min(100%, 470px); margin: 34px auto 8px; text-align: center; }
   .legend .introductionCue { font-size: 13px; }
-  .motionControl { position: static; display: block; margin: -26px auto 30px; }
+  .motionControl { position: static; display: block; margin: 0 auto 30px; }
   .navigation { position: static; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; width: min(100%, 470px); margin: auto; }
   .hub[data-panel] .navLabel:nth-child(n) { position: static; transform: none; transition: none; justify-content: flex-start; gap: 8px; min-height: 52px; border-bottom: 1px solid #d4d1c7; white-space: normal; text-align: left; font-size: 10px; }
   .hub[data-panel] .navMarker { display: none; }
