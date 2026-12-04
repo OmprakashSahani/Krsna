@@ -172,7 +172,7 @@ it("restores project state with browser Back and Forward without remounting Work
   expect(view.queryByRole("region", { name: /case study$/ })).toBeNull();
   expect(document.activeElement).toBe(trigger);
   expect(work.scrollTop).toBe(300);
-  expect(document.title).toBe("Omprakash Sahani — ML Systems Engineer");
+  expect(document.title).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   work.scrollTop = 420;
   fireEvent.scroll(work);
   await act(async () => {
@@ -249,7 +249,7 @@ it("restores focus to the project returned to through history, not the last clic
 });
 
 it("keeps project metadata synchronized across client project navigation", async () => {
-  document.title = "Omprakash Sahani — ML Systems Engineer";
+  document.title = "Omprakash Sahani — Software Engineer, ML Systems";
 
   const description = document.createElement("meta");
   description.name = "description";
@@ -264,7 +264,7 @@ it("keeps project metadata synchronized across client project navigation", async
 
   const ogTitle = document.createElement("meta");
   ogTitle.setAttribute("property", "og:title");
-  ogTitle.content = "Omprakash Sahani — ML Systems Engineer";
+  ogTitle.content = "Omprakash Sahani — Software Engineer, ML Systems";
   document.head.append(ogTitle);
 
   const ogDescription = document.createElement("meta");
@@ -289,7 +289,7 @@ it("keeps project metadata synchronized across client project navigation", async
 
   const twitterTitle = document.createElement("meta");
   twitterTitle.name = "twitter:title";
-  twitterTitle.content = "Omprakash Sahani — ML Systems Engineer";
+  twitterTitle.content = "Omprakash Sahani — Software Engineer, ML Systems";
   document.head.append(twitterTitle);
 
   const twitterDescription = document.createElement("meta");
@@ -319,7 +319,7 @@ it("keeps project metadata synchronized across client project navigation", async
   fireEvent.click(view.getByRole("button", { name: "← CURRENT WORK" }));
 
   await waitFor(() => {
-    expect(document.title).toBe("Omprakash Sahani — ML Systems Engineer");
+    expect(document.title).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   });
 
   const homeDescription =
@@ -327,12 +327,12 @@ it("keeps project metadata synchronized across client project navigation", async
 
   expect(description.content).toBe(homeDescription);
   expect(canonical.href).toBe("https://krsna-supreme-personality-of-godhead.vercel.app/");
-  expect(ogTitle.content).toBe("Omprakash Sahani — ML Systems Engineer");
+  expect(ogTitle.content).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   expect(ogDescription.content).toBe(homeDescription);
   expect(ogSiteName.content).toBe("Omprakash Sahani");
   expect(ogType.content).toBe("website");
   expect(twitterCard.content).toBe("summary");
-  expect(twitterTitle.content).toBe("Omprakash Sahani — ML Systems Engineer");
+  expect(twitterTitle.content).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   expect(twitterDescription.content).toBe(homeDescription);
 
   description.remove();

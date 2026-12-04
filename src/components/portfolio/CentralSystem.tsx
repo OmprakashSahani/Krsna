@@ -1,6 +1,6 @@
 import { OptimizationOrbit } from "./OptimizationOrbit";
 import { FourROrbit, reviews } from "./FourROrbit";
-import { SudarshanChakra } from "./SudarshanChakra";
+import { MoonGlobe } from "./MoonGlobe";
 import { NoteOrbit } from "./NoteOrbit";
 import styles from "./portfolio.module.css";
 
@@ -10,12 +10,21 @@ export function CentralSystem({ paused, onToggleMotion, onPlayIntroduction }: {
   onPlayIntroduction: (opener: HTMLElement) => void;
 }) {
   return <>
+    {/* The legend sits in the stage's lower-left corner, under the profile, on desktop and just above the diagram on phones. */}
+    <div className={styles.legend}>
+      <button type="button" className={styles.introductionCue} aria-haspopup="dialog" aria-controls="introduction-dialog" onClick={event => onPlayIntroduction(event.currentTarget)}>
+        <span className={styles.cueMark} aria-hidden="true">▶</span> Select the moon · 70-sec intro
+      </button>
+      <p className={styles.legendTitle}><span className={styles.captionMark} aria-hidden="true">□</span> 4R SYSTEM</p>
+      <p className={styles.legendNote}>{"// personal review heuristic"}</p>
+      <p className={styles.legendLoop}>review → learn → adjust → continue</p>
+    </div>
     <div className={styles.instrument} data-paused={paused}>
       <div className={styles.system}>
         <svg viewBox="0 0 640 640" className={styles.diagram} role="img" aria-labelledby="system-description">
           <title id="system-description">An iterative learning system: parameters, prediction, loss, gradient, and updated parameters. The personal 4R review: repeat what worked well; refine what was average; rectify what went wrong; reject what no longer serves.</title>
           <g transform="translate(320 320)" aria-hidden="true">
-            {/* Construction marks sit outside the orbits; the corner brackets frame the chakra. */}
+            {/* Construction marks sit outside the orbits; the corner brackets frame the Moon. */}
             <g className={styles.construction}>
               <path d="M -235 0 H -140 M 140 0 H 235 M 0 -235 V -140 M 0 140 V 235" />
               <path d="M -64 -76 H -77 V -64 M 64 -76 H 77 V -64 M -77 64 V 76 H -64 M 77 64 V 76 H 64" />
@@ -36,25 +45,16 @@ export function CentralSystem({ paused, onToggleMotion, onPlayIntroduction }: {
         <button
           id="hub-introduction"
           type="button"
-          className={styles.chakra}
+          className={styles.moonButton}
           aria-label="Play Omprakash’s introduction video"
           aria-haspopup="dialog"
           aria-controls="introduction-dialog"
           onClick={event => onPlayIntroduction(event.currentTarget)}
         >
-          <SudarshanChakra className={styles.chakraMark} />
+          <MoonGlobe paused={paused} />
         </button>
       </div>
       <dl className={styles.mobileReview}>{reviews.map(([name, meaning]) => <div key={name}><dt>{name}</dt><dd>{meaning}</dd></div>)}</dl>
-    </div>
-    {/* The legend sits in the stage's lower-right corner on desktop and below the diagram on phones. */}
-    <div className={styles.legend}>
-      <button type="button" className={styles.introductionCue} aria-haspopup="dialog" aria-controls="introduction-dialog" onClick={event => onPlayIntroduction(event.currentTarget)}>
-        <span className={styles.cueMark} aria-hidden="true">▶</span> Select the chakra · 70-sec intro
-      </button>
-      <p className={styles.legendTitle}><span className={styles.captionMark} aria-hidden="true">□</span> 4R SYSTEM</p>
-      <p className={styles.legendNote}>{"// personal review heuristic"}</p>
-      <p className={styles.legendLoop}>review → learn → adjust → continue</p>
     </div>
     {/* Outside the legend so it stays available when a panel hides the legend (WCAG 2.2.2). */}
     <button type="button" className={styles.motionControl} aria-pressed={paused} onClick={onToggleMotion}>{paused ? "Resume motion" : "Pause motion"}<span aria-hidden="true"> {paused ? "+" : "Ⅱ"}</span></button>

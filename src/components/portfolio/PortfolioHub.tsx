@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { projectDetails, projectHref, type ProjectSlug } from "@/data/project-details";
@@ -20,7 +20,9 @@ import { IntroductionDialog } from "./IntroductionDialog";
 import { panelDefinitions, type PanelId, type SectionId } from "./sections";
 import styles from "./portfolio.module.css";
 
-const portfolioTitle = "Omprakash Sahani — ML Systems Engineer";
+const portfolioTitle = "Omprakash Sahani — Software Engineer, ML Systems";
+// Projects with their own pages, named on the home page so the evidence is one click away.
+const recentProjects: ProjectSlug[] = ["lerobot-state-atlas", "searcheval-lab", "evidencepatch"];
 const portfolioDescription =
   "Portfolio of Omprakash Sahani, an ML systems and software engineer working across evaluation, performance, and distributed systems.";
 
@@ -118,7 +120,7 @@ export function PortfolioHub() {
 
   function closeIntroduction() {
     setIntroductionOpen(false);
-    // Return focus to whichever control opened it: the chakra or the cue.
+    // Return focus to whichever control opened it: the Moon or the cue.
     (introductionOpener.current ?? document.getElementById("hub-introduction"))?.focus({ preventScroll: true });
   }
 
@@ -167,7 +169,7 @@ export function PortfolioHub() {
 
   useEffect(() => {
     // Desktop panels are nonmodal. Only the covered mobile stage is inert.
-    const media = window.matchMedia("(max-width: 800px)");
+    const media = window.matchMedia("(max-width: 1000px)");
     const update = () => { if (stage.current) stage.current.inert = Boolean(active) && media.matches; };
     update();
     media.addEventListener("change", update);
@@ -195,9 +197,21 @@ export function PortfolioHub() {
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><i className="fab fa-github" aria-hidden="true" /></a>
         </nav>
         <p className={styles.identitySummary}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. I like building something, measuring it, finding where it breaks, and making it better.</p>
+        <p className={styles.identityRecent}>
+          <span className={styles.recentLabel}>Recent work</span>
+          {recentProjects.map((slug, index) => <Fragment key={slug}>
+            {index > 0 && <span aria-hidden="true"> · </span>}
+            <a href={projectHref(slug)} onClick={event => {
+              // Modified clicks keep normal link behaviour (new tab, copy link).
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              openProject(slug);
+            }}>{projectDetails[slug].title}</a>
+          </Fragment>)}
+        </p>
       </div>
-      <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
       <HubNavigation active={active} onSelect={select} />
+      <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
     </div>
     {(["left", "right"] as const).map(side => {
       const current = panelDefinitions.find(item => item.id === lastOnSide[side])!;

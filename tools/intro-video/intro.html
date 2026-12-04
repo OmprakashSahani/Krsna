@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:JBM;src:url("jbm.woff2") format("woff2");font-weight:100 800}
+*{box-sizing:border-box}
+body{margin:0;width:1280px;height:720px;background:#08090c;color:#e9ecf1;font-family:JBM,monospace;overflow:hidden;position:relative}
+.scene{position:absolute;inset:0;opacity:0}
+.a{position:absolute}
+.eyebrow{margin:0;color:#b9c5d8;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+.serif{font-family:Georgia,"Liberation Serif","DejaVu Serif",serif;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.08}
+.muted{color:#8a909c}
+.mask{overflow:hidden;display:block}
+.mask>span{display:inline-block}
+.tag{display:inline-block;margin:0 10px 10px 0;padding:8px 14px;border:1px solid #3a404c;border-radius:999px;font-size:17px;color:#dfe3ea}
+.box{border:1px solid #3a404c;border-radius:10px;padding:14px 20px;font-size:19px;background:#0f1219}
+.moon{border-radius:50%;box-shadow:0 0 28px rgb(215 225 245 / 28%),0 0 90px rgb(190 205 235 / 14%)}
+.moon canvas{display:block;width:100%;height:100%}
+.chip{display:inline-block;margin-right:10px;padding:7px 12px;border:1px solid #3a404c;border-radius:8px;font-size:15px;color:#dfe3ea}
+</style></head><body>
+<!-- persistent overlay -->
+<div id="brand" class="a" style="left:40px;top:34px;font-size:13px;letter-spacing:.1em">OMPRAKASH SAHANI <span class="muted" style="letter-spacing:0;margin-left:10px">/ introduction</span></div>
+<div id="miniMoon" class="a moon" style="right:40px;top:26px;width:30px;height:30px"></div>
+<div class="a" style="left:40px;right:40px;bottom:40px;height:1px;background:#232831"></div>
+<div id="bar" class="a" style="left:40px;width:1200px;bottom:40px;height:1px;background:#b9c5d8;transform-origin:left;transform:scaleX(0)"></div>
+<div class="a muted" style="right:40px;bottom:14px;font-size:12px">computer voice · placeholder</div>
+
+<!-- 1 · introduction -->
+<div class="scene" id="sc0">
+  <svg class="a" style="left:190px;top:180px" width="360" height="360" viewBox="-180 -180 360 360">
+    <circle r="196" fill="none" stroke="#2a2f38" stroke-dasharray="1 7"/>
+    <circle id="ring0" r="166" fill="none" stroke="#b9c5d8" stroke-width="1.5" stroke-dasharray="1043" stroke-dashoffset="1043" transform="rotate(-90)"/>
+  </svg>
+  <img id="photo" class="a" src="photo.png" style="left:220px;top:210px;width:300px;height:300px;border-radius:50%;object-fit:cover;object-position:center 28%;opacity:0">
+  <div id="bigMoon" class="a moon" style="left:0;top:0;width:300px;height:300px"></div>
+  <div class="a" style="left:620px;top:208px;width:620px">
+    <p class="eyebrow" id="e0">Introduction</p>
+    <h1 class="serif mask" style="font-size:66px;margin-top:18px"><span id="name0">Omprakash Sahani</span></h1>
+    <p id="role0" style="margin:22px 0 26px;font-size:24px">Software engineer</p>
+    <div id="tags0"><span class="tag">ML systems</span><span class="tag">search &amp; AI evaluation</span><span class="tag">distributed systems</span><span class="tag">robotics data</span></div>
+  </div>
+</div>
+
+<!-- 2 · background -->
+<div class="scene" id="sc1">
+  <p class="eyebrow a" style="left:120px;top:150px">Background</p>
+  <h2 class="serif a" id="head1" style="left:120px;top:186px;font-size:58px"></h2>
+  <svg class="a" style="left:0;top:0" width="1280" height="720">
+    <line x1="200" y1="430" x2="1080" y2="430" stroke="#2a2f38" stroke-width="1"/>
+    <line id="line1" x1="200" y1="430" x2="1080" y2="430" stroke="#b9c5d8" stroke-width="2" stroke-dasharray="880" stroke-dashoffset="880"/>
+    <g id="nodes1"></g>
+  </svg>
+  <div id="labels1"></div>
+</div>
+
+<!-- 3 · how I work -->
+<div class="scene" id="sc2">
+  <p class="eyebrow a" style="left:120px;top:110px">How I work</p>
+  <svg class="a" style="left:0;top:0" width="1280" height="720">
+    <circle cx="640" cy="390" r="180" fill="none" stroke="#2a2f38"/>
+    <circle id="loop2" cx="640" cy="390" r="180" fill="none" stroke="#b9c5d8" stroke-width="1.5" stroke-dasharray="1131" stroke-dashoffset="1131" transform="rotate(-90 640 390)"/>
+    <g id="nodes2"></g>
+    <circle id="dot2" r="7" fill="#e9ecf1"/>
+    <text x="640" y="398" text-anchor="middle" fill="#8a909c" font-size="20" font-family="JBM">↺ repeat</text>
+  </svg>
+  <div id="labels2"></div>
+</div>
+
+<!-- 4 · LeRobot State Atlas -->
+<div class="scene" id="sc3">
+  <div class="a" style="left:100px;top:220px;width:460px">
+    <p class="eyebrow">Robotics data systems</p>
+    <h2 class="serif" style="font-size:52px;margin-top:18px">LeRobot<br>State Atlas</h2>
+    <p style="margin-top:24px;font-size:21px;line-height:1.5">How recorded robot demonstrations cover physical workspace.</p>
+  </div>
+  <svg class="a" id="grid3" style="left:620px;top:160px" width="560" height="400"></svg>
+  <p class="a muted" style="left:620px;top:575px;font-size:14px">tool-point visits → workspace coverage</p>
+</div>
+
+<!-- 5 · SearchEval Lab -->
+<div class="scene" id="sc4">
+  <div class="a" style="left:100px;top:230px;width:460px">
+    <p class="eyebrow">Search evaluation</p>
+    <h2 class="serif" style="font-size:52px;margin-top:18px">SearchEval Lab</h2>
+    <p style="margin-top:24px;font-size:21px;line-height:1.5">Measures search quality and catches regressions.</p>
+  </div>
+  <div class="a box" id="query4" style="left:640px;top:140px;width:540px"><span class="muted">query ›</span> <span id="qtext4"></span></div>
+  <p class="a muted" id="method4" style="left:640px;top:205px;font-size:14px;letter-spacing:.08em">BASELINE RANKING</p>
+  <div id="rows4"></div>
+  <div class="a" id="chips4" style="left:640px;top:560px"><span class="chip">Precision@K</span><span class="chip">Recall@K</span><span class="chip">MRR@K</span><span class="chip">NDCG@K</span></div>
+  <p class="a" id="check4" style="left:640px;top:612px;font-size:17px;color:#b9c5d8">✓ regression check against the baseline</p>
+</div>
+
+<!-- 6 · EvidencePatch -->
+<div class="scene" id="sc5">
+  <div class="a" style="left:100px;top:100px">
+    <p class="eyebrow">Evidence governance</p>
+    <h2 class="serif" style="font-size:50px;margin-top:14px">EvidencePatch</h2>
+    <p style="margin-top:14px;font-size:20px">Governance between medical evidence and code changes.</p>
+  </div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720"><g id="arrows5" fill="none" stroke="#b9c5d8" stroke-width="1.5"></g></svg>
+  <div class="a box" id="f5a" style="left:100px;top:318px">Evidence</div>
+  <div class="a box" id="f5b" style="left:380px;top:318px">Governance gate</div>
+  <div class="a box" id="f5c" style="left:780px;top:262px;padding:9px 16px">PATCH</div>
+  <div class="a box" id="f5d" style="left:780px;top:322px;padding:9px 16px">NO_PATCH</div>
+  <div class="a box" id="f5e" style="left:780px;top:382px;padding:9px 16px">ESCALATE</div>
+  <div id="bars5"></div>
+  <p class="a muted" id="note5" style="left:100px;top:640px;font-size:14px">12 synthetic cases · not a clinical-safety claim</p>
+</div>
+
+<!-- 7 · ThermalShift AI -->
+<div class="scene" id="sc6">
+  <div class="a" style="left:100px;top:110px;width:520px">
+    <p class="eyebrow">GPU scheduling</p>
+    <h2 class="serif" style="font-size:52px;margin-top:16px">ThermalShift AI</h2>
+    <p style="margin-top:16px;font-size:20px">A thermal-aware GPU scheduler.</p>
+  </div>
+  <div class="a" style="left:100px;top:340px">
+    <div class="serif" id="count6" style="font-size:96px;color:#e9ecf1">0.0%</div>
+    <p style="margin:10px 0 0;font-size:17px;line-height:1.5" class="muted" id="lbl6">lower modelled thermal exposure<br>vs. First Available</p>
+    <p id="dead6" style="margin-top:22px;font-size:20px;color:#b9c5d8">✓ 100% deadlines met</p>
+    <p id="replay6" class="muted" style="margin-top:8px;font-size:14px">summer historical replay</p>
+  </div>
+  <div id="tiles6"></div>
+</div>
+
+<!-- 8 · contact -->
+<div class="scene" id="sc7">
+  <div id="endMoon" class="a moon" style="left:575px;top:120px;width:130px;height:130px"></div>
+  <h2 class="serif a" id="talk7" style="left:0;right:0;top:300px;text-align:center;font-size:64px">Let's talk.</h2>
+  <p class="a" id="line7" style="left:0;right:0;top:390px;text-align:center;font-size:21px">If you're working on ML systems or evaluation.</p>
+  <div class="a" id="links7" style="left:0;right:0;top:455px;text-align:center;font-size:20px;line-height:2.1"><div>Omprakash.Sahani1206@gmail.com</div><div>github.com/OmprakashSahani</div></div>
+</div>
+<div id="fade" class="a" style="inset:0;background:#08090c;opacity:0"></div>
+<script src="intro.js"></script>
+</body></html>

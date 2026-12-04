@@ -90,7 +90,7 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
               alt={project.preview.alt}
               width={project.preview.width}
               height={project.preview.height}
-              sizes="(max-width: 800px) 100vw, 50vw"
+              sizes="(max-width: 1000px) 100vw, 50vw"
             />
           </a>
         )}
