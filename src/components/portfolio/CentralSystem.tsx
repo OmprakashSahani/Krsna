@@ -18,6 +18,8 @@ export function CentralSystem({ paused, onToggleMotion, onPlayIntroduction }: {
       <p className={styles.legendTitle}><span className={styles.captionMark} aria-hidden="true">□</span> 4R SYSTEM</p>
       <p className={styles.legendNote}>{"// personal review heuristic"}</p>
       <p className={styles.legendLoop}>review → learn → adjust → continue</p>
+      {/* Phones only: the diagram is too small there for each step's meaning, so the caption carries it once. */}
+      <ul className={styles.legendMeaning}>{reviews.map(([name, meaning]) => <li key={name}>{name.toLowerCase()} {meaning}</li>)}</ul>
     </div>
     <div className={styles.instrument} data-paused={paused}>
       <div className={styles.system}>
@@ -54,7 +56,6 @@ export function CentralSystem({ paused, onToggleMotion, onPlayIntroduction }: {
           <MoonGlobe paused={paused} />
         </button>
       </div>
-      <dl className={styles.mobileReview}>{reviews.map(([name, meaning]) => <div key={name}><dt>{name}</dt><dd>{meaning}</dd></div>)}</dl>
     </div>
     {/* Outside the legend so it stays available when a panel hides the legend (WCAG 2.2.2). */}
     <button type="button" className={styles.motionControl} aria-pressed={paused} onClick={onToggleMotion}>{paused ? "Resume motion" : "Pause motion"}<span aria-hidden="true"> {paused ? "+" : "Ⅱ"}</span></button>

@@ -20,6 +20,8 @@ import { WritingPanel } from "./WritingPanel";
 import { ContactPanel } from "./ContactPanel";
 import { NotePanel, type NotePanelHandle } from "./NotePanel";
 import { IntroductionDialog } from "./IntroductionDialog";
+import { ProfileCard } from "./ProfileCard";
+import { Icon } from "@/components/Icon";
 import { panelDefinitions, type PanelId, type SectionId } from "./sections";
 import styles from "./portfolio.module.css";
 
@@ -52,6 +54,36 @@ function syncPortfolioMetadata(project: ProjectSlug | null, post: PostSlug | nul
   }
 }
 
+// The profile card opens by itself on a visitor's first two visits, on a wide screen, on a visit that starts
+// on the home page. A visit is new after more than 30 minutes away, so a second tab or a reload doesn't count.
+const PROFILE_SHOWS_KEY = "profile-card-shows";
+const LAST_SEEN_KEY = "portfolio-last-seen";
+const VISIT_GAP_MS = 30 * 60 * 1000;
+const PROFILE_MAX_SHOWS = 2;
+const PROFILE_DELAY_MS = 2000;
+const PROFILE_MEDIA = "(min-width: 1001px)";
+
+function markSeen() {
+  try { window.localStorage.setItem(LAST_SEEN_KEY, String(Date.now())); } catch { /* Private browsing. */ }
+}
+
+// Whether this page load starts a new visit; also records it as the latest moment seen.
+function startVisit() {
+  try {
+    const last = Number(window.localStorage.getItem(LAST_SEEN_KEY)) || 0;
+    markSeen();
+    return Date.now() - last > VISIT_GAP_MS;
+  } catch { return false; }
+}
+
+function profileShows() {
+  try { return Number(window.localStorage.getItem(PROFILE_SHOWS_KEY)) || 0; } catch { return PROFILE_MAX_SHOWS; }
+}
+
+function rememberProfileShown() {
+  try { window.localStorage.setItem(PROFILE_SHOWS_KEY, String(profileShows() + 1)); } catch { /* Private browsing. */ }
+}
+
 export function PortfolioHub() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -73,6 +105,14 @@ export function PortfolioHub() {
   const [paused, setPaused] = useState(false);
   const [introductionOpen, setIntroductionOpen] = useState(false);
   const introductionOpener = useRef<HTMLElement | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTimed, setProfileTimed] = useState(false);
+  // After the card closes, its icon glows briefly so visitors see where it lives.
+  const [profileHint, setProfileHint] = useState(false);
+  // The project tour waits until the first-visit card has had its turn.
+  const [tourReady, setTourReady] = useState(false);
+  const profileDecided = useRef(false);
+  const newVisit = useRef<boolean | null>(null);
   const note = useRef<NotePanelHandle>(null);
   const stage = useRef<HTMLDivElement>(null);
   const previousProject = useRef(project);
@@ -127,6 +167,49 @@ export function PortfolioHub() {
     setIntroductionOpen(false);
     // Return focus to whichever control opened it: the Moon or the cue.
     (introductionOpener.current ?? document.getElementById("hub-introduction"))?.focus({ preventScroll: true });
+  }
+
+  // While the visitor is active here, the visit goes on (at most one write a minute); leaving marks the time too.
+  useEffect(() => {
+    let last = 0;
+    const active = () => { if (Date.now() - last > 60_000) { last = Date.now(); markSeen(); } };
+    const away = () => markSeen();
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    events.forEach(type => window.addEventListener(type, active, { passive: true }));
+    window.addEventListener("pagehide", away);
+    document.addEventListener("visibilitychange", away);
+    return () => {
+      events.forEach(type => window.removeEventListener(type, active));
+      window.removeEventListener("pagehide", away);
+      document.removeEventListener("visibilitychange", away);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (profileDecided.current) return;
+    newVisit.current ??= startVisit();
+    // Not over a section, the intro video, a phone screen, or after its two visits.
+    const skip = Boolean(active) || introductionOpen || !window.matchMedia?.(PROFILE_MEDIA).matches
+      || !newVisit.current || profileShows() >= PROFILE_MAX_SHOWS;
+    const timer = setTimeout(() => {
+      profileDecided.current = true;
+      if (skip) { setTourReady(true); return; }
+      rememberProfileShown();
+      setProfileTimed(true);
+      setProfileOpen(true);
+    }, skip ? 0 : PROFILE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [active, introductionOpen]);
+
+  function openProfile() {
+    setProfileTimed(false);
+    setProfileOpen(true);
+  }
+
+  function closeProfile() {
+    setProfileOpen(false);
+    setProfileHint(true);
+    setTourReady(true);
   }
 
   function openProject(slug: ProjectSlug) {
@@ -210,11 +293,17 @@ export function PortfolioHub() {
         <p className={styles.identityRole}>Software engineer · ML systems</p>
         <p className={styles.identityAvailability}><span className={styles.availabilityDot} aria-hidden="true" />{availability}</p>
         <nav className={styles.quickLinks} aria-label="Contact">
-          <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><i className="fas fa-envelope" aria-hidden="true" /></a>
-          <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><i className="fab fa-github" aria-hidden="true" /></a>
+          <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
+          <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><Icon name="github" /></a>
+          <button type="button" className={styles.profileLink} aria-label="Profile at a glance" title="Profile at a glance" aria-haspopup="dialog" aria-controls="profile-card"
+            data-hint={profileHint} onAnimationEnd={() => setProfileHint(false)} onClick={openProfile}>
+            <Icon name="user" />
+            {/* Phones only: the card doesn't open by itself there, so the way in is named. */}
+            <span className={styles.profileLabel} aria-hidden="true">Profile ›</span>
+          </button>
         </nav>
         <p className={styles.identitySummary}><span className={styles.summaryLead}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. </span>I like building something, measuring it, finding where it breaks, and making it better.</p>
-        <RecentWork paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
+        <RecentWork ready={tourReady} paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
       </div>
       <HubNavigation active={active} onSelect={select} />
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
@@ -226,5 +315,6 @@ export function PortfolioHub() {
       </SidePanel>;
     })}
     <IntroductionDialog open={introductionOpen} onClose={closeIntroduction} />
+    <ProfileCard open={profileOpen} timed={profileTimed} onClose={closeProfile} onProject={openProject} onResume={() => select("resume")} onWriting={() => select("writing")} />
   </main>;
 }
