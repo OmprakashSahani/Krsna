@@ -7,10 +7,14 @@ import { TOUR_START_MS } from "./RecentWork";
 import { resumePath } from "@/data/profile";
 
 const wide = (matches: boolean) => vi.stubGlobal("matchMedia", () => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-function storage(entries: Record<string, string> = {}) {
-  const map = new Map(Object.entries(entries));
-  vi.stubGlobal("localStorage", { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); } });
-  return map;
+const fakeStorage = (map: Map<string, string>) => ({ getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); } });
+// Saved visits (localStorage) and the current visit (sessionStorage); a new visit gets a fresh session.
+function storage() {
+  const saved = new Map<string, string>();
+  vi.stubGlobal("localStorage", fakeStorage(saved));
+  const newVisit = () => vi.stubGlobal("sessionStorage", fakeStorage(new Map()));
+  newVisit();
+  return { saved, newVisit };
 }
 // jsdom has no AnimationEvent, so React listens for the prefixed name there; browsers fire "animationend".
 const runOut = (element: HTMLElement) => fireEvent(element, new Event(typeof AnimationEvent === "undefined" ? "webkitAnimationEnd" : "animationend", { bubbles: true }));
@@ -47,16 +51,16 @@ it("shows the résumé inside the card to read, and sends downloads to 02 Resume
   expect(window.location.search).toBe("?panel=resume");
 });
 
-it("opens by itself once, on a first wide-screen visit, then closes and lets the project tour run", () => {
+it("opens by itself on the first two visits, then closes and lets the project tour run", () => {
   vi.useFakeTimers();
   wide(true);
-  const saved = storage();
+  const { saved, newVisit } = storage();
   const view = render(<PortfolioHub />);
   act(() => { vi.advanceTimersByTime(1999); });
   expect(card(view).hasAttribute("open")).toBe(false);
   act(() => { vi.advanceTimersByTime(1); });
   expect(card(view).hasAttribute("open")).toBe(true);
-  expect(saved.size).toBe(1);
+  expect(saved.get("profile-card-shows")).toBe("1");
   // The tour waits while the card is open.
   act(() => { vi.advanceTimersByTime(TOUR_START_MS * 2); });
   expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
@@ -67,12 +71,22 @@ it("opens by itself once, on a first wide-screen visit, then closes and lets the
   expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
   view.unmount();
 
-  // The next visit goes straight to the tour.
-  const again = render(<PortfolioHub />);
-  act(() => { vi.advanceTimersByTime(0); });
-  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
-  expect(card(again).hasAttribute("open")).toBe(false);
-  expect(again.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
+  const visit = () => {
+    const page = render(<PortfolioHub />);
+    act(() => { vi.advanceTimersByTime(0); });
+    act(() => { vi.advanceTimersByTime(2000); });
+    const opened = card(page).hasAttribute("open");
+    page.unmount();
+    return opened;
+  };
+  // Reloading during the same visit doesn't show it again.
+  expect(visit()).toBe(false);
+  // The second visit shows it; the third goes straight to the tour.
+  newVisit();
+  expect(visit()).toBe(true);
+  expect(saved.get("profile-card-shows")).toBe("2");
+  newVisit();
+  expect(visit()).toBe(false);
 });
 
 it("holds open for someone reading with the keyboard", () => {
@@ -89,7 +103,7 @@ it("holds open for someone reading with the keyboard", () => {
 
 it("doesn't open by itself on a phone, or on a project link", () => {
   vi.useFakeTimers();
-  const saved = storage();
+  const { saved } = storage();
   const phone = render(<PortfolioHub />);
   act(() => { vi.advanceTimersByTime(5000); });
   expect(card(phone).hasAttribute("open")).toBe(false);
@@ -101,4 +115,15 @@ it("doesn't open by itself on a phone, or on a project link", () => {
   act(() => { vi.advanceTimersByTime(5000); });
   expect(card(project).hasAttribute("open")).toBe(false);
   expect(saved.size).toBe(0);
+});
+
+it("closes completely when it sends a visitor to 02 Resume from the résumé view", () => {
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
+  fireEvent.click(within(card(view)).getByRole("button", { name: "View résumé" }));
+  expect(card(view).dataset.view).toBe("resume");
+  fireEvent.click(within(card(view)).getByRole("link", { name: "To download, open 02 Resume →" }));
+  // No leftover résumé layout on the closed card (it once kept the empty glass box on screen).
+  expect(card(view).hasAttribute("open")).toBe(false);
+  expect(card(view).dataset.view).toBe("profile");
 });

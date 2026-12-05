@@ -30,7 +30,8 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) { setView("profile"); setCounting(timed); setHovered(false); }
+    setView("profile");
+    if (open) { setCounting(timed); setHovered(false); }
   }
 
   useEffect(() => {

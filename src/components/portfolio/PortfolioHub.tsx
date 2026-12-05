@@ -53,17 +53,27 @@ function syncPortfolioMetadata(project: ProjectSlug | null, post: PostSlug | nul
   }
 }
 
-// The profile card opens by itself once per browser, on a wide screen, on a visit that starts on the home page.
-const PROFILE_SEEN_KEY = "profile-card-seen";
+// The profile card opens by itself on a visitor's first two visits (browser sessions), on a wide screen,
+// on a visit that starts on the home page. Reloading during the same visit doesn't show it again.
+const PROFILE_SHOWS_KEY = "profile-card-shows";
+const PROFILE_VISIT_KEY = "profile-card-shown";
+const PROFILE_MAX_SHOWS = 2;
 const PROFILE_DELAY_MS = 2000;
 const PROFILE_MEDIA = "(min-width: 1001px)";
 
-function profileAlreadySeen() {
-  try { return window.localStorage.getItem(PROFILE_SEEN_KEY) !== null; } catch { return true; }
+function profileShows() {
+  return Number(window.localStorage.getItem(PROFILE_SHOWS_KEY)) || 0;
 }
 
-function rememberProfileSeen() {
-  try { window.localStorage.setItem(PROFILE_SEEN_KEY, "1"); } catch { /* Private browsing: it may show again. */ }
+function profileDue() {
+  try { return !window.sessionStorage.getItem(PROFILE_VISIT_KEY) && profileShows() < PROFILE_MAX_SHOWS; } catch { return false; }
+}
+
+function rememberProfileShown() {
+  try {
+    window.localStorage.setItem(PROFILE_SHOWS_KEY, String(profileShows() + 1));
+    window.sessionStorage.setItem(PROFILE_VISIT_KEY, "1");
+  } catch { /* Private browsing: it may show again. */ }
 }
 
 export function PortfolioHub() {
@@ -150,12 +160,12 @@ export function PortfolioHub() {
 
   useEffect(() => {
     if (profileDecided.current) return;
-    // Not over a section, the intro video, a phone screen, or a visitor who has seen it.
-    const skip = Boolean(active) || introductionOpen || !window.matchMedia?.(PROFILE_MEDIA).matches || profileAlreadySeen();
+    // Not over a section, the intro video, a phone screen, or after its two visits.
+    const skip = Boolean(active) || introductionOpen || !window.matchMedia?.(PROFILE_MEDIA).matches || !profileDue();
     const timer = setTimeout(() => {
       profileDecided.current = true;
       if (skip) { setTourReady(true); return; }
-      rememberProfileSeen();
+      rememberProfileShown();
       setProfileTimed(true);
       setProfileOpen(true);
     }, skip ? 0 : PROFILE_DELAY_MS);
