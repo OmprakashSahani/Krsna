@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   creator: "Omprakash Sahani",
   openGraph: { type: "website", title: siteTitle, description, siteName },
   twitter: { card: "summary_large_image", title: siteTitle, description },
+  // Google Search Console ownership check for https://omprakash-sahani.vercel.app (public by design).
+  verification: { google: "bSAqwN4lUkopPtr-1jdUpk3O5rKXIkSTsS3FZey7pqI" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "dark", themeColor: "#08090C" };
