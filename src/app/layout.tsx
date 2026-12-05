@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { JetBrains_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import { siteDescription as description, siteName, siteTitle, siteUrl } from "@/data/site";
+
+// Self-hosted and preloaded, so it is usually there for the first paint. Only latin is preloaded; the other
+// subsets (Sanskrit, Greek) still load when a page uses them.
+const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
+// Only the web font's own family: its stand-in is the system's monospace font scaled to match (globals.css).
+// Next would add an Arial stand-in, which is not monospaced and rewraps text (Turbopack ignores adjustFontFallback).
+const monoFamily = { "--font-jetbrains-mono": mono.style.fontFamily.split(",")[0] } as React.CSSProperties;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -22,7 +29,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, colo
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" style={monoFamily} data-scroll-behavior="smooth">
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <div className="site-shell">
