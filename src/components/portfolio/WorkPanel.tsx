@@ -9,8 +9,8 @@ import styles from "./panels.module.css";
 
 const currentProjects: Project[] = [
   "LeRobot State Atlas",
-  "SplatLab",
   "SearchEval Lab",
+  "SplatLab",
   "EvidencePatch",
   "Codex Benchmark Guardian",
   "ThermalShift AI",
