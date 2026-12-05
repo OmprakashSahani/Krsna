@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- The link-preview card (1200 × 630). render.mjs serves the assets and saves src/app/opengraph-image.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "JetBrains Mono"; src: url("jbm.woff2") format("woff2"); font-weight: 100 800; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body { position: relative; overflow: hidden; background: #08090c; color: #e9ecf1; font-family: "JetBrains Mono", monospace; }
+  /* The same night glow and rings as the home page, centred on the Moon. */
+  .glow { position: absolute; left: 860px; top: 315px; width: 900px; height: 900px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, rgba(185, 197, 216, .13) 0%, rgba(185, 197, 216, .05) 28%, transparent 62%); }
+  .ring { position: absolute; left: 860px; top: 315px; transform: translate(-50%, -50%); border-radius: 50%; border: 1px dashed rgba(185, 197, 216, .2); }
+  .ring.a { width: 330px; height: 330px; }
+  .ring.b { width: 520px; height: 520px; border-style: solid; border-color: rgba(185, 197, 216, .1); }
+  .moon { position: absolute; left: 860px; top: 315px; width: 232px; height: 232px; transform: translate(-50%, -50%); border-radius: 50%;
+    box-shadow: 0 0 60px rgba(214, 222, 236, .2), 0 0 140px rgba(185, 197, 216, .12); }
+  .formula { position: absolute; color: #8a909c; font-size: 19px; }
+  .text { position: absolute; left: 72px; top: 70px; width: 610px; }
+  .eyebrow { color: #b9c5d8; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+  .head { display: flex; align-items: center; gap: 24px; margin-top: 22px; }
+  .photo { width: 104px; height: 104px; padding: 4px; border: 1.5px solid #b9c5d8; border-radius: 50%; object-fit: cover; object-position: center 22%; }
+  h1 { font: 600 66px/1.02 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+  .role { margin-top: 28px; font-size: 24px; font-weight: 500; }
+  .open { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: #c9ced8; font-size: 19px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #8fd3a8; box-shadow: 0 0 0 4px rgba(143, 211, 168, .15); }
+  .work { margin-top: 34px; padding-top: 22px; border-top: 1px solid #2a2f38; color: #8a909c; font-size: 16.5px; line-height: 1.75; }
+  .work b { color: #e9ecf1; font-weight: 600; }
+  .url { position: absolute; left: 72px; bottom: 44px; color: #b9c5d8; font-size: 17px; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="ring b"></div>
+  <div class="ring a"></div>
+  <img class="moon" src="moon.png" alt="">
+  <span class="formula" style="left: 708px; top: 150px">θ − η∇L</span>
+  <span class="formula" style="left: 960px; top: 170px">fθ(x)</span>
+  <span class="formula" style="left: 975px; top: 452px">L(y, ŷ)</span>
+  <span class="formula" style="left: 712px; top: 470px">∇θL</span>
+
+  <div class="text">
+    <p class="eyebrow">A practice in learning</p>
+    <div class="head"><img class="photo" src="photo.png" alt=""><h1>Omprakash<br>Sahani</h1></div>
+    <p class="role">Software engineer · ML systems</p>
+    <p class="open"><span class="dot"></span>Open to roles in ML systems, search and AI evaluation</p>
+    <p class="work"><b>EvidencePatch</b> · <b>SearchEval Lab</b> · <b>LeRobot State Atlas</b><br>Build it, measure it, find where it breaks, make it better.</p>
+  </div>
+  <p class="url">omprakash-sahani.vercel.app</p>
+</body>
+</html>

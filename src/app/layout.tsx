@@ -4,17 +4,16 @@ import { SiteHeader } from "@/components/SiteHeader";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./globals.css";
-
-const description = "Portfolio of Omprakash Sahani, a software engineer working on machine learning systems: search and AI evaluation, distributed systems, and robotics data.";
+import { siteDescription as description, siteName, siteTitle, siteUrl } from "@/data/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://krsna-supreme-personality-of-godhead.vercel.app"),
-  title: { default: "Omprakash Sahani — Software Engineer, ML Systems", template: "%s — Omprakash Sahani" },
+  metadataBase: new URL(siteUrl),
+  title: { default: siteTitle, template: `%s — ${siteName}` },
   description,
   authors: [{ name: "Omprakash Sahani" }],
   creator: "Omprakash Sahani",
-  openGraph: { type: "website", title: "Omprakash Sahani — Software Engineer, ML Systems", description, siteName: "Omprakash Sahani" },
-  twitter: { card: "summary", title: "Omprakash Sahani — Software Engineer, ML Systems", description },
+  openGraph: { type: "website", title: siteTitle, description, siteName },
+  twitter: { card: "summary_large_image", title: siteTitle, description },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "light" };

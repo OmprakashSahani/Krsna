@@ -1,0 +1,16 @@
+/* A post inside the Writing panel: one readable column, the same type as the case studies. */
+.post { min-width: 0; color: var(--body); font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+.back { min-height: 44px; margin: 0 0 24px; padding: 0; border: 0; background: none; font: 11px/1.5 var(--font-editorial-mono); letter-spacing: .07em; }
+.meta { margin: 0 0 12px; color: var(--muted); font: 10px/1.7 var(--font-editorial-mono); letter-spacing: .06em; text-transform: uppercase; }
+.post h3 { margin: 0 0 14px; color: var(--ink); font-size: clamp(25px, 3vw, 34px); font-weight: 400; line-height: 1.2; letter-spacing: -.025em; }
+.dek { margin: 0 0 30px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 16px; line-height: 1.7; }
+.post h4 { margin: 34px 0 10px; color: var(--ink); font: 500 11.5px/1.8 var(--font-editorial-mono); letter-spacing: .06em; text-transform: uppercase; }
+.post p { margin: 0 0 16px; max-width: 40rem; }
+.post code { color: var(--ink); font: .9em var(--font-editorial-mono); }
+.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; margin: 18px 0 20px; padding-block: 18px; border-block: 1px solid var(--rule); }
+.figures div { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.figures dt { color: var(--muted); font: 500 10px/1.6 var(--font-editorial-mono); letter-spacing: .06em; text-transform: uppercase; }
+.figures dd { order: -1; margin: 0; color: var(--ink); font-size: clamp(1.05rem, 1.45vw, 1.3rem); line-height: 1.25; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.boundary { margin-top: 22px !important; padding-left: 14px; border-left: 1px solid var(--rule); color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+.source { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 36px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); font: 11px/1.6 var(--font-editorial-mono); }
+.source span { flex-basis: 100%; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
