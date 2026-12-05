@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { setTestUrl } from "@/test/portfolio-navigation";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
@@ -9,6 +9,7 @@ import { aboutStories } from "@/data/about";
 import { sections } from "./sections";
 import { postHref, postOrder } from "@/data/writing";
 import { availability } from "@/data/site";
+import { TOUR_KEY, TOUR_START_MS, TOUR_STEP_MS } from "./RecentWork";
 import { ResumeDownloadDialog } from "@/components/ResumeDownloadDialog";
 
 beforeEach(() => { setTestUrl("/"); vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })); });
@@ -266,10 +267,82 @@ it("names recent projects on the home page and opens each in Work", () => {
 it("says what each recent project shows, and that Omprakash is open to roles", () => {
   const view = render(<PortfolioHub />);
   const recent = view.getByRole("list", { name: "Recent work" });
-  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["EvidencePatch", "SearchEval Lab", "LeRobot State Atlas"]);
+  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab", "EvidencePatch"]);
+  // SplatLab has no case study: it opens the Current Work list.
+  expect(view.getByRole("link", { name: "SplatLab" }).getAttribute("href")).toBe("/?panel=work");
   // The EvidencePatch result is only ever quoted with "synthetic", as in its case study.
   expect(recent.textContent).toContain("12/12 synthetic cases verified");
   expect(view.getByText(availability)).toBeTruthy();
+});
+
+it("keeps the 'I like building…' sentence apart, so short screens can show it alone", () => {
+  const view = render(<PortfolioHub />);
+  const lead = view.getByText(/^I work on machine learning systems/);
+  expect(lead.parentElement!.textContent).toContain("I like building something, measuring it, finding where it breaks, and making it better.");
+  expect(lead.parentElement!.textContent!.endsWith("I like building something, measuring it, finding where it breaks, and making it better.")).toBe(true);
+});
+
+it("shows a project's card on hover or focus, and hides it with Escape", () => {
+  const view = render(<PortfolioHub />);
+  const link = view.getByRole("link", { name: "SearchEval Lab" });
+  const card = document.getElementById(link.getAttribute("aria-describedby")!)!;
+  expect(card.getAttribute("role")).toBe("tooltip");
+  expect(card.textContent).toContain("Search evaluation framework for TF-IDF, BM25");
+  expect(card.dataset.visible).toBe("false");
+  fireEvent.mouseEnter(link.closest("li")!);
+  expect(card.dataset.visible).toBe("true");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(card.dataset.visible).toBe("false");
+  fireEvent.focus(link);
+  expect(card.dataset.visible).toBe("true");
+  fireEvent.blur(link);
+  expect(card.dataset.visible).toBe("false");
+});
+
+function stubStorage() {
+  const store = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); }, removeItem: (key: string) => { store.delete(key); } });
+}
+
+it("tours the project cards once on a first visit, then never again", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  stubStorage();
+  const view = render(<PortfolioHub />);
+  const visible = () => Array.from(view.container.querySelectorAll('[role="tooltip"]')).findIndex(card => (card as HTMLElement).dataset.visible === "true");
+  expect(visible()).toBe(-1);
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
+  for (let step = 0; step < 4; step++) {
+    expect(visible()).toBe(step);
+    act(() => { vi.advanceTimersByTime(TOUR_STEP_MS); });
+  }
+  expect(visible()).toBe(-1);
+  expect(window.localStorage.getItem(TOUR_KEY)).toBe("1");
+  view.unmount();
+  const again = render(<PortfolioHub />);
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS + TOUR_STEP_MS); });
+  expect(again.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
+  vi.useRealTimers();
+});
+
+it("ends the tour at the first click, and skips it when motion is paused", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  stubStorage();
+  const view = render(<PortfolioHub />);
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
+  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
+  fireEvent.pointerDown(window);
+  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
+  act(() => { vi.advanceTimersByTime(TOUR_STEP_MS * 4); });
+  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
+  view.unmount();
+  stubStorage();
+  const paused = render(<PortfolioHub />);
+  fireEvent.click(paused.getByRole("button", { name: /Pause motion/ }));
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS + TOUR_STEP_MS); });
+  expect(paused.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
+  vi.useRealTimers();
 });
 
 it("downloads the Favorites images only once Favorites has been opened", () => {

@@ -9,6 +9,7 @@ import { availability, siteDescription, siteTitle } from "@/data/site";
 import { portfolioState, sectionHref } from "./navigation-state";
 import { CentralSystem } from "./CentralSystem";
 import { HubNavigation } from "./HubNavigation";
+import { RecentWork } from "./RecentWork";
 import { SidePanel } from "./SidePanel";
 import { AboutPanel } from "./AboutPanel";
 import { ResumePanel } from "./ResumePanel";
@@ -22,13 +23,6 @@ import { IntroductionDialog } from "./IntroductionDialog";
 import { panelDefinitions, type PanelId, type SectionId } from "./sections";
 import styles from "./portfolio.module.css";
 
-// Projects with their own pages, named on the home page with what each one shows, so the evidence is one click away.
-// Each line restates its case study; EvidencePatch's result is on 12 synthetic cases.
-const recentProjects: { slug: ProjectSlug; line: string }[] = [
-  { slug: "evidencepatch", line: "Governed AI code changes: 12/12 synthetic cases verified." },
-  { slug: "searcheval-lab", line: "Catches ranking and latency regressions." },
-  { slug: "lerobot-state-atlas", line: "Maps where robot demonstrations reach." },
-];
 
 function setMetaContent(selector: string, content: string) {
   document.head.querySelector<HTMLMetaElement>(selector)?.setAttribute("content", content);
@@ -219,21 +213,8 @@ export function PortfolioHub() {
           <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><i className="fas fa-envelope" aria-hidden="true" /></a>
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><i className="fab fa-github" aria-hidden="true" /></a>
         </nav>
-        <p className={styles.identitySummary}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. I like building something, measuring it, finding where it breaks, and making it better.</p>
-        <div className={styles.identityRecent}>
-          <p className={styles.recentLabel} id="recent-work-label">Recent work</p>
-          <ul aria-labelledby="recent-work-label">
-            {recentProjects.map(({ slug, line }) => <li key={slug}>
-              <a href={projectHref(slug)} onClick={event => {
-                // Modified clicks keep normal link behaviour (new tab, copy link).
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                openProject(slug);
-              }}>{projectDetails[slug].title}</a>
-              <span className={styles.recentLine}>{line}</span>
-            </li>)}
-          </ul>
-        </div>
+        <p className={styles.identitySummary}><span className={styles.summaryLead}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. </span>I like building something, measuring it, finding where it breaks, and making it better.</p>
+        <RecentWork paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
       </div>
       <HubNavigation active={active} onSelect={select} />
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
