@@ -13,13 +13,15 @@ const items = [
   { title: "SplatLab", line: "Inspects and diagnoses Gaussian Splats." },
 ].map(item => ({ ...item, ...projects.find(project => project.title === item.title)! }));
 
-// On each visit, each project's card shows once, in turn; after that, only on hover or focus.
+// On each visit, each project's card shows once, in turn (after the profile card, on a first visit); after that, only on hover or focus.
 export const TOUR_START_MS = 1500;
 export const TOUR_STEP_MS = 4000;
 // Wide screens with a mouse, for visitors who haven't asked for reduced motion.
 const TOUR_MEDIA = "(min-width: 1001px) and (hover: hover) and (prefers-reduced-motion: no-preference)";
 
-export function RecentWork({ paused, panelOpen, onProject, onWork }: {
+export function RecentWork({ ready = true, paused, panelOpen, onProject, onWork }: {
+  /** The tour waits for this: on a first visit, until the profile card has closed. */
+  ready?: boolean;
   paused: boolean;
   panelOpen: boolean;
   onProject: (slug: NonNullable<typeof items[number]["slug"]>) => void;
@@ -31,7 +33,7 @@ export function RecentWork({ paused, panelOpen, onProject, onWork }: {
   const shown = hovered ?? tour;
 
   useEffect(() => {
-    if (!window.matchMedia?.(TOUR_MEDIA).matches) return;
+    if (!ready || !window.matchMedia?.(TOUR_MEDIA).matches) return;
     let step = -1, timer: ReturnType<typeof setTimeout> | undefined;
     const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
     const finish = () => {
@@ -55,7 +57,7 @@ export function RecentWork({ paused, panelOpen, onProject, onWork }: {
       events.forEach(type => window.removeEventListener(type, finish, true));
       stopTour.current = () => {};
     };
-  }, []);
+  }, [ready]);
 
   // Pause motion, or opening a section, also ends it.
   useEffect(() => { if (paused || panelOpen) stopTour.current(); }, [paused, panelOpen]);

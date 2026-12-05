@@ -20,6 +20,7 @@ import { WritingPanel } from "./WritingPanel";
 import { ContactPanel } from "./ContactPanel";
 import { NotePanel, type NotePanelHandle } from "./NotePanel";
 import { IntroductionDialog } from "./IntroductionDialog";
+import { ProfileCard } from "./ProfileCard";
 import { panelDefinitions, type PanelId, type SectionId } from "./sections";
 import styles from "./portfolio.module.css";
 
@@ -52,6 +53,19 @@ function syncPortfolioMetadata(project: ProjectSlug | null, post: PostSlug | nul
   }
 }
 
+// The profile card opens by itself once per browser, on a wide screen, on a visit that starts on the home page.
+const PROFILE_SEEN_KEY = "profile-card-seen";
+const PROFILE_DELAY_MS = 2000;
+const PROFILE_MEDIA = "(min-width: 1001px)";
+
+function profileAlreadySeen() {
+  try { return window.localStorage.getItem(PROFILE_SEEN_KEY) !== null; } catch { return true; }
+}
+
+function rememberProfileSeen() {
+  try { window.localStorage.setItem(PROFILE_SEEN_KEY, "1"); } catch { /* Private browsing: it may show again. */ }
+}
+
 export function PortfolioHub() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -73,6 +87,11 @@ export function PortfolioHub() {
   const [paused, setPaused] = useState(false);
   const [introductionOpen, setIntroductionOpen] = useState(false);
   const introductionOpener = useRef<HTMLElement | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTimed, setProfileTimed] = useState(false);
+  // The project tour waits until the first-visit card has had its turn.
+  const [tourReady, setTourReady] = useState(false);
+  const profileDecided = useRef(false);
   const note = useRef<NotePanelHandle>(null);
   const stage = useRef<HTMLDivElement>(null);
   const previousProject = useRef(project);
@@ -127,6 +146,30 @@ export function PortfolioHub() {
     setIntroductionOpen(false);
     // Return focus to whichever control opened it: the Moon or the cue.
     (introductionOpener.current ?? document.getElementById("hub-introduction"))?.focus({ preventScroll: true });
+  }
+
+  useEffect(() => {
+    if (profileDecided.current) return;
+    // Not over a section, the intro video, a phone screen, or a visitor who has seen it.
+    const skip = Boolean(active) || introductionOpen || !window.matchMedia?.(PROFILE_MEDIA).matches || profileAlreadySeen();
+    const timer = setTimeout(() => {
+      profileDecided.current = true;
+      if (skip) { setTourReady(true); return; }
+      rememberProfileSeen();
+      setProfileTimed(true);
+      setProfileOpen(true);
+    }, skip ? 0 : PROFILE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [active, introductionOpen]);
+
+  function openProfile() {
+    setProfileTimed(false);
+    setProfileOpen(true);
+  }
+
+  function closeProfile() {
+    setProfileOpen(false);
+    setTourReady(true);
   }
 
   function openProject(slug: ProjectSlug) {
@@ -212,9 +255,10 @@ export function PortfolioHub() {
         <nav className={styles.quickLinks} aria-label="Contact">
           <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><i className="fas fa-envelope" aria-hidden="true" /></a>
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><i className="fab fa-github" aria-hidden="true" /></a>
+          <button type="button" aria-label="Profile at a glance" title="Profile at a glance" aria-haspopup="dialog" aria-controls="profile-card" onClick={openProfile}><i className="fas fa-user" aria-hidden="true" /></button>
         </nav>
         <p className={styles.identitySummary}><span className={styles.summaryLead}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. </span>I like building something, measuring it, finding where it breaks, and making it better.</p>
-        <RecentWork paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
+        <RecentWork ready={tourReady} paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
       </div>
       <HubNavigation active={active} onSelect={select} />
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
@@ -226,5 +270,6 @@ export function PortfolioHub() {
       </SidePanel>;
     })}
     <IntroductionDialog open={introductionOpen} onClose={closeIntroduction} />
+    <ProfileCard open={profileOpen} timed={profileTimed} onClose={closeProfile} onProject={openProject} onResume={() => select("resume")} />
   </main>;
 }

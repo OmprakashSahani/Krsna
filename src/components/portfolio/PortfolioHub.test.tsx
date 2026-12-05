@@ -302,10 +302,14 @@ it("shows a project's card on hover or focus, and hides it with Escape", () => {
   expect(card.dataset.visible).toBe("false");
 });
 
+// The hub first decides whether the profile card opens by itself; here it doesn't (no saved visit storage).
+const settle = () => act(() => { vi.advanceTimersByTime(0); });
+
 it("tours the project cards once on every visit, in turn", () => {
   vi.useFakeTimers();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
+  settle();
   const visible = () => Array.from(view.container.querySelectorAll('[role="tooltip"]')).findIndex(card => (card as HTMLElement).dataset.visible === "true");
   expect(visible()).toBe(-1);
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
@@ -319,6 +323,7 @@ it("tours the project cards once on every visit, in turn", () => {
   view.unmount();
   // A new visit tours again.
   const again = render(<PortfolioHub />);
+  settle();
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
   expect(again.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
   vi.useRealTimers();
@@ -328,6 +333,7 @@ it("ends the tour at the first click, and skips it when motion is paused", () =>
   vi.useFakeTimers();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
+  settle();
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
   expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
   fireEvent.pointerDown(window);
@@ -336,6 +342,7 @@ it("ends the tour at the first click, and skips it when motion is paused", () =>
   expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
   view.unmount();
   const paused = render(<PortfolioHub />);
+  settle();
   fireEvent.click(paused.getByRole("button", { name: /Pause motion/ }));
   act(() => { vi.advanceTimersByTime(TOUR_START_MS + TOUR_STEP_MS); });
   expect(paused.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
