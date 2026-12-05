@@ -37,8 +37,15 @@
 /* Contact icons under the role: 44px targets, pulled in so the first icon lines up with the text. */
 /* The icons start under the availability sentence: 7px dot + 8px gap, less the 13px inset of each 44px tap target. */
 .quickLinks { display: flex; gap: 2px; margin: 2px 0 -13px 2px; }
-.quickLinks a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); font-size: 18px; text-decoration: none; transition: color 180ms, background 180ms; }
-.quickLinks a:hover { color: var(--accent); background: var(--hover); }
+.quickLinks :is(a, button) { display: grid; padding: 0; border: 0; background: transparent; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); font-size: 18px; text-decoration: none; transition: color 180ms, background 180ms; }
+.quickLinks :is(a, button):hover { color: var(--accent); background: var(--hover); }
+/* After the profile card closes, a soft glow (twice) on its icon. */
+.quickLinks .profileLink[data-hint="true"] { animation: profile-hint 1.3s ease-in-out 2; }
+@keyframes profile-hint {
+  0%, 100% { color: var(--ink); box-shadow: 0 0 0 0 rgb(185 197 216 / 0%); }
+  50% { color: var(--accent); background: var(--hover); box-shadow: 0 0 0 6px rgb(185 197 216 / 16%), 0 0 22px rgb(185 197 216 / 28%); }
+}
+.profileLabel { display: none; }
 .identityAvailability { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 0; color: var(--body); font: 11.5px/1.55 var(--font-editorial-mono); }
 /* A small steady "available" light. */
 .availabilityDot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #8fd3a8; box-shadow: 0 0 0 3px rgba(143, 211, 168, .14); transform: translateY(-1px); }
@@ -50,9 +57,9 @@
 .recentLine { display: block; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .identityRecent li { position: relative; }
 /* A glass card beside a project: its area and full description, on hover or focus, and once in turn on a first visit. */
-.recentCard { position: absolute; left: calc(100% + 26px); top: 50%; z-index: 4; box-sizing: border-box; width: 262px; padding: 12px 15px 13px; border: 1px solid rgb(185 197 216 / 22%); border-radius: 8px; background: rgb(15 18 25 / 72%); box-shadow: 0 12px 34px rgb(0 0 0 / 35%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--body); font: 11.5px/1.6 var(--font-editorial-mono); opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-6px, -50%); transition: opacity 260ms ease, transform 260ms ease, visibility 260ms; }
-.recentCard::before { content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; border-left: 1px solid rgb(185 197 216 / 22%); border-bottom: 1px solid rgb(185 197 216 / 22%); background: rgb(15 18 25 / 92%); transform: translateY(-50%) rotate(45deg); }
-.recentCard[data-visible="true"] { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(0, -50%); }
+.recentCard { position: absolute; left: calc(100% + 26px); top: 50%; z-index: 4; box-sizing: border-box; width: 280px; padding: 12px 15px 13px; border: 1px solid rgb(185 197 216 / 22%); border-radius: 8px; background: rgb(15 18 25 / 72%); box-shadow: 0 12px 34px rgb(0 0 0 / 35%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--body); font: 11.5px/1.6 var(--font-editorial-mono); opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-6px, calc(-50% + var(--card-shift, 0px))); transition: opacity 260ms ease, transform 260ms ease, visibility 260ms; }
+.recentCard::before { content: ""; position: absolute; left: -6px; top: clamp(16px, calc(50% - var(--card-shift, 0px)), calc(100% - 16px)); width: 10px; height: 10px; border-left: 1px solid rgb(185 197 216 / 22%); border-bottom: 1px solid rgb(185 197 216 / 22%); background: rgb(15 18 25 / 92%); transform: translateY(-50%) rotate(45deg); }
+.recentCard[data-visible="true"] { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(0, calc(-50% + var(--card-shift, 0px))); }
 .recentCardArea { display: block; margin-bottom: 5px; color: var(--accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .recentCard { transition: none; } }
 /* Short laptop screens keep the "I like building…" sentence; its first sentence gives way. */
@@ -91,7 +98,7 @@
 .reviewText { animation: orbit 96s linear infinite; }
 .instrument[data-paused="true"] :is(.noteOrbit, .optimization, .optimizationText, .reviewOrbit, .reviewText) { animation-play-state: paused; }
 @keyframes orbit { to { transform: rotate(360deg); } }
-.mobileReview { display: none; }
+.legendMeaning { display: none; }
 .legend { position: absolute; left: var(--edge); bottom: calc(var(--edge) + 30px); width: max-content; min-width: var(--side); color: var(--body); font: 500 11px/1.65 var(--font-editorial-mono); text-align: left; }
 .legend p { margin: 0; }
 .legend .introductionCue { display: block; width: 100%; margin: 0 0 10px; padding: 0 0 9px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); font: 500 12px/1.5 var(--font-editorial-mono); text-align: inherit; }
@@ -173,17 +180,17 @@
   .identityPhoto { width: 72px; height: 72px; }
   .identityRole, .identitySummary { font-size: 13px; }
   .recentCard { display: none; }
+  .quickLinks .profileLink { width: auto; gap: 8px; grid-auto-flow: column; padding: 0 14px 0 13px; border-radius: 22px; }
+  .profileLabel { display: inline; font: 500 12px/1 var(--font-editorial-mono); letter-spacing: .02em; }
   .instrument, .hub:not([data-panel="closed"]) .instrument { position: relative; left: auto; top: auto; width: min(100%, 470px); margin: 0 auto; transform: none; transition: none; }
   .formula { font-size: 24px; }
   .reviewName { font-size: 20px; }
   .reviewDescription { display: none; }
   .noteText { font-size: 11px; letter-spacing: 1px; }
   .noteText .mathLabel { font-size: 14px; }
-  .mobileReview { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin: 22px 0 26px; }
-  .mobileReview dt { color: var(--ink); font: 10px/1.5 var(--font-editorial-mono); letter-spacing: .06em; }
-  .mobileReview dd { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .legend .legendMeaning { display: grid; margin: 8px auto 0; padding: 0; list-style: none; color: var(--muted); font-size: 11.5px; font-weight: 400; line-height: 1.6; }
 
-  /* Phone order: identity, links, intro cue and legend, diagram, review list, pause. */
+  /* Phone order: identity, links, intro cue and legend, diagram, pause. */
   .legend { position: static; width: min(100%, 470px); margin: 34px auto 8px; text-align: center; }
   .legend .introductionCue { font-size: 13px; }
   .motionControl { position: static; display: block; margin: 0 auto 30px; }

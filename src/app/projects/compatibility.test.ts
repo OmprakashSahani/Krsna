@@ -22,8 +22,10 @@ it.each([
 
 it("redirects retired /?panel=krishna links home unless a project is named", async () => {
   await expect(HomePage({ searchParams: Promise.resolve({ panel: "krishna" }) })).rejects.toThrow("308:/");
-  await expect(HomePage({ searchParams: Promise.resolve({ panel: "krishna", project: "searcheval-lab" }) })).resolves.toBeNull();
-  await expect(HomePage({ searchParams: Promise.resolve({ panel: "about" }) })).resolves.toBeNull();
+  // Otherwise the page renders: only its structured data (the layout holds the visible page).
+  const structuredData = expect.objectContaining({ type: "script", props: expect.objectContaining({ type: "application/ld+json" }) });
+  await expect(HomePage({ searchParams: Promise.resolve({ panel: "krishna", project: "searcheval-lab" }) })).resolves.toEqual(structuredData);
+  await expect(HomePage({ searchParams: Promise.resolve({ panel: "about" }) })).resolves.toEqual(structuredData);
 });
 
 it.each([

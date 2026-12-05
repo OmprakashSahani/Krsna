@@ -144,7 +144,8 @@ it("preserves the complete About narrative, PDF actions, and the Writing list", 
   expect(download.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(download.hasAttribute("download")).toBe(true);
   expect(view.getByLabelText("Omprakash Sahani resume preview").getAttribute("data")).toBe(download.getAttribute("href"));
-  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => button.getAttribute("aria-label"))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
+  // The spoken name is the visible text (WCAG 2.5.3), with no separate label.
+  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => [button.getAttribute("aria-label"), button.textContent].join(""))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
   fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
   expect(view.getByText("Notes on ML systems, evaluation, and what I learn while building.")).toBeTruthy();
   expect(view.getAllByRole("link", { name: / — Read$/ }).map(link => link.getAttribute("href"))).toEqual(postOrder.map(postHref));
@@ -302,10 +303,14 @@ it("shows a project's card on hover or focus, and hides it with Escape", () => {
   expect(card.dataset.visible).toBe("false");
 });
 
+// The hub first decides whether the profile card opens by itself; here it doesn't (no saved visit storage).
+const settle = () => act(() => { vi.advanceTimersByTime(0); });
+
 it("tours the project cards once on every visit, in turn", () => {
   vi.useFakeTimers();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
+  settle();
   const visible = () => Array.from(view.container.querySelectorAll('[role="tooltip"]')).findIndex(card => (card as HTMLElement).dataset.visible === "true");
   expect(visible()).toBe(-1);
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
@@ -319,6 +324,7 @@ it("tours the project cards once on every visit, in turn", () => {
   view.unmount();
   // A new visit tours again.
   const again = render(<PortfolioHub />);
+  settle();
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
   expect(again.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
   vi.useRealTimers();
@@ -328,6 +334,7 @@ it("ends the tour at the first click, and skips it when motion is paused", () =>
   vi.useFakeTimers();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
+  settle();
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
   expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
   fireEvent.pointerDown(window);
@@ -336,6 +343,7 @@ it("ends the tour at the first click, and skips it when motion is paused", () =>
   expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
   view.unmount();
   const paused = render(<PortfolioHub />);
+  settle();
   fireEvent.click(paused.getByRole("button", { name: /Pause motion/ }));
   act(() => { vi.advanceTimersByTime(TOUR_START_MS + TOUR_STEP_MS); });
   expect(paused.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
