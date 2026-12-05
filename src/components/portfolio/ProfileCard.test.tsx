@@ -31,13 +31,38 @@ it("opens from the profile icon with the résumé's facts, and stays until close
   fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
   expect(card(view).hasAttribute("open")).toBe(true);
   const inside = within(card(view));
-  for (const text of ["Now", "Proof", "Education", "Hackathons", "Skills", "EvidencePatch · Top 50 applicant", "Codex Benchmark Guardian · submitted", "Sanjay Ghodawat University · 2020 – 2023 · CGPA 8.40/10, First Class with Distinction", "Dream Machines collaboration · Jul 2026 – now"])
+  for (const text of ["Now", "Proof", "Education", "Hackathons", "Skills", "OpenAI Build Week 2026", "micro1 Frontier Engineering Challenge 2026", "Sanjay Ghodawat University · 2020 – 2023 · CGPA 8.40/10, First Class with Distinction", "Dream Machines collaboration · Jul 2026 – now"])
     expect(inside.getByText(text)).toBeTruthy();
   expect(inside.getByRole("link", { name: "EvidencePatch" }).getAttribute("href")).toBe("/?panel=work&project=evidencepatch");
   // Opened on request, it has no countdown.
   expect(countdown(view)).toBeNull();
   fireEvent.click(inside.getByRole("button", { name: "Close profile" }));
   expect(card(view).hasAttribute("open")).toBe(false);
+  // Its icon glows briefly, so visitors see where it went.
+  expect(view.getByRole("button", { name: "Profile at a glance" }).dataset.hint).toBe("true");
+});
+
+it("links the LeRobot collaboration and each hackathon project to its live demo or repository", () => {
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
+  const inside = within(card(view));
+  const href = (name: RegExp) => inside.getByRole("link", { name }).getAttribute("href");
+  expect(href(/^Open-source collaborator · LeRobot State Atlas/)).toBe("https://lerobot-state-atlas.vercel.app");
+  expect(href(/^Codex Benchmark Guardian/)).toBe("https://codex-benchmark-guardian.vercel.app");
+  // Proof cites the repository; Hackathons, the live demo.
+  expect(inside.getAllByRole("link", { name: /^ThermalShift AI/ }).map(link => link.getAttribute("href")))
+    .toEqual(["https://github.com/OmprakashSahani/thermalshift-ai", "https://thermalshift-ai.onrender.com/"]);
+  expect(inside.getAllByRole("link", { name: /^EvidencePatch/ }).map(link => link.getAttribute("href")))
+    .toEqual(["/?panel=work&project=evidencepatch", "https://github.com/OmprakashSahani/evidencepatch"]);
+  expect(card(view).textContent).not.toMatch(/submitted|2023 – 2024/);
+});
+
+it("leads to the notes in 06 Writing", () => {
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
+  fireEvent.click(within(card(view)).getByRole("link", { name: "Read the notes" }));
+  expect(card(view).hasAttribute("open")).toBe(false);
+  expect(window.location.search).toBe("?panel=writing");
 });
 
 it("shows the résumé inside the card to read, and sends downloads to 02 Resume", () => {

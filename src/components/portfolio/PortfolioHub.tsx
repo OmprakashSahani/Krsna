@@ -99,6 +99,8 @@ export function PortfolioHub() {
   const introductionOpener = useRef<HTMLElement | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileTimed, setProfileTimed] = useState(false);
+  // After the card closes, its icon glows briefly so visitors see where it lives.
+  const [profileHint, setProfileHint] = useState(false);
   // The project tour waits until the first-visit card has had its turn.
   const [tourReady, setTourReady] = useState(false);
   const profileDecided = useRef(false);
@@ -179,6 +181,7 @@ export function PortfolioHub() {
 
   function closeProfile() {
     setProfileOpen(false);
+    setProfileHint(true);
     setTourReady(true);
   }
 
@@ -265,7 +268,12 @@ export function PortfolioHub() {
         <nav className={styles.quickLinks} aria-label="Contact">
           <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><i className="fas fa-envelope" aria-hidden="true" /></a>
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><i className="fab fa-github" aria-hidden="true" /></a>
-          <button type="button" aria-label="Profile at a glance" title="Profile at a glance" aria-haspopup="dialog" aria-controls="profile-card" onClick={openProfile}><i className="fas fa-user" aria-hidden="true" /></button>
+          <button type="button" className={styles.profileLink} aria-label="Profile at a glance" title="Profile at a glance" aria-haspopup="dialog" aria-controls="profile-card"
+            data-hint={profileHint} onAnimationEnd={() => setProfileHint(false)} onClick={openProfile}>
+            <i className="fas fa-user" aria-hidden="true" />
+            {/* Phones only: the card doesn't open by itself there, so the way in is named. */}
+            <span className={styles.profileLabel} aria-hidden="true">Profile ›</span>
+          </button>
         </nav>
         <p className={styles.identitySummary}><span className={styles.summaryLead}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. </span>I like building something, measuring it, finding where it breaks, and making it better.</p>
         <RecentWork ready={tourReady} paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
@@ -280,6 +288,6 @@ export function PortfolioHub() {
       </SidePanel>;
     })}
     <IntroductionDialog open={introductionOpen} onClose={closeIntroduction} />
-    <ProfileCard open={profileOpen} timed={profileTimed} onClose={closeProfile} onProject={openProject} onResume={() => select("resume")} />
+    <ProfileCard open={profileOpen} timed={profileTimed} onClose={closeProfile} onProject={openProject} onResume={() => select("resume")} onWriting={() => select("writing")} />
   </main>;
 }

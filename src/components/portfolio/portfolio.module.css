@@ -39,6 +39,13 @@
 .quickLinks { display: flex; gap: 2px; margin: 2px 0 -13px 2px; }
 .quickLinks :is(a, button) { display: grid; padding: 0; border: 0; background: transparent; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); font-size: 18px; text-decoration: none; transition: color 180ms, background 180ms; }
 .quickLinks :is(a, button):hover { color: var(--accent); background: var(--hover); }
+/* After the profile card closes, a soft glow (twice) on its icon. */
+.quickLinks .profileLink[data-hint="true"] { animation: profile-hint 1.3s ease-in-out 2; }
+@keyframes profile-hint {
+  0%, 100% { color: var(--ink); box-shadow: 0 0 0 0 rgb(185 197 216 / 0%); }
+  50% { color: var(--accent); background: var(--hover); box-shadow: 0 0 0 6px rgb(185 197 216 / 16%), 0 0 22px rgb(185 197 216 / 28%); }
+}
+.profileLabel { display: none; }
 .identityAvailability { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 0; color: var(--body); font: 11.5px/1.55 var(--font-editorial-mono); }
 /* A small steady "available" light. */
 .availabilityDot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #8fd3a8; box-shadow: 0 0 0 3px rgba(143, 211, 168, .14); transform: translateY(-1px); }
@@ -173,6 +180,8 @@
   .identityPhoto { width: 72px; height: 72px; }
   .identityRole, .identitySummary { font-size: 13px; }
   .recentCard { display: none; }
+  .quickLinks .profileLink { width: auto; gap: 8px; grid-auto-flow: column; padding: 0 14px 0 13px; border-radius: 22px; }
+  .profileLabel { display: inline; font: 500 12px/1 var(--font-editorial-mono); letter-spacing: .02em; }
   .instrument, .hub:not([data-panel="closed"]) .instrument { position: relative; left: auto; top: auto; width: min(100%, 470px); margin: 0 auto; transform: none; transition: none; }
   .formula { font-size: 24px; }
   .reviewName { font-size: 20px; }

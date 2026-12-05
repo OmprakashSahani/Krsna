@@ -1,12 +1,14 @@
 import type { ProjectSlug } from "./project-details";
+import { projects } from "./projects";
 
 // The profile card: the résumé's facts at a glance (public/documents/omprakash-sahani-resume.pdf).
 // Keep every line here in step with the résumé; the one exception, EvidencePatch's 11 → 12 of 12,
 // comes from its case study on this site.
 export const resumePath = "/documents/omprakash-sahani-resume.pdf";
 
-export const profileNow = [
-  { title: "Open-source collaborator · LeRobot State Atlas", detail: "Dream Machines collaboration · Jul 2026 – now" },
+export const profileNow: { title: string; detail: string; href?: string }[] = [
+  // The live app, built on Dream Machines' LeRobot dataset (see the repository's README).
+  { title: "Open-source collaborator · LeRobot State Atlas", detail: "Dream Machines collaboration · Jul 2026 – now", href: "https://lerobot-state-atlas.vercel.app" },
   { title: "Independent ML systems engineering", detail: "Open-source projects · Jul 2024 – now" },
 ];
 
@@ -21,11 +23,15 @@ export const profileEducation = [
   { title: "Diploma in Computer Engineering", detail: "Dr. D. Y. Patil Polytechnic · 2017 – 2020 · First Class" },
 ];
 
+// Each entry links to its project's live demo, or its repository when there is no demo (from data/projects.ts).
 export const profileHackathons = [
-  { title: "OpenAI Build Week 2026", detail: "Codex Benchmark Guardian · submitted" },
-  { title: "micro1 Frontier Engineering Challenge 2026", detail: "EvidencePatch · Top 50 applicant" },
-  { title: "FortyGuard Hackathon ’26", detail: "ThermalShift AI" },
-];
+  { title: "OpenAI Build Week 2026", project: "Codex Benchmark Guardian", note: "live demo" },
+  { title: "micro1 Frontier Engineering Challenge 2026", project: "EvidencePatch", note: "Top 50 applicant" },
+  { title: "FortyGuard Hackathon ’26", project: "ThermalShift AI", note: "live demo" },
+].map(entry => {
+  const project = projects.find(item => item.title === entry.project)!;
+  return { ...entry, href: (project.liveDemo ?? project.repository)! };
+});
 
 export const profileSkills = [
   { title: "ML & systems", detail: "Transformers, distributed training, inference serving, robotics kinematics, Gaussian Splatting" },

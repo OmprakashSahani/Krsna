@@ -12,12 +12,13 @@ export const PROFILE_SECONDS = 15;
 
 // The résumé's facts at a glance, over the blurred home page. Controlled by the hub: it opens from the
 // profile icon, or once by itself (timed) on a first visit to the home page.
-export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
+export function ProfileCard({ open, timed, onClose, onProject, onResume, onWriting }: {
   open: boolean;
   timed: boolean;
   onClose: () => void;
   onProject: (slug: ProjectSlug) => void;
   onResume: () => void;
+  onWriting: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -125,13 +126,19 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
             <ul className={styles.list}>{profileProof.map(item => <li key={item.project}>
               {item.slug
                 ? <a href={projectHref(item.slug)} onClick={event => follow(event, () => onProject(item.slug!))}>{item.project}</a>
-                : <a href={item.href} target="_blank" rel="noopener noreferrer">{item.project}<span className="sr-only"> (opens in a new tab)</span></a>}
+                : <External href={item.href!}>{item.project}</External>}
               <span>{item.text}</span>
             </li>)}</ul>
           </section>
         </div>
         <div className={styles.column}>
-          <Facts id="profile-hackathons" label="Hackathons" items={profileHackathons} />
+          <section aria-labelledby="profile-hackathons">
+            <h3 id="profile-hackathons" className={styles.label}>Hackathons</h3>
+            <ul className={styles.list}>{profileHackathons.map(item => <li key={item.title}>
+              <b>{item.title}</b>
+              <span><External href={item.href}>{item.project}</External> · {item.note}</span>
+            </li>)}</ul>
+          </section>
         </div>
         <div className={styles.column}>
           <Facts id="profile-skills" label="Skills" items={profileSkills} />
@@ -146,6 +153,7 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
       <footer className={styles.actions}>
         {view === "profile" ? <>
           <button type="button" className={styles.primary} onClick={showResume}>View résumé</button>
+          <a href={sectionHref("writing")} onClick={event => follow(event, onWriting)}>Read the notes</a>
           <a href="mailto:Omprakash.Sahani1206@gmail.com">Email</a>
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer">GitHub<span className="sr-only"> (opens in a new tab)</span> ↗</a>
         </> : <>
@@ -162,9 +170,16 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
   );
 }
 
-function Facts({ id, label, items }: { id: string; label: string; items: { title: string; detail: string }[] }) {
+function Facts({ id, label, items }: { id: string; label: string; items: { title: string; detail: string; href?: string }[] }) {
   return <section aria-labelledby={id}>
     <h3 id={id} className={styles.label}>{label}</h3>
-    <ul className={styles.list}>{items.map(item => <li key={item.title}><b>{item.title}</b><span>{item.detail}</span></li>)}</ul>
+    <ul className={styles.list}>{items.map(item => <li key={item.title}>
+      {item.href ? <External href={item.href}>{item.title}</External> : <b>{item.title}</b>}
+      <span>{item.detail}</span>
+    </li>)}</ul>
   </section>;
+}
+
+function External({ href, children }: { href: string; children: string }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>;
 }
