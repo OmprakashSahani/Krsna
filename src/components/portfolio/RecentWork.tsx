@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { projectHref } from "@/data/project-details";
 import { projects } from "@/data/projects";
 import { sectionHref } from "./navigation-state";
@@ -68,6 +68,13 @@ export function RecentWork({ paused, panelOpen, onProject, onWork }: {
     return () => document.removeEventListener("keydown", escape);
   }, [hovered]);
 
+  // The card sits beside its project, but slides up or down so it never covers an orbit label (07 Contact, 08 Leave a note).
+  useLayoutEffect(() => {
+    if (shown === null) return;
+    const card = document.getElementById(`recent-card-${shown}`);
+    if (card) fitBetweenLabels(card);
+  }, [shown]);
+
   function show(index: number) {
     stopTour.current();
     setHovered(index);
@@ -95,4 +102,37 @@ export function RecentWork({ paused, panelOpen, onProject, onWork }: {
       </li>)}
     </ul>
   </div>;
+}
+
+const LABEL_GAP = 10;
+
+function visibleBox(label: Element) {
+  const boxes = [...label.children].map(part => part.getBoundingClientRect()).filter(r => r.height);
+  if (!boxes.length) return label.getBoundingClientRect();
+  return { top: Math.min(...boxes.map(r => r.top)), bottom: Math.max(...boxes.map(r => r.bottom)),
+    left: Math.min(...boxes.map(r => r.left)), right: Math.max(...boxes.map(r => r.right)), height: 1 };
+}
+
+function fitBetweenLabels(card: HTMLElement) {
+  // Computed from the card's own size and its project line, not its live box, which may still be animating.
+  const anchor = card.offsetParent?.getBoundingClientRect();
+  const height = card.offsetHeight, width = card.offsetWidth;
+  if (!anchor || !height) return;
+  const left = anchor.left + card.offsetLeft, right = left + width;
+  const middle = anchor.top + card.offsetTop;
+  // Labels in the card's column, top to bottom, by their visible text (their buttons are taller, for touch).
+  const labels = [...document.querySelectorAll("[data-section]")].map(visibleBox)
+    .filter(r => r.height && r.right > left - LABEL_GAP && r.left < right + LABEL_GAP)
+    .sort((a, b) => a.top - b.top);
+  const edges = [LABEL_GAP, ...labels.flatMap(r => [r.top - LABEL_GAP, r.bottom + LABEL_GAP]), window.innerHeight - LABEL_GAP];
+  let best: { top: number; distance: number } | null = null;
+  for (let i = 0; i < edges.length; i += 2) {
+    const [gapTop, gapBottom] = [edges[i], edges[i + 1]];
+    if (gapBottom - gapTop < height) continue;
+    // As close to centred on the project as the gap allows.
+    const top = Math.min(Math.max(middle - height / 2, gapTop), gapBottom - height);
+    const distance = Math.abs(top + height / 2 - middle);
+    if (!best || distance < best.distance) best = { top, distance };
+  }
+  card.style.setProperty("--card-shift", `${best ? Math.round(best.top - (middle - height / 2)) : 0}px`);
 }
