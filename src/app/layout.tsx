@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { JetBrains_Mono } from "next/font/google";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 import { siteDescription as description, siteName, siteTitle, siteUrl } from "@/data/site";
 
@@ -32,11 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" style={monoFamily} data-scroll-behavior="smooth">
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <div className="site-shell">
-          <SiteHeader />
-          {children}
-          <SiteFooter />
-        </div>
+        {children}
         {/* Vercel Web Analytics: page views, no cookies. It records only once enabled in the Vercel project. */}
         <Analytics />
       </body>

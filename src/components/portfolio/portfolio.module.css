@@ -13,9 +13,6 @@
   color-scheme: dark;
   font-family: var(--font-editorial-mono);
 }
-:global(.site-shell:has(.portfolio-home)) { width: 100%; max-width: none; }
-/* The home page has no footer. Matched by ancestry, not adjacency: the page's structured data sits between them. */
-:global(.site-shell:has(.portfolio-home) .site-footer) { display: none; }
 .hub {
   --composition-duration: 550ms; --composition-ease: cubic-bezier(.22,.68,0,1); --panel-surface: #0f1219; --panel-rule: #2a2f38; --track: #3a404c; --hover: #1a1e27;
   /* --s is the diagram width; --u is one unit of its 640-unit viewBox, so labels scale with it. */

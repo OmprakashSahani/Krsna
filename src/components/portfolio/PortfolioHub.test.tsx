@@ -10,7 +10,6 @@ import { sections } from "./sections";
 import { postHref, postOrder } from "@/data/writing";
 import { availability } from "@/data/site";
 import { TOUR_START_MS, TOUR_STEP_MS } from "./RecentWork";
-import { ResumeDownloadDialog } from "@/components/ResumeDownloadDialog";
 
 beforeEach(() => { setTestUrl("/"); vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -91,13 +90,6 @@ it.each(["resume", "work"] as const)("includes the initially visited %s preview 
   const view = render(<PortfolioHub />);
   expect(view.container.querySelector(preview)).not.toBeNull();
   expect(view.container.querySelector(other)).toBeNull();
-});
-
-it("keeps the shared Resume dialog preview enabled by default", () => {
-  const view = render(<ResumeDownloadDialog />);
-  const preview = view.container.querySelector("dialog object");
-  expect(preview?.getAttribute("data")).toBe("/documents/omprakash-sahani-resume.pdf");
-  expect(view.container.querySelector("a[download]")?.getAttribute("href")).toBe(preview?.getAttribute("data"));
 });
 
 it("starts with the name as the page heading, the Moon, eight section controls, and no modal", () => {
