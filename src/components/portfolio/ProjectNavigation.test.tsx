@@ -54,7 +54,7 @@ it.each(Object.keys(projectDetails) as ProjectSlug[])("replaces the list with %s
   expect(within(detail).getByRole("heading", { level: 4, name: "Boundaries" })).toBeTruthy();
   expect(within(detail).getByRole("heading", { level: 5, name: "Core" })).toBeTruthy();
   expect(within(detail).getByRole("region", { name: "Boundaries" }).textContent!.length).toBeGreaterThan(200);
-  expect(detail.querySelector("main, footer, .site-header")).toBeNull();
+  expect(detail.querySelector("main, header, footer")).toBeNull();
   fireEvent.click(within(detail).getByRole("button", { name: "← CURRENT WORK" }));
   expect(view.queryByRole("region", { name: /case study$/ })).toBeNull();
   expect(window.location.search).toBe("?panel=work");

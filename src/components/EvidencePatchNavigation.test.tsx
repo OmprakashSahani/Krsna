@@ -19,7 +19,7 @@ const route = "/?panel=work&project=evidencepatch";
 const repository = "https://github.com/OmprakashSahani/evidencepatch";
 
 it("links EvidencePatch internally from Current Work while retaining its repository", async () => {
-  const home = render(<PortfolioLayout>{await HomePage({ searchParams: Promise.resolve({}) })}</PortfolioLayout>);
+  const home = render(<PortfolioLayout><HomePage /></PortfolioLayout>);
   fireEvent.click(home.getByRole("button", { name: "03 Current work" }));
   const homeLink = home.getByRole("link", { name: "EvidencePatch — View project" });
   expect(homeLink.getAttribute("href")).toBe(route);

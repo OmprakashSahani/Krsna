@@ -26,7 +26,7 @@ it("renders the Gaussian Splat video with intentional inline playback and native
 
 it("links LeRobot to its portfolio page from Current Work while retaining its repository", async () => {
   const route = "/?panel=work&project=lerobot-state-atlas";
-  const home = render(<PortfolioLayout>{await HomePage({ searchParams: Promise.resolve({}) })}</PortfolioLayout>);
+  const home = render(<PortfolioLayout><HomePage /></PortfolioLayout>);
   fireEvent.click(home.getByRole("button", { name: "03 Current work" }));
   const homeLink = home.getByRole("link", { name: "LeRobot State Atlas — View project" });
   expect(homeLink.getAttribute("href")).toBe(route);
