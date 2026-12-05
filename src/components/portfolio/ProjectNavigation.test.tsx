@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
 import { projectDetails, projectHref, type ProjectSlug } from "@/data/project-details";
+import { siteDescription } from "@/data/site";
 
 beforeEach(() => {
   setTestUrl("/");
@@ -259,7 +260,7 @@ it("keeps project metadata synchronized across client project navigation", async
 
   const canonical = document.createElement("link");
   canonical.rel = "canonical";
-  canonical.href = "https://krsna-supreme-personality-of-godhead.vercel.app/";
+  canonical.href = "https://omprakash-sahani.vercel.app/";
   document.head.append(canonical);
 
   const ogTitle = document.createElement("meta");
@@ -306,13 +307,13 @@ it("keeps project metadata synchronized across client project navigation", async
 
   expect(description.content).toBe(projectDetails["lerobot-state-atlas"].description);
   expect(canonical.href).toBe(
-    "https://krsna-supreme-personality-of-godhead.vercel.app/?panel=work&project=lerobot-state-atlas",
+    "https://omprakash-sahani.vercel.app/?panel=work&project=lerobot-state-atlas",
   );
   expect(ogTitle.content).toBe("LeRobot State Atlas — Omprakash Sahani");
   expect(ogDescription.content).toBe(projectDetails["lerobot-state-atlas"].description);
   expect(ogSiteName.content).toBe("Omprakash Sahani");
   expect(ogType.content).toBe("website");
-  expect(twitterCard.content).toBe("summary");
+  expect(twitterCard.content).toBe("summary_large_image");
   expect(twitterTitle.content).toBe("LeRobot State Atlas — Omprakash Sahani");
   expect(twitterDescription.content).toBe(projectDetails["lerobot-state-atlas"].description);
 
@@ -322,16 +323,15 @@ it("keeps project metadata synchronized across client project navigation", async
     expect(document.title).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   });
 
-  const homeDescription =
-    "Portfolio of Omprakash Sahani, an ML systems and software engineer working across evaluation, performance, and distributed systems.";
+  const homeDescription = siteDescription;
 
   expect(description.content).toBe(homeDescription);
-  expect(canonical.href).toBe("https://krsna-supreme-personality-of-godhead.vercel.app/");
+  expect(canonical.href).toBe("https://omprakash-sahani.vercel.app/");
   expect(ogTitle.content).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   expect(ogDescription.content).toBe(homeDescription);
   expect(ogSiteName.content).toBe("Omprakash Sahani");
   expect(ogType.content).toBe("website");
-  expect(twitterCard.content).toBe("summary");
+  expect(twitterCard.content).toBe("summary_large_image");
   expect(twitterTitle.content).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   expect(twitterDescription.content).toBe(homeDescription);
 

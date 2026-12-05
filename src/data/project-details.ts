@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialImage } from "./site";
 
 // The original case-study metadata wording, shared by canonical panel URLs.
 export const projectDetails = {
@@ -24,7 +25,7 @@ export function projectMetadata(slug: ProjectSlug): Metadata {
     title,
     description,
     alternates: { canonical: projectHref(slug) },
-    openGraph: { type: "website", title: socialTitle, description, siteName: "Omprakash Sahani" },
-    twitter: { card: "summary", title: socialTitle, description },
+    openGraph: { type: "website", title: socialTitle, description, siteName: "Omprakash Sahani", images: [socialImage] },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images: [socialImage] },
   };
 }

@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { setTestUrl } from "@/test/portfolio-navigation";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
 import { AboutFavoritesCarousel } from "@/components/AboutFavoritesCarousel";
 import { aboutStories } from "@/data/about";
 import { sections } from "./sections";
+import { postHref, postOrder } from "@/data/writing";
+import { availability } from "@/data/site";
+import { TOUR_START_MS, TOUR_STEP_MS } from "./RecentWork";
 import { ResumeDownloadDialog } from "@/components/ResumeDownloadDialog";
 
 beforeEach(() => { setTestUrl("/"); vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })); });
@@ -24,7 +27,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "The first post is on its way.", "Omprakash.Sahani1206@gmail.com"])
+  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Generation and governance are different jobs", "Omprakash.Sahani1206@gmail.com"])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(document.querySelector('a[aria-label="LeRobot State Atlas — View project"]')?.getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
@@ -130,7 +133,7 @@ it.each(sections)("opens $label on its assigned side and restores focus on Escap
   }
 });
 
-it("preserves the complete About narrative, PDF actions, and honest writing state", () => {
+it("preserves the complete About narrative, PDF actions, and the Writing list", () => {
   const view = render(<PortfolioHub />);
   fireEvent.click(view.getByRole("button", { name: "01 About" }));
   const about = view.getByRole("complementary");
@@ -143,8 +146,8 @@ it("preserves the complete About narrative, PDF actions, and honest writing stat
   expect(view.getByLabelText("Omprakash Sahani resume preview").getAttribute("data")).toBe(download.getAttribute("href"));
   expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => button.getAttribute("aria-label"))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
   fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
-  expect(view.getByRole("heading", { name: "The first post is on its way." })).toBeTruthy();
   expect(view.getByText("Notes on ML systems, evaluation, and what I learn while building.")).toBeTruthy();
+  expect(view.getAllByRole("link", { name: / — Read$/ }).map(link => link.getAttribute("href"))).toEqual(postOrder.map(postHref));
 });
 
 it("makes only the covered mobile background inert, and restores it on close", () => {
@@ -256,9 +259,95 @@ it("names recent projects on the home page and opens each in Work", () => {
   const link = view.getByRole("link", { name: "SearchEval Lab" });
   expect(link.getAttribute("href")).toBe("/?panel=work&project=searcheval-lab");
   expect(view.getByRole("link", { name: "LeRobot State Atlas" }).getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
-  expect(view.getByRole("link", { name: "EvidencePatch" }).getAttribute("href")).toBe("/?panel=work&project=evidencepatch");
+  expect(view.queryByRole("link", { name: "EvidencePatch" })).toBeNull();
   fireEvent.click(link);
   expect(window.location.search).toBe("?panel=work&project=searcheval-lab");
+});
+
+it("says what each recent project shows, and that Omprakash is open to roles", () => {
+  const view = render(<PortfolioHub />);
+  const recent = view.getByRole("list", { name: "Recent work" });
+  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab"]);
+  // SplatLab has no case study: it opens the Current Work list.
+  expect(view.getByRole("link", { name: "SplatLab" }).getAttribute("href")).toBe("/?panel=work");
+  // Current Work lists the same projects first, in the same order.
+  fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
+  const work = view.getByRole("complementary", { name: "03 / Current work" });
+  expect(Array.from(work.querySelectorAll("article h3"), heading => heading.textContent).slice(0, 4)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab", "EvidencePatch"]);
+  expect(recent.textContent).toContain("Inspects and diagnoses Gaussian Splats.");
+  expect(view.getByText(availability)).toBeTruthy();
+});
+
+it("keeps the 'I like building…' sentence apart, so short screens can show it alone", () => {
+  const view = render(<PortfolioHub />);
+  const lead = view.getByText(/^I work on machine learning systems/);
+  expect(lead.parentElement!.textContent).toContain("I like building something, measuring it, finding where it breaks, and making it better.");
+  expect(lead.parentElement!.textContent!.endsWith("I like building something, measuring it, finding where it breaks, and making it better.")).toBe(true);
+});
+
+it("shows a project's card on hover or focus, and hides it with Escape", () => {
+  const view = render(<PortfolioHub />);
+  const link = view.getByRole("link", { name: "SearchEval Lab" });
+  const card = document.getElementById(link.getAttribute("aria-describedby")!)!;
+  expect(card.getAttribute("role")).toBe("tooltip");
+  expect(card.textContent).toContain("Search evaluation framework for TF-IDF, BM25");
+  expect(card.dataset.visible).toBe("false");
+  fireEvent.mouseEnter(link.closest("li")!);
+  expect(card.dataset.visible).toBe("true");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(card.dataset.visible).toBe("false");
+  fireEvent.focus(link);
+  expect(card.dataset.visible).toBe("true");
+  fireEvent.blur(link);
+  expect(card.dataset.visible).toBe("false");
+});
+
+it("tours the project cards once on every visit, in turn", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  const view = render(<PortfolioHub />);
+  const visible = () => Array.from(view.container.querySelectorAll('[role="tooltip"]')).findIndex(card => (card as HTMLElement).dataset.visible === "true");
+  expect(visible()).toBe(-1);
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
+  for (let step = 0; step < 3; step++) {
+    expect(visible()).toBe(step);
+    act(() => { vi.advanceTimersByTime(TOUR_STEP_MS); });
+  }
+  expect(visible()).toBe(-1);
+  act(() => { vi.advanceTimersByTime(TOUR_STEP_MS * 3); });
+  expect(visible()).toBe(-1);
+  view.unmount();
+  // A new visit tours again.
+  const again = render(<PortfolioHub />);
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
+  expect(again.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
+  vi.useRealTimers();
+});
+
+it("ends the tour at the first click, and skips it when motion is paused", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  const view = render(<PortfolioHub />);
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
+  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
+  fireEvent.pointerDown(window);
+  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
+  act(() => { vi.advanceTimersByTime(TOUR_STEP_MS * 3); });
+  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
+  view.unmount();
+  const paused = render(<PortfolioHub />);
+  fireEvent.click(paused.getByRole("button", { name: /Pause motion/ }));
+  act(() => { vi.advanceTimersByTime(TOUR_START_MS + TOUR_STEP_MS); });
+  expect(paused.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
+  vi.useRealTimers();
+});
+
+it("downloads the Favorites images only once Favorites has been opened", () => {
+  const view = render(<PortfolioHub />);
+  const images = () => Array.from(view.container.querySelectorAll("img"), image => image.getAttribute("src") ?? "");
+  expect(images().some(src => src.includes("book-cover"))).toBe(false);
+  fireEvent.click(view.getByRole("button", { name: "04 Favorites" }));
+  expect(images().some(src => src.includes("krsna-book-cover"))).toBe(true);
 });
 
 it("shows a still Moon when WebGL is unavailable, inside the introduction button", () => {

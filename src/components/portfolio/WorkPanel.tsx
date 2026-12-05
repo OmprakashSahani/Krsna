@@ -8,22 +8,14 @@ import { ProjectDetailContent } from "@/components/projects/ProjectDetailContent
 import styles from "./panels.module.css";
 
 const currentProjects: Project[] = [
-  projects.find(project => project.title === "LeRobot State Atlas")!,
-  {
-    title: "SplatLab",
-    description:
-      "Gaussian Splatting tool for asset inspection, camera analysis, rendering, and performance diagnostics.",
-    area: "Gaussian Splatting",
-    repository: "https://github.com/OmprakashSahani-Labs/splatlab",
-  },
-  ...[
-    "SearchEval Lab",
-    "EvidencePatch",
-    "Codex Benchmark Guardian",
-    "ThermalShift AI",
-    "Atlas AI",
-  ].map(title => projects.find(project => project.title === title)!),
-];
+  "LeRobot State Atlas",
+  "SearchEval Lab",
+  "SplatLab",
+  "EvidencePatch",
+  "Codex Benchmark Guardian",
+  "ThermalShift AI",
+  "Atlas AI",
+].map(title => projects.find(project => project.title === title)!);
 
 export function WorkPanel({ active, showPreview, project: selectedProject, onProject, onBack }: {
   active: boolean;

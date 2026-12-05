@@ -22,9 +22,9 @@ export function FourROrbit() {
             <path d="m 168.3 -261.4 -7 -1 2 7" className={styles.direction} />
             <g transform={`translate(${RADIUS} 0) rotate(${-angle})`}>
               <g className={styles.reviewText}>
-                <rect x="-79" y="-19" width="158" height="49" className={styles.labelGround} />
+                <rect x="-79" y="-19" width="158" height="51" className={styles.labelGround} />
                 <text textAnchor="middle" className={styles.reviewName}>{title}</text>
-                <text textAnchor="middle" y="19" className={styles.reviewDescription}>{description}</text>
+                <text textAnchor="middle" y="21" className={styles.reviewDescription}>{description}</text>
                 <circle cy="-26" r="2.5" className={styles.observation} />
               </g>
             </g>

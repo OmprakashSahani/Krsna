@@ -1,12 +1,15 @@
 :root {
-  --background: #f3f3f0;
-  --foreground: #242429;
-  --ink: #242429;
-  --body: #52525a;
-  --muted: #6d6d75;
-  --rule: #b9b9bf;
-  --link: #303038;
-  --selection: #dedfda;
+  /* The night palette, shared with the home page. */
+  color-scheme: dark;
+  --background: #08090c;
+  --foreground: #e9ecf1;
+  --ink: #e9ecf1;
+  --body: #c9ced8;
+  --muted: #8a909c;
+  --rule: #2a2f38;
+  --link: #ffffff;
+  --selection: #2a3342;
+  --accent: #b9c5d8;
   --wide-width: 70rem;
   --font-editorial-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
@@ -30,18 +33,22 @@ a:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; bor
 .skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 10; padding: .45rem .7rem; background: var(--foreground); color: var(--background); transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
 .site-shell { width: min(calc(100% - 3rem), var(--wide-width)); margin-inline: auto; }
-.site-header { display: flex; align-items: baseline; justify-content: space-between; gap: 3rem; padding: 2rem 0 1.15rem; border-bottom: 1px solid #34343a; }
+.site-header { display: flex; align-items: baseline; justify-content: space-between; gap: 3rem; padding: 2rem 0 1.15rem; border-bottom: 1px solid var(--rule); }
 .site-logo { position: relative; display: inline-flex; flex: 0 0 auto; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: normal; line-height: 1; text-decoration: none; white-space: nowrap; }
-.logo-line { position: absolute; top: calc(100% + 2px); right: 0; left: 27%; height: 1px; background: #786b5c; }
+.logo-line { position: absolute; top: calc(100% + 2px); right: 0; left: 27%; height: 1px; background: var(--accent); }
 .logo-wordmark { color: var(--ink); font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; font-size: 17px; font-weight: 600; line-height: 1; letter-spacing: 0; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: .55rem 1.4rem; }
 .site-header nav { justify-content: flex-end; color: var(--muted); font-size: .93rem; font-weight: 500; }
 .site-header nav a, .site-logo { text-decoration: none; }
 .site-header nav a:hover { text-decoration: underline; text-underline-offset: .38em; }
 main { display: block; }
-.site-footer { display: flex; justify-content: center; width: 100%; padding: 1.1rem 0 1.5rem; border-top: 1px solid #85858d; color: var(--muted); font-size: .84rem; text-align: center; }
+.site-footer { display: flex; justify-content: center; width: 100%; padding: 1.1rem 0 1.5rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .84rem; text-align: center; }
 .site-footer p { margin: 0; }
 .footer-role { font-weight: 450; }
+.not-found { display: grid; place-content: center; gap: .9rem; min-height: 60svh; text-align: center; }
+.not-found h1 { margin: 0; color: var(--ink); font: 600 clamp(28px, 4vw, 40px)/1.15 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+.not-found p { margin: 0; color: var(--muted); }
+.not-found a { color: var(--ink); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 

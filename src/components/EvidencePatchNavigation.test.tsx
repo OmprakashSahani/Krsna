@@ -7,6 +7,7 @@ import HomePage from "@/app/(portfolio)/page";
 import PortfolioLayout from "@/app/(portfolio)/layout";
 import EvidencePatchContent from "@/components/projects/EvidencePatchContent";
 import { projectMetadata } from "@/data/project-details";
+import { socialImage } from "@/data/site";
 const metadata = projectMetadata("evidencepatch");
 import { projects } from "@/data/projects";
 import { ProjectDetailContent } from "./projects/ProjectDetailContent";
@@ -106,10 +107,12 @@ it("sets project-specific canonical and social metadata", () => {
     title: "EvidencePatch — Omprakash Sahani",
     description: metadata.description,
     siteName: "Omprakash Sahani",
+    images: [socialImage],
   });
   expect(metadata.twitter).toEqual({
-    card: "summary",
+    card: "summary_large_image",
     title: "EvidencePatch — Omprakash Sahani",
     description: metadata.description,
+    images: [socialImage],
   });
 });

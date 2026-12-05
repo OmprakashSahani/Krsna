@@ -28,6 +28,13 @@ export type Project = {
 
 export const projects: readonly Project[] = [
   {
+    title: "SplatLab",
+    area: "Gaussian Splatting",
+    description:
+      "Gaussian Splatting tool for asset inspection, camera analysis, rendering, and performance diagnostics.",
+    repository: "https://github.com/OmprakashSahani-Labs/splatlab",
+  },
+  {
     title: "Atlas AI",
     area: "ML infrastructure",
     description:

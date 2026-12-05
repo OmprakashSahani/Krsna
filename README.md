@@ -2,7 +2,7 @@
 
 This is my personal portfolio.
 
-**Live:** https://krsna-supreme-personality-of-godhead.vercel.app/
+**Live:** https://omprakash-sahani.vercel.app/
 
 I'm Omprakash Sahani. I'm a software engineer interested in machine learning and the systems behind it.
 
@@ -22,8 +22,9 @@ I still have a lot to learn, and I genuinely enjoy that part.
 
 - [LeRobot State Atlas](https://github.com/OmprakashSahani/lerobot-state-atlas)
 - [SearchEval Lab](https://github.com/OmprakashSahani/searcheval-lab)
-- [EvidencePatch](https://github.com/OmprakashSahani/evidencepatch)
-- [Atlas AI](https://github.com/OmprakashSahani/atlas-ai)
+- [SplatLab](https://github.com/OmprakashSahani-Labs/splatlab)
+
+Earlier projects: [EvidencePatch](https://github.com/OmprakashSahani/evidencepatch), [Codex Benchmark Guardian](https://github.com/OmprakashSahani/codex-benchmark-guardian), [ThermalShift AI](https://github.com/OmprakashSahani/thermalshift-ai) and [Atlas AI](https://github.com/OmprakashSahani/atlas-ai).
 
 Right now I'm mainly interested in ML systems, robot learning, AI evaluation, and distributed systems.
 
@@ -31,7 +32,7 @@ Right now I'm mainly interested in ML systems, robot learning, AI evaluation, an
 
 This repository contains the source code for my portfolio.
 
-It's built with Next.js, React, and TypeScript and deployed on Vercel.
+It's built with Next.js, React, and TypeScript and deployed on Vercel. The `tools/` folder holds the sources for the introduction video and the link-preview card.
 
 I'll keep changing it as I learn new things, build more projects, and figure out what I want to explore next.
 
