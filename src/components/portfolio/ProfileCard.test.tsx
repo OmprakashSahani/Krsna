@@ -8,12 +8,11 @@ import { resumePath } from "@/data/profile";
 
 const wide = (matches: boolean) => vi.stubGlobal("matchMedia", () => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
 const fakeStorage = (map: Map<string, string>) => ({ getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); } });
-// Saved visits (localStorage) and the current visit (sessionStorage); a new visit gets a fresh session.
+// What the browser keeps between visits. A new visit starts after more than 30 minutes away.
 function storage() {
   const saved = new Map<string, string>();
   vi.stubGlobal("localStorage", fakeStorage(saved));
-  const newVisit = () => vi.stubGlobal("sessionStorage", fakeStorage(new Map()));
-  newVisit();
+  const newVisit = () => vi.setSystemTime(Date.now() + 31 * 60 * 1000);
   return { saved, newVisit };
 }
 // jsdom has no AnimationEvent, so React listens for the prefixed name there; browsers fire "animationend".
@@ -31,7 +30,8 @@ it("opens from the profile icon with the résumé's facts, and stays until close
   fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
   expect(card(view).hasAttribute("open")).toBe(true);
   const inside = within(card(view));
-  for (const text of ["Now", "Proof", "Education", "Hackathons", "Skills", "OpenAI Build Week 2026", "micro1 Frontier Engineering Challenge 2026", "Sanjay Ghodawat University · 2020 – 2023 · CGPA 8.40/10, First Class with Distinction", "Dream Machines collaboration · Jul 2026 – now"])
+  for (const text of ["Now", "Proof", "Education", "Hackathons", "Skills", "OpenAI Build Week 2026", "micro1 Frontier Engineering Challenge 2026",
+    "Based in Kolhapur, Maharashtra, India · open to remote work and relocation · full-time, research and contract roles", "Sanjay Ghodawat University · 2020 – 2023 · CGPA 8.40/10, First Class with Distinction", "Dream Machines collaboration · Jul 2026 – now"])
     expect(inside.getByText(text)).toBeTruthy();
   expect(inside.getByRole("link", { name: "EvidencePatch" }).getAttribute("href")).toBe("/?panel=work&project=evidencepatch");
   // Opened on request, it has no countdown.
@@ -104,7 +104,9 @@ it("opens by itself on the first two visits, then closes and lets the project to
     page.unmount();
     return opened;
   };
-  // Reloading during the same visit doesn't show it again.
+  // Reloading or a second tab within the same visit doesn't show it again, even 25 minutes later.
+  expect(visit()).toBe(false);
+  vi.setSystemTime(Date.now() + 25 * 60 * 1000);
   expect(visit()).toBe(false);
   // The second visit shows it; the third goes straight to the tour.
   newVisit();
@@ -139,7 +141,7 @@ it("doesn't open by itself on a phone, or on a project link", () => {
   const project = render(<PortfolioHub />);
   act(() => { vi.advanceTimersByTime(5000); });
   expect(card(project).hasAttribute("open")).toBe(false);
-  expect(saved.size).toBe(0);
+  expect(saved.has("profile-card-shows")).toBe(false);
 });
 
 it("closes completely when it sends a visitor to 02 Resume from the résumé view", () => {

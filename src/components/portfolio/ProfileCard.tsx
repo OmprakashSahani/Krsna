@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { projectHref, type ProjectSlug } from "@/data/project-details";
-import { profileEducation, profileHackathons, profileNow, profileProof, profileSkills, resumePath } from "@/data/profile";
+import { profileEducation, profileHackathons, profileNow, profileProof, profileSkills, profileWorkSetup, resumePath } from "@/data/profile";
 import { availability } from "@/data/site";
 import { sectionHref } from "./navigation-state";
 import styles from "./ProfileCard.module.css";
@@ -109,6 +109,7 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume, onWriti
         <h2 id="profile-card-title" className={styles.name}>Omprakash Sahani</h2>
         <p className={styles.role}>Software engineer · ML systems</p>
         <p className={styles.open}><span className={styles.dot} aria-hidden="true" />{availability}</p>
+        <p className={styles.where}>{profileWorkSetup}</p>
         <button ref={closeButton} type="button" className={styles.close} aria-label="Close profile" onClick={requestClose}>
           <span aria-hidden="true">×</span>
         </button>
@@ -118,7 +119,7 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume, onWriti
       {view === "profile" ? <div className={styles.body}>
         <div className={styles.column}>
           <Facts id="profile-now" label="Now" items={profileNow} />
-          <Facts id="profile-education" label="Education" items={profileEducation} />
+          <Facts id="profile-education" label="Education" items={profileEducation.map(item => ({ title: item.title, detail: `${item.school} · ${item.years} · ${item.result}` }))} />
         </div>
         <div className={styles.column}>
           <section aria-labelledby="profile-proof">

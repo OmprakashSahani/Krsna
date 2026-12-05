@@ -18,10 +18,14 @@ export const profileProof: { project: string; text: string; slug?: ProjectSlug; 
   { project: "EvidencePatch", slug: "evidencepatch", text: "11 of 12 cases verified became 12 of 12 on a synthetic benchmark, by separating generation from governance." },
 ];
 
+// Where Omprakash is based and the work he's open to (his own words, December 2026).
+export const profileLocation = { city: "Kolhapur", region: "Maharashtra", country: "India", countryCode: "IN" };
+export const profileWorkSetup = "Based in Kolhapur, Maharashtra, India · open to remote work and relocation · full-time, research and contract roles";
+
 export const profileEducation = [
-  { title: "B.Tech, Computer Science and Engineering", detail: "Sanjay Ghodawat University · 2020 – 2023 · CGPA 8.40/10, First Class with Distinction" },
-  { title: "Diploma in Computer Engineering", detail: "Dr. D. Y. Patil Polytechnic · 2017 – 2020 · First Class" },
-];
+  { title: "B.Tech, Computer Science and Engineering", school: "Sanjay Ghodawat University", kind: "CollegeOrUniversity", years: "2020 – 2023", result: "CGPA 8.40/10, First Class with Distinction" },
+  { title: "Diploma in Computer Engineering", school: "Dr. D. Y. Patil Polytechnic", kind: "EducationalOrganization", years: "2017 – 2020", result: "First Class" },
+] as const;
 
 // Each entry links to its project's live demo, or its repository when there is no demo (from data/projects.ts).
 export const profileHackathons = [

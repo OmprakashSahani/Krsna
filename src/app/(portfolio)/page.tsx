@@ -3,6 +3,7 @@ import { permanentRedirect } from "next/navigation";
 import { projectMetadata } from "@/data/project-details";
 import { postMetadata } from "@/data/writing";
 import { portfolioState } from "@/components/portfolio/navigation-state";
+import { jsonLdScript, personJsonLd } from "@/data/structured-data";
 
 type HomeProps = { searchParams: Promise<{ panel?: string | string[]; project?: string | string[]; post?: string | string[] }> };
 
@@ -20,5 +21,6 @@ export default async function HomePage({ searchParams }: HomeProps) {
   // The Kṛṣṇa panel is retired: old /?panel=krishna links go home, as /krishna does.
   // A valid project still wins, since a project-only link opens Work.
   if (panel === "krishna" && !portfolioState(panel, project).project) permanentRedirect("/");
-  return null;
+  // Not visible: tells search engines who the site is about.
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(personJsonLd) }} />;
 }

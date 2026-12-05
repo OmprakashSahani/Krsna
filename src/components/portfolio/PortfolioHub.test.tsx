@@ -144,7 +144,8 @@ it("preserves the complete About narrative, PDF actions, and the Writing list", 
   expect(download.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(download.hasAttribute("download")).toBe(true);
   expect(view.getByLabelText("Omprakash Sahani resume preview").getAttribute("data")).toBe(download.getAttribute("href"));
-  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => button.getAttribute("aria-label"))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
+  // The spoken name is the visible text (WCAG 2.5.3), with no separate label.
+  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => [button.getAttribute("aria-label"), button.textContent].join(""))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
   fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
   expect(view.getByText("Notes on ML systems, evaluation, and what I learn while building.")).toBeTruthy();
   expect(view.getAllByRole("link", { name: / — Read$/ }).map(link => link.getAttribute("href"))).toEqual(postOrder.map(postHref));

@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import "@fontsource-variable/jetbrains-mono/wght.css";
-import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./globals.css";
 import { siteDescription as description, siteName, siteTitle, siteUrl } from "@/data/site";
 
@@ -28,6 +28,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
           <SiteFooter />
         </div>
+        {/* Vercel Web Analytics: page views, no cookies. It records only once enabled in the Vercel project. */}
+        <Analytics />
       </body>
     </html>
   );
