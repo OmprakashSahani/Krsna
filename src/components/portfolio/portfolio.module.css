@@ -22,7 +22,7 @@
   --edge: clamp(28px, 3.4vw, 56px); --side: clamp(210px, 18vw, 280px);
   /* --shift moves the diagram right of centre, clear of the profile column, while no panel is open. */
   --shift: 0px;
-  position: relative; height: 100svh; min-height: 620px; overflow: clip; color: var(--ink);
+  position: relative; height: 100svh; min-height: 560px; overflow: clip; color: var(--ink);
 }
 .hub[data-panel="closed"] { --shift: calc(var(--side) / 2 + 2vw); --s: clamp(420px, min(41vw, 70svh), 760px); }
 :where(.hub) button { color: inherit; cursor: pointer; }
@@ -73,7 +73,8 @@
 .construction :is(path, ellipse, circle, rect) { vector-effect: non-scaling-stroke; }
 .orbitTrack { fill: none; stroke: var(--track); stroke-width: .75; stroke-dasharray: 2 4; }
 .direction { fill: none; stroke: var(--accent); stroke-width: 1; }
-.reviewTrack { fill: none; stroke: var(--track); stroke-width: .85; }
+/* The review ring's arcs match the optimization ring's arrows. */
+.reviewTrack { fill: none; stroke: var(--accent); stroke-width: 1; }
 /* Tracks stay faint enough to pass behind labels, so label backgrounds stay clear over the glow. */
 .labelGround { fill: transparent; }
 .formula { fill: var(--ink); font-size: 18px; }
@@ -94,6 +95,7 @@
 .legend { position: absolute; left: var(--edge); bottom: calc(var(--edge) + 30px); width: max-content; min-width: var(--side); color: var(--body); font: 500 11px/1.65 var(--font-editorial-mono); text-align: left; }
 .legend p { margin: 0; }
 .legend .introductionCue { display: block; width: 100%; margin: 0 0 10px; padding: 0 0 9px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); font: 500 12px/1.5 var(--font-editorial-mono); text-align: inherit; }
+@media (pointer: coarse) { .legend .introductionCue { min-height: 44px; } }
 .legend .introductionCue:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 .cueMark { color: var(--accent); }
 .legendTitle { color: var(--ink); letter-spacing: .06em; }
