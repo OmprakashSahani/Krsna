@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { projectHref, type ProjectSlug } from "@/data/project-details";
-import { profileEducation, profileNow, profileProof, profileStack, resumePath } from "@/data/profile";
+import { profileEducation, profileHackathons, profileNow, profileProof, profileSkills, resumePath } from "@/data/profile";
 import { availability } from "@/data/site";
 import { sectionHref } from "./navigation-state";
 import styles from "./ProfileCard.module.css";
@@ -113,16 +113,11 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
         </button>
       </header>
 
+      {/* Four columns on wide screens, so the card grows wider rather than taller; three, two and one on narrower ones. */}
       {view === "profile" ? <div className={styles.body}>
         <div className={styles.column}>
-          <section aria-labelledby="profile-now">
-            <h3 id="profile-now" className={styles.label}>Now</h3>
-            <ul className={styles.list}>{profileNow.map(item => <li key={item.title}><b>{item.title}</b><span>{item.detail}</span></li>)}</ul>
-          </section>
-          <section aria-labelledby="profile-education">
-            <h3 id="profile-education" className={styles.label}>Education</h3>
-            <ul className={styles.list}>{profileEducation.map(item => <li key={item.title}><b>{item.title}</b><span>{item.detail}</span></li>)}</ul>
-          </section>
+          <Facts id="profile-now" label="Now" items={profileNow} />
+          <Facts id="profile-education" label="Education" items={profileEducation} />
         </div>
         <div className={styles.column}>
           <section aria-labelledby="profile-proof">
@@ -134,10 +129,12 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
               <span>{item.text}</span>
             </li>)}</ul>
           </section>
-          <section aria-labelledby="profile-stack">
-            <h3 id="profile-stack" className={styles.label}>Stack</h3>
-            <p className={styles.stack}>{profileStack.join(" · ")}</p>
-          </section>
+        </div>
+        <div className={styles.column}>
+          <Facts id="profile-hackathons" label="Hackathons" items={profileHackathons} />
+        </div>
+        <div className={styles.column}>
+          <Facts id="profile-skills" label="Skills" items={profileSkills} />
         </div>
       </div> : <div className={styles.resume}>
         {/* View only: no download button here (the browser's own PDF viewer may still offer one). */}
@@ -163,4 +160,11 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume }: {
       </>}
     </dialog>
   );
+}
+
+function Facts({ id, label, items }: { id: string; label: string; items: { title: string; detail: string }[] }) {
+  return <section aria-labelledby={id}>
+    <h3 id={id} className={styles.label}>{label}</h3>
+    <ul className={styles.list}>{items.map(item => <li key={item.title}><b>{item.title}</b><span>{item.detail}</span></li>)}</ul>
+  </section>;
 }

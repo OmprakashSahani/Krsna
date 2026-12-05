@@ -31,7 +31,7 @@ it("opens from the profile icon with the résumé's facts, and stays until close
   fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
   expect(card(view).hasAttribute("open")).toBe(true);
   const inside = within(card(view));
-  for (const text of ["Now", "Proof", "Education", "Stack", "Sanjay Ghodawat University · 2020 – 2023 · CGPA 8.40/10, First Class with Distinction", "Dream Machines collaboration · Jul 2026 – now"])
+  for (const text of ["Now", "Proof", "Education", "Hackathons", "Skills", "EvidencePatch · Top 50 applicant", "Codex Benchmark Guardian · submitted", "Sanjay Ghodawat University · 2020 – 2023 · CGPA 8.40/10, First Class with Distinction", "Dream Machines collaboration · Jul 2026 – now"])
     expect(inside.getByText(text)).toBeTruthy();
   expect(inside.getByRole("link", { name: "EvidencePatch" }).getAttribute("href")).toBe("/?panel=work&project=evidencepatch");
   // Opened on request, it has no countdown.
