@@ -19,7 +19,7 @@ const route = "/?panel=work&project=searcheval-lab";
 const repository = "https://github.com/OmprakashSahani/searcheval-lab";
 
 it("links SearchEval internally from Current Work while retaining its repository", async () => {
-  const home = render(<PortfolioLayout><HomePage /></PortfolioLayout>);
+  const home = render(<PortfolioLayout>{await HomePage({ searchParams: Promise.resolve({}) })}</PortfolioLayout>);
   fireEvent.click(home.getByRole("button", { name: "03 Current work" }));
   const homeLink = home.getByRole("link", { name: "SearchEval Lab — View project" });
   expect(homeLink.getAttribute("href")).toBe(route);
