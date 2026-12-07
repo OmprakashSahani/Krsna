@@ -19,9 +19,10 @@ export const nowBuilding = [
 ] as const;
 
 // In Omprakash's words (December 2026), lightly edited. The paper's authors and venue are from its arXiv page.
-export const nowLearning: { text: string; link?: { label: string; href: string } }[] = [
+export const nowLearning: { text: string; title?: string; link?: { label: string; href: string } }[] = [
   {
-    text: "Reading LocoFormer: Generalist Locomotion via Long-Context Adaptation, by Min Liu, Deepak Pathak and Ananye Agarwal (Skild AI, CoRL 2025).",
+    title: "LocoFormer: Generalist Locomotion via Long-Context Adaptation",
+    text: "Reading {title}, by Min Liu, Deepak Pathak and Ananye Agarwal (Skild AI, CoRL 2025).",
     link: { label: "The paper", href: "https://arxiv.org/abs/2509.23745" },
   },
   { text: "Humanoid robotics more broadly." },
