@@ -18,11 +18,15 @@ export const nowBuilding = [
   },
 ] as const;
 
-// In Omprakash's words (December 2026), lightly edited.
-export const nowLearning = [
-  "Reading Deepak Pathak’s research on humanoid robotics (he leads Skild AI).",
-  "Machine-learning techniques, and how to apply ML within software engineering.",
-  "Exploring Dream Machines’ robot-arm data on Hugging Face.",
+// In Omprakash's words (December 2026), lightly edited. The paper's authors and venue are from its arXiv page.
+export const nowLearning: { text: string; link?: { label: string; href: string } }[] = [
+  {
+    text: "Reading LocoFormer: Generalist Locomotion via Long-Context Adaptation, by Min Liu, Deepak Pathak and Ananye Agarwal (Skild AI, CoRL 2025).",
+    link: { label: "The paper", href: "https://arxiv.org/abs/2509.23745" },
+  },
+  { text: "Humanoid robotics more broadly." },
+  { text: "Machine-learning techniques, and how to apply ML within software engineering." },
+  { text: "Exploring Dream Machines’ robot-arm data on Hugging Face." },
 ];
 
 export const nowOpenTo = [availability, profileWorkSetup];

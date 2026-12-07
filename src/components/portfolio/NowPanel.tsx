@@ -24,7 +24,9 @@ export function NowPanel({ onNavigate, onNote }: { onNavigate: (href: string) =>
     </section>
     <section aria-labelledby="now-learning">
       <h3 id="now-learning" className={styles.nowHeading}>Learning</h3>
-      {nowLearning.map(line => <p key={line} className={styles.nowLine}>{line}</p>)}
+      {nowLearning.map(({ text, link }) => <p key={text} className={styles.nowLine}>
+        {text}{link && <>{" "}<a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗<span className="sr-only"> (opens in a new tab)</span></a></>}
+      </p>)}
     </section>
     <section aria-labelledby="now-open">
       <h3 id="now-open" className={styles.nowHeading}>Open to</h3>
