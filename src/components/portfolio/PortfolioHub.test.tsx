@@ -290,14 +290,14 @@ it("names recent projects on the home page and opens each in Work", () => {
 it("says what each recent project shows, and that Omprakash is open to roles", () => {
   const view = render(<PortfolioHub />);
   const recent = view.getByRole("list", { name: "Recent work" });
-  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab"]);
-  // SplatLab has no case study: it opens the Current Work list.
-  expect(view.getByRole("link", { name: "SplatLab" }).getAttribute("href")).toBe("/?panel=work");
+  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["LeRobot State Atlas", "SearchEval Lab"]);
+  // Two only: a third ran into the intro cue on wide, short screens.
+  expect(view.queryByRole("link", { name: "SplatLab" })).toBeNull();
   // Current Work lists the same projects first, in the same order.
   fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
   const work = view.getByRole("complementary", { name: "03 / Current work" });
   expect(Array.from(work.querySelectorAll("article h3"), heading => heading.textContent).slice(0, 4)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab", "EvidencePatch"]);
-  expect(recent.textContent).toContain("Inspects and diagnoses Gaussian Splats.");
+  expect(recent.textContent).toContain("Catches ranking and latency regressions.");
   expect(view.getAllByText(availability)[0].closest("aside")).toBeNull();
 });
 
@@ -337,7 +337,7 @@ it("tours the project cards once on every visit, in turn", () => {
   const visible = () => Array.from(view.container.querySelectorAll('[role="tooltip"]')).findIndex(card => (card as HTMLElement).dataset.visible === "true");
   expect(visible()).toBe(-1);
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
-  for (let step = 0; step < 3; step++) {
+  for (let step = 0; step < 2; step++) {
     expect(visible()).toBe(step);
     act(() => { vi.advanceTimersByTime(TOUR_STEP_MS); });
   }

@@ -10,7 +10,6 @@ import styles from "./portfolio.module.css";
 const items = [
   { title: "LeRobot State Atlas", line: "Maps where robot demonstrations reach." },
   { title: "SearchEval Lab", line: "Catches ranking and latency regressions." },
-  { title: "SplatLab", line: "Inspects and diagnoses Gaussian Splats." },
 ].map(item => ({ ...item, ...projects.find(project => project.title === item.title)! }));
 
 // On each visit, each project's card shows once, in turn (after the profile card, on a first visit); after that, only on hover or focus.

@@ -26,7 +26,7 @@ export const aboutStories = [
     "title": "Background",
     "paragraphs": [
       {
-        "text": "After 12th, I first took admission in Nanoscience and Nanotechnology at Shivaji University. But after some time, I realised it was not the direction I was curious about, so I changed my path and joined a Diploma in Computer Engineering.",
+        "text": "After school, I first enrolled in Nanoscience and Nanotechnology at Shivaji University. But after some time, I realised it was not the direction I was curious about, so I changed my path and joined a Diploma in Computer Engineering.",
         "kind": "body"
       },
       {
@@ -92,7 +92,11 @@ export const aboutStories = [
         "kind": "body"
       },
       {
-        "text": "I am also inspired by Andrej Karpathy—not because I know him personally, but because of his curiosity, the way he builds things from first principles, and the way he explains difficult ideas as if they can be understood simply.",
+        "text": "That is how I came to build SearchEval Lab to measure search changes, EvidencePatch to keep generated code tied to its evidence, and LeRobot State Atlas to see where robot demonstrations actually go.",
+        "kind": "body"
+      },
+      {
+        "text": "I am also inspired by Andrej Karpathy: his curiosity, the way he builds things from first principles, and the way he explains difficult ideas as if they can be understood simply.",
         "kind": "body"
       }
     ]
@@ -141,10 +145,6 @@ export const aboutStories = [
     "paragraphs": [
       {
         "text": "I do not think an engineer ever finishes learning.",
-        "kind": "body"
-      },
-      {
-        "text": "Technology changes. Tools change. Systems change. New ideas keep coming.",
         "kind": "body"
       },
       {
