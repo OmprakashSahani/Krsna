@@ -1,4 +1,4 @@
-import { nowBuilding, nowHello, nowOpenTo, nowUpdated } from "@/data/now";
+import { nowBuilding, nowHello, nowLearning, nowOpenTo, nowUpdated } from "@/data/now";
 import { projectHref } from "@/data/project-details";
 import { sectionHref } from "./navigation-state";
 import styles from "./panels.module.css";
@@ -21,6 +21,10 @@ export function NowPanel({ onNavigate, onNote }: { onNavigate: (href: string) =>
           : <a href={item.href} target="_blank" rel="noopener noreferrer">{item.title} ↗<span className="sr-only"> (opens in a new tab)</span></a>}
         <p>{item.text}</p>
       </div>)}
+    </section>
+    <section aria-labelledby="now-learning">
+      <h3 id="now-learning" className={styles.nowHeading}>Learning</h3>
+      {nowLearning.map(line => <p key={line} className={styles.nowLine}>{line}</p>)}
     </section>
     <section aria-labelledby="now-open">
       <h3 id="now-open" className={styles.nowHeading}>Open to</h3>

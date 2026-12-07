@@ -18,6 +18,13 @@ export const nowBuilding = [
   },
 ] as const;
 
+// In Omprakash's words (December 2026), lightly edited.
+export const nowLearning = [
+  "Reading Deepak Pathak’s research on humanoid robotics (he leads Skild AI).",
+  "Machine-learning techniques, and how to apply ML within software engineering.",
+  "Exploring Dream Machines’ robot-arm data on Hugging Face.",
+];
+
 export const nowOpenTo = [availability, profileWorkSetup];
 
 export const nowHello = "If you’re working on something interesting in ML systems, research engineering, developer tools, or just want to say hello, feel free to reach out.";
