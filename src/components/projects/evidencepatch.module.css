@@ -80,3 +80,8 @@
   color: var(--ink);
   font-weight: 700;
 }
+
+/* In a card: the introduction beside its picture. */
+@container panel (min-width: 820px) {
+  .introLayout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 2.5rem; }
+}

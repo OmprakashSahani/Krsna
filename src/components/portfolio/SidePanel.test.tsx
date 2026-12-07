@@ -3,7 +3,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SidePanel } from "./SidePanel";
 
-const section = { id: "about", label: "About", side: "left" } as const;
+const section = { id: "about", label: "About", side: "left", card: false } as const;
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 it.each(["focus", "close", "unmount"])("handles delayed panel visibility on %s", action => {

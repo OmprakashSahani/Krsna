@@ -94,3 +94,9 @@
 .systemWorkflow span {
   color: var(--muted);
 }
+
+/* In a card: the project facts below the story in three columns. */
+@container panel (min-width: 820px) {
+  .metadata { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
+  .metadata .metadataSection, .metadata .tools, .metadata .provenance { grid-column: auto; }
+}

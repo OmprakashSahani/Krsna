@@ -46,7 +46,10 @@ it("provides accessible Current Work and source links without inventing a live d
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
   }
-  expect(page.getAllByRole("link")).toHaveLength(3);
+  // The certificate, the rail's two links, and the same two again in "At a glance".
+  expect(page.getAllByRole("link")).toHaveLength(5);
+  const glance = page.getByRole("region", { name: "At a glance" });
+  expect(Array.from(glance.querySelectorAll("a"), link => link.getAttribute("href"))).toEqual([repository, `${repository}/blob/main/docs/public_mcp_demo.md`]);
   expect(page.queryByRole("link", { name: /Live Demo/i })).toBeNull();
   expect(page.queryByText("License")).toBeNull();
 });

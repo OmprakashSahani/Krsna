@@ -1,5 +1,6 @@
 import {
   ProjectExternalLink,
+  ProjectGlance,
   ProjectIntro,
   ProjectRailSection,
   ProjectStorySection,
@@ -29,10 +30,22 @@ export default function SearchEvalLabContent() {
           eyebrow="Project / Search Evaluation"
           title="SearchEval Lab"
           subtitle="Search Quality Evaluation Infrastructure"
+          narration="project-searcheval-lab"
         >
           <p>SearchEval Lab is an ML systems and backend project for measuring, comparing, and protecting the quality of search and retrieval systems.</p>
           <p>It turns retrieval methods into reproducible benchmark runs with ranking metrics, latency measurements, failure analysis, saved artifacts, and regression checks.</p>
         </ProjectIntro>
+
+        <ProjectGlance
+          rows={[
+            ["Problem", "Search systems change often. Without a stable evaluation layer, it is hard to know whether a change helped or which queries got worse."],
+            ["Built", "TF-IDF, BM25 and hybrid retrieval behind one interface; ranking metrics, per-query reports, latency tracking and regression thresholds, through a CLI and FastAPI."],
+            ["Result", "Sample BM25 run: Recall@10 1.0000, MRR@10 0.9500, NDCG@10 0.9198. Illustrative and dataset-dependent."],
+            ["Stack", "Python · NumPy · scikit-learn · FastAPI · Pytest · GitHub Actions"],
+            ["Status", "Active development · MIT"],
+          ]}
+          links={<a href="https://github.com/OmprakashSahani/searcheval-lab" target="_blank" rel="noopener noreferrer">GitHub ↗<span className="sr-only"> (opens in a new tab)</span></a>}
+        />
 
         <div className={localStyles.story}>
           <ProjectStorySection headingId="overview-heading" title="Overview">

@@ -24,9 +24,37 @@
 .resumeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 25px; margin: 26px 0; font: 11px/1.6 var(--font-editorial-mono); }
 .action { display: inline-flex; align-items: center; gap: 20px; padding: 13px 0; border-block: 1px solid var(--rule); color: var(--ink); font: 11px/1.6 var(--font-editorial-mono); text-decoration: none; }
 .action:hover { border-color: var(--ink); }
-.document { display: block; width: 100%; height: min(65vh, 650px); border: 1px solid var(--panel-rule, #c8c6be); border-radius: 12px; overflow: hidden; background: var(--background); }
-.documentEmbed { display: block; width: 100%; height: 100%; border: 0; }
-.document p { padding: 20px; }
+/* The résumé: sections under mono headings, each entry with its dates above it. */
+.resume { color: var(--body); }
+.resume .title { margin-bottom: 6px; }
+.resumeRole { margin: 0 0 10px; color: var(--ink); font-size: 14px; }
+.resumeSummary { margin: 0 0 10px; padding: 18px 0 18px 19px; border-left: 1px solid var(--accent); color: var(--ink); font-size: 16px; line-height: 1.7; }
+.resumeSection { margin-top: 38px; }
+.resumeSection h4 { margin: 0 0 4px; padding-bottom: 13px; border-bottom: 1px solid var(--panel-rule, #c8c6be); color: var(--ink); font: 500 12px/1.8 var(--font-editorial-mono); letter-spacing: .05em; text-transform: uppercase; }
+.timeline { margin: 0; padding: 0; list-style: none; }
+.entry { padding: 18px 0; border-bottom: 1px solid var(--panel-rule, #c8c6be); }
+.entry:last-child { border-bottom: 0; }
+.entry p { margin: 0; }
+.entryWhen { margin-bottom: 6px !important; color: var(--muted); font: 10.5px/1.7 var(--font-editorial-mono); letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.entryTitle { color: var(--ink); font-size: 16px; line-height: 1.5; }
+.entryStatus { color: var(--muted); font-size: 13px; }
+.entryMeta { margin-top: 2px !important; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.entryText { margin-top: 6px !important; font-size: 14px; line-height: 1.75; }
+.entryPoints { margin: 10px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.75; }
+.entryPoints li + li { margin-top: 8px; }
+.entryPoints li::marker { color: var(--muted); }
+.resume strong { color: var(--ink); font-weight: 600; }
+.entryLinks { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px !important; font: 11px/1.6 var(--font-editorial-mono); }
+.entryLinks a { display: inline-flex; align-items: center; min-height: 28px; }
+@media (pointer: coarse) { .entryLinks a { min-height: 44px; } }
+.skills { margin: 0; }
+.skills > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--panel-rule, #c8c6be); }
+.skills > div:last-child { border-bottom: 0; }
+.skills dt { padding-top: 3px; color: var(--muted); font: 10.5px/1.7 var(--font-editorial-mono); letter-spacing: .05em; text-transform: uppercase; }
+.skills dd { margin: 0; font-size: 14px; line-height: 1.7; }
+@container panel (max-width: 460px) {
+  .skills > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
 .project { padding: 25px 0; border-bottom: 1px solid var(--panel-rule, #c8c6be); }
 .project:first-child { padding-top: 0; }
 .project:last-child { border-bottom: 0; }
@@ -40,11 +68,6 @@
 .research li { display: grid; grid-template-columns: 35px 1fr; gap: 14px; padding: 26px 0; border-top: 1px solid var(--panel-rule, #c8c6be); }
 .researchIndex { padding-top: 5px; color: var(--accent); font: 11px/1.6 var(--font-editorial-mono); }
 .research .annotation { margin: 18px 0 0; font-size: 9px; }
-.contactLinks { display: grid; }
-.contactLinks a { display: flex; align-items: center; gap: 15px; padding: 24px 0; border-top: 1px solid var(--panel-rule, #c8c6be); text-decoration: none; }
-.contactLinks a > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.contactLinks .annotation { display: block; margin: 0 0 5px; text-transform: uppercase; }
-.contactLinks a:hover > span:nth-child(2) { text-decoration: underline; text-underline-offset: 4px; }
 .textarea, .email { display: block; width: 100%; padding: 13px; border: 1px solid var(--rule); border-radius: 10px; background: var(--background); color: var(--ink); font: 16px/1.75 var(--font-editorial-mono); }
 .textarea { min-height: 200px; resize: vertical; }
 .textarea::placeholder, .email::placeholder { color: var(--muted); opacity: 1; }
@@ -62,3 +85,66 @@
   .intro { font-size: 14px; }
   .story p { font-size: 14px; }
 }
+/* About, in short: a summary and the path so far, before the full story. */
+.inShort { margin: 0 0 44px; padding-bottom: 8px; border-bottom: 1px solid var(--panel-rule, #c8c6be); }
+.story .inShortTitle { margin: 0 0 12px; color: var(--ink); font: 500 12px/1.8 var(--font-editorial-mono); letter-spacing: .05em; text-transform: uppercase; }
+.story .inShortText { margin: 0 0 28px; color: var(--ink); font-size: 16px; line-height: 1.75; }
+.path { position: relative; margin: 0; padding: 0; list-style: none; }
+.path::before { content: ""; position: absolute; top: 10px; bottom: 30px; left: 3px; width: 1px; background: var(--track, #3a404c); transform-origin: top; transition: transform 1.2s cubic-bezier(.22, .68, 0, 1); }
+.path li { position: relative; display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 18px; padding: 0 0 20px 24px; }
+.path li::before { content: ""; position: absolute; top: 8px; left: 0; box-sizing: border-box; width: 7px; height: 7px; border: 1px solid var(--accent); border-radius: 50%; background: var(--panel-surface, #0f1219); }
+.path li:nth-last-child(-n + 2)::before { background: var(--accent); }
+.pathWhen { grid-row: span 2; color: var(--muted); font: 11px/2 var(--font-editorial-mono); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.pathWhat { color: var(--ink); font-size: 14.5px; line-height: 1.65; }
+.pathWhere { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+@container panel (max-width: 460px) {
+  .path li { grid-template-columns: minmax(0, 1fr); }
+  .pathWhen { grid-row: auto; }
+}
+/* The path draws itself when About opens: the line runs down, each step's dot and text arrive in turn. */
+.path li, .path li::before { transition: opacity .5s ease, transform .5s ease; transition-delay: calc(var(--i, 0) * 170ms + 120ms); }
+.path[data-reveal="waiting"]::before { transform: scaleY(0); }
+.path[data-reveal="waiting"] li { opacity: 0; transform: translateY(8px); }
+.path[data-reveal="waiting"] li::before { transform: scale(0); }
+@media (prefers-reduced-motion: reduce) { .path::before, .path li, .path li::before { transition: none; } }
+
+/* Current work, Writing and Demos in a card: their items as cards, three (or two) to a row. */
+.cardGrid[hidden] { display: none; }
+@container panel (min-width: 760px) {
+  .cardGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .cardGrid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .cardGrid > .project:nth-child(n) { display: flex; flex-direction: column; padding: 18px 18px 12px; border: 1px solid var(--panel-rule, #2a2f38); border-radius: 10px; background: rgb(255 255 255 / 2.5%); transition: border-color .2s ease, background-color .2s ease; }
+  .cardGrid > .project:hover { border-color: rgb(185 197 216 / 30%); background: rgb(255 255 255 / 4%); }
+  .cardGrid > .project > :is(video, img, a:has(> img)) { order: -1; margin: 0 0 16px; }
+  .cardGrid .video { margin: 0; aspect-ratio: 16 / 10; object-fit: cover; }
+  .cardGrid > .project h3 { font-size: 19px; }
+  .cardGrid > .project p:not(.annotation) { margin: 6px 0 14px; font-size: 13.5px; line-height: 1.7; }
+  .cardGrid .projectLinks { flex-wrap: wrap; gap: 0 20px; margin-top: auto; }
+}
+
+/* The résumé card: the page beside the text, the page staying in view while the text scrolls. On a phone the text comes first. */
+.resumeLayout { display: flex; flex-direction: column; gap: 32px; }
+.resumePage { order: 2; display: block; border: 1px solid var(--panel-rule, #2a2f38); border-radius: 8px; overflow: hidden; background: #fff; text-decoration: none; }
+.resumePage img { display: block; width: 100%; height: auto; }
+.resumePage > span { display: block; padding: 10px 14px; background: var(--panel-surface, #0f1219); color: var(--ink); font: 11px/1.6 var(--font-editorial-mono); letter-spacing: .04em; }
+.resumePage:hover > span { text-decoration: underline; text-underline-offset: 4px; }
+@container panel (min-width: 820px) {
+  .resumeLayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+  .resumePage { order: 0; position: sticky; top: 100px; }
+}
+.download { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid rgb(185 197 216 / 40%); border-radius: 999px; color: var(--ink); font: 500 12px/1 var(--font-editorial-mono); letter-spacing: .04em; text-decoration: none; }
+.download:hover { background: var(--hover, #1a1e27); border-color: var(--accent); }
+
+/* Now: dated, three short sections. */
+.now > .annotation { margin-bottom: 22px; text-transform: uppercase; }
+.nowHeading { margin: 30px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--panel-rule, #2a2f38); color: var(--ink); font: 500 12px/1.8 var(--font-editorial-mono); letter-spacing: .05em; text-transform: uppercase; }
+.now section:first-of-type .nowHeading { margin-top: 0; }
+.nowItem { margin-bottom: 18px; }
+.nowItem > a { color: var(--ink); font-size: 16px; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.nowItem p, .nowLine { margin: 6px 0 12px; color: var(--body); font-size: 14.5px; line-height: 1.75; }
+/* Learning stands out: a tinted block with an accent rule, like a margin note. */
+.nowHighlight { margin: 30px 0 8px; padding: 16px 18px 6px; border-left: 2px solid var(--accent); border-radius: 0 8px 8px 0; background: rgb(185 197 216 / 6%); }
+.nowHighlight .nowHeading { margin-top: 0; color: var(--accent); border-bottom-color: rgb(185 197 216 / 22%); }
+.nowHighlight .nowLine { color: var(--ink); }
+.nowLine cite { font-style: italic; }
+.nowLine a { color: var(--ink); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import {
   ProjectExternalLink,
+  ProjectGlance,
   ProjectIntro,
   ProjectRailSection,
   ProjectStorySection,
@@ -17,6 +18,7 @@ export default function EvidencePatchContent() {
             eyebrow="Project / Evidence Governance"
             title="EvidencePatch"
             subtitle="Evidence-Governed Clinical Software Maintenance"
+            narration="project-evidencepatch"
           >
             <p>EvidencePatch is an AI-systems project for governing evidence-backed maintenance of clinical-informatics and healthcare software.</p>
             <p>It separates evidence interpretation, authority judgment, software-change authorization, repository impact, and provenance verification instead of collapsing them into one generative step.</p>
@@ -42,6 +44,20 @@ export default function EvidencePatchContent() {
             <figcaption>micro1 · Frontier Engineering Challenge 2026</figcaption>
           </figure>
         </div>
+
+        <ProjectGlance
+          rows={[
+            ["Problem", "An evidence-to-code workflow folds interpretation, authority, action and verification into one generative step, which makes a consequential software change hard to audit."],
+            ["Built", "A Clinical Change Contract and a deterministic PATCH / NO_PATCH / ESCALATE gate, with repository-impact analysis, provenance verification and an MCP server."],
+            ["Result", "12 / 12 synthetic cases verified, against 11 / 12 for plain Codex, at 1.75× the Codex calls. Not a claim of clinical safety."],
+            ["Stack", "Python · MCP SDK · OpenAI Codex CLI · Exa MCP · Pytest"],
+            ["Status", "Research prototype · micro1 Frontier Engineering Challenge 2026"],
+          ]}
+          links={<>
+            <a href="https://github.com/OmprakashSahani/evidencepatch" target="_blank" rel="noopener noreferrer">GitHub ↗<span className="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/OmprakashSahani/evidencepatch/blob/main/docs/public_mcp_demo.md" target="_blank" rel="noopener noreferrer">Public MCP demo ↗<span className="sr-only"> (opens in a new tab)</span></a>
+          </>}
+        />
 
         <div className={styles.bodyGrid}>
           <aside className={styles.projectRail} aria-label="Project facts">

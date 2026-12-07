@@ -54,10 +54,13 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
     }
   }, [active, selectedProject]);
   return <>
-    <div ref={list} hidden={Boolean(selectedProject)}>
+    <div ref={list} hidden={Boolean(selectedProject)} className={styles.cardGrid}>
       {currentProjects.map((project, index) => <article key={project.title} className={styles.project}>
         <p className={styles.annotation}>{String(index + 1).padStart(2, "0")} / {project.area}</p>
         <h3>{project.title}</h3><p>{project.description}</p>
+        {showPreview && project.preview?.type === "illustration" && (
+          <Image className={styles.video} src={project.preview.src} alt={project.preview.alt} width={800} height={500} unoptimized />
+        )}
         {showPreview && project.preview?.type === "video" && (
           <video
             className={styles.video}

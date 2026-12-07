@@ -1,12 +1,30 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PanelDefinition } from "./sections";
 import styles from "./portfolio.module.css";
 
-export function SidePanel({ section, open, onClose, children }: { section: PanelDefinition; open: boolean; onClose: () => void; children: ReactNode }) {
+type Heading = { element: Element; text: string };
+
+// The long read showing in the panel: About, a case study or a post (hidden ones don't count).
+function visibleRead(panel: HTMLElement | null) {
+  return [...panel?.querySelectorAll("[data-narration-root]") ?? []].find(root => !root.closest("[hidden]")) ?? null;
+}
+
+export function SidePanel({ section, open, long = false, readKey, onClose, children }: {
+  section: PanelDefinition;
+  open: boolean;
+  // A long read is showing (About, a case study, a post): it gets the progress line and, in a card, a contents list.
+  long?: boolean;
+  // Which long read is showing, so its contents list is rebuilt when it changes.
+  readKey?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [headings, setHeadings] = useState<Heading[]>([]);
+  const [current, setCurrent] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -46,11 +64,60 @@ export function SidePanel({ section, open, onClose, children }: { section: Panel
     };
   }, [open]);
 
-  return <aside ref={panel} id={`portfolio-panel-${section.side}`} className={styles.panel} data-side={section.side} data-open={open} aria-labelledby={`panel-title-${section.side}`} aria-hidden={!open} inert={!open}>
+  // The contents list: the long read's headings marked data-contents.
+  useEffect(() => {
+    const root = long ? visibleRead(panel.current) : null;
+    // Not a case study's facts column (an <aside> of its own inside the panel's).
+    const found = root ? [...root.querySelectorAll("[data-contents]")].filter(element => element.closest("aside") === panel.current)
+      .map(element => ({ element, text: (element.textContent ?? "").trim() })) : [];
+    setHeadings(found);
+  }, [long, readKey]);
+
+  // Scrolling moves the progress line and the contents list's place.
+  useEffect(() => {
+    const element = panel.current;
+    if (!open || !long || !element) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const range = element.scrollHeight - element.clientHeight;
+      element.style.setProperty("--read-progress", String(range > 0 ? Math.min(1, element.scrollTop / range) : 0));
+      if (!headings.length) return;
+      const line = element.getBoundingClientRect().top + 120;
+      let index = 0;
+      headings.forEach((item, i) => { if (item.element.getBoundingClientRect().top <= line) index = i; });
+      setCurrent(index);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    element.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      element.removeEventListener("scroll", schedule);
+      if (frame) cancelAnimationFrame(frame);
+      element.style.removeProperty("--read-progress");
+    };
+  }, [open, long, headings, readKey]);
+
+  function jump(element: Element) {
+    const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    element.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "instant" });
+  }
+
+  // data-card: a card in the centre (desktop), whether open or closing; otherwise a panel beside the Moon.
+  return <aside ref={panel} id={`portfolio-panel-${section.side}`} className={styles.panel} data-side={section.side} data-open={open} data-card={section.card} data-long={long} aria-labelledby={`panel-title-${section.side}`} aria-hidden={!open} inert={!open}>
     <div className={styles.panelTop}>
       <h2 id={`panel-title-${section.side}`} ref={heading} tabIndex={-1}>{section.index && <><span>{section.index} /</span>{" "}</>}{section.label}</h2>
       <button type="button" onClick={onClose} aria-label={`Close ${section.label.toLowerCase()}`}><span aria-hidden="true">×</span></button>
+      {long && <span className={styles.readProgress} aria-hidden="true" />}
     </div>
-    <div className={styles.panelContent}>{children}</div>
+    <div className={styles.panelBody}>
+      {long && section.card && headings.length > 1 && <nav className={styles.contents} aria-label="Contents">
+        <p>Contents</p>
+        <ol>{headings.map((item, index) => <li key={index}>
+          <button type="button" aria-current={index === current ? "location" : undefined} onClick={() => jump(item.element)}>{item.text}</button>
+        </li>)}</ol>
+      </nav>}
+      <div className={styles.panelContent}>{children}</div>
+    </div>
   </aside>;
 }

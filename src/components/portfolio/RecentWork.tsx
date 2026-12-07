@@ -10,7 +10,6 @@ import styles from "./portfolio.module.css";
 const items = [
   { title: "LeRobot State Atlas", line: "Maps where robot demonstrations reach." },
   { title: "SearchEval Lab", line: "Catches ranking and latency regressions." },
-  { title: "SplatLab", line: "Inspects and diagnoses Gaussian Splats." },
 ].map(item => ({ ...item, ...projects.find(project => project.title === item.title)! }));
 
 // On each visit, each project's card shows once, in turn (after the profile card, on a first visit); after that, only on hover or focus.
@@ -70,7 +69,7 @@ export function RecentWork({ ready = true, paused, panelOpen, onProject, onWork 
     return () => document.removeEventListener("keydown", escape);
   }, [hovered]);
 
-  // The card sits beside its project, but slides up or down so it never covers an orbit label (07 Contact, 08 Leave a note).
+  // The card sits beside its project, but slides up or down so it never covers an orbit label (07 Demos, 08 Leave a note).
   useLayoutEffect(() => {
     if (shown === null) return;
     const card = document.getElementById(`recent-card-${shown}`);

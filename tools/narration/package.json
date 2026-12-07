@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Makes the audio for the site's Listen control. Not part of the site's build.",
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "kokoro-js": "^1.2.1"
+  }
+}

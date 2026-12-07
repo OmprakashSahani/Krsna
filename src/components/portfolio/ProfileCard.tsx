@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { projectHref, type ProjectSlug } from "@/data/project-details";
 import { profileEducation, profileHackathons, profileNow, profileProof, profileSkills, profileWorkSetup, resumePath } from "@/data/profile";
 import { availability } from "@/data/site";
+import { resumePage } from "@/data/resume";
 import { sectionHref } from "./navigation-state";
 import styles from "./ProfileCard.module.css";
 
@@ -12,12 +14,11 @@ export const PROFILE_SECONDS = 15;
 
 // The résumé's facts at a glance, over the blurred home page. Controlled by the hub: it opens from the
 // profile icon, or once by itself (timed) on a first visit to the home page.
-export function ProfileCard({ open, timed, onClose, onProject, onResume, onWriting }: {
+export function ProfileCard({ open, timed, onClose, onProject, onWriting }: {
   open: boolean;
   timed: boolean;
   onClose: () => void;
   onProject: (slug: ProjectSlug) => void;
-  onResume: () => void;
   onWriting: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -145,10 +146,11 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume, onWriti
           <Facts id="profile-skills" label="Skills" items={profileSkills} />
         </div>
       </div> : <div className={styles.resume}>
-        {/* View only: no download button here (the browser's own PDF viewer may still offer one). */}
-        <object className={styles.resumeDocument} data={`${resumePath}#toolbar=0&navpanes=0&view=FitH`} type="application/pdf" aria-label="Omprakash Sahani résumé">
-          <p className={styles.fallback}>This browser can’t show the PDF here. <a href={resumePath} target="_blank" rel="noopener noreferrer">Open the résumé<span className="sr-only"> (opens in a new tab)</span> ↗</a></p>
-        </object>
+        {/* The PDF's page as a picture: many browsers, most phones among them, can't show a PDF inside a page. */}
+        <a href={resumePath} target="_blank" rel="noopener noreferrer" className={styles.resumeDocument}>
+          <Image src={resumePage.src} alt="Omprakash Sahani’s résumé, page 1" width={resumePage.width} height={resumePage.height} sizes="(max-width: 940px) 100vw, 840px" />
+          <span className="sr-only"> (opens the PDF in a new tab)</span>
+        </a>
       </div>}
 
       <footer className={styles.actions}>
@@ -159,7 +161,7 @@ export function ProfileCard({ open, timed, onClose, onProject, onResume, onWriti
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer">GitHub<span className="sr-only"> (opens in a new tab)</span> ↗</a>
         </> : <>
           <button type="button" className={styles.primary} onClick={() => setView("profile")}>← Back to profile</button>
-          <a href={sectionHref("resume")} onClick={event => follow(event, onResume)}>To download, open 02 Resume →</a>
+          <a href={resumePath} download>Download résumé ↓</a>
         </>}
       </footer>
 

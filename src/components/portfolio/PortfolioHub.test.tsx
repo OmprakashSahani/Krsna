@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { setTestUrl } from "@/test/portfolio-navigation";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
@@ -26,9 +26,10 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Generation and governance are different jobs", "Omprakash.Sahani1206@gmail.com"])
+  for (const text of ["Omprakash Sahani", "Hackathons & challenges", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
+  expect(document.querySelector('a[href^="mailto:"]')?.getAttribute("href")).toBe("mailto:Omprakash.Sahani1206@gmail.com");
   expect(document.querySelector('a[aria-label="LeRobot State Atlas — View project"]')?.getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
   expect(document.querySelector("object")).toBeNull();
   expect(document.querySelector("video")).toBeNull();
@@ -80,35 +81,46 @@ it("mounts the unchanged Work video on first visit and retains it across close/r
   pause.mockRestore();
 });
 
-it("mounts the Resume preview on first visit while preserving actions and the preview across reopening", () => {
+it("opens the résumé from RESUME in the icon row: the page beside the text, one Download, links inside the site", () => {
   const view = render(<PortfolioHub />);
-  const open = () => fireEvent.click(view.getByRole("button", { name: "02 Resume" }));
-  open();
-  const preview = view.getByLabelText("Omprakash Sahani resume preview");
-  expect(preview.tagName).toBe("OBJECT");
-  expect(preview.getAttribute("data")).toBe("/documents/omprakash-sahani-resume.pdf");
-  expect(preview.getAttribute("type")).toBe("application/pdf");
-  for (const name of [/DOWNLOAD RESUME/, /Open PDF/]) expect(view.getByRole("link", { name }).getAttribute("href")).toBe(preview.getAttribute("data"));
-  expect(view.container.querySelector("video")).toBeNull();
+  const row = view.getByRole("navigation", { name: "Résumé and contact" });
+  // RESUME first, then Profile, GitHub and Email.
+  expect(Array.from(row.querySelectorAll("a, button"), item => item.getAttribute("aria-label") ?? item.textContent)).toEqual(["Resume", "Profile at a glance", "GitHub (opens in a new tab)", "Email"]);
+  const trigger = within(row).getByRole("link", { name: "Resume" });
+  expect(trigger.getAttribute("href")).toBe("/?panel=resume");
+  fireEvent.click(trigger);
+  expect(window.location.search).toBe("?panel=resume");
+  expect(view.container.querySelector("main")!.getAttribute("data-panel")).toBe("card");
+  const resume = view.getByRole("complementary", { name: "Resume" });
+  const page = within(resume).getByRole("img", { name: "Omprakash Sahani’s résumé, page 1" });
+  expect(page.closest("a")!.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
+  const downloads = within(resume).getAllByRole("link").filter(link => link.hasAttribute("download"));
+  expect(downloads.map(link => [link.textContent, link.getAttribute("href")])).toEqual([["Download résumé ↓", "/documents/omprakash-sahani-resume.pdf"]]);
+  expect(within(resume).queryByRole("link", { name: /Open PDF/ })).toBeNull();
   fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-  expect(view.container.querySelector("object")).toBe(preview);
-  open();
-  expect(view.container.querySelector("object")).toBe(preview);
-  fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
-  expect(view.container.querySelector("object")).toBe(preview);
+  expect(window.location.search).toBe("");
+  expect(document.activeElement).toBe(trigger);
+  fireEvent.click(trigger);
+  expect(within(resume).getByRole("link", { name: "ThermalShift AI — Live demo (opens in a new tab)" }).getAttribute("href")).toBe("https://thermalshift-ai.onrender.com/");
+  fireEvent.click(within(resume).getByRole("link", { name: "EvidencePatch — Case study" }));
+  expect(window.location.pathname + window.location.search).toBe("/?panel=work&project=evidencepatch");
+});
+
+it("includes the initially visited work previews in the initial HTML", () => {
+  setTestUrl("/?panel=work");
+  const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
+  expect(html.querySelector("video")).not.toBeNull();
+  const view = render(<PortfolioHub />);
   expect(view.container.querySelector("video")).not.toBeNull();
 });
 
-it.each(["resume", "work"] as const)("includes the initially visited %s preview in the initial HTML", (initialSection) => {
-  setTestUrl(`/?panel=${initialSection}`);
+it("serves the résumé as a page in the initial HTML, with no PDF embed", () => {
+  setTestUrl("/?panel=resume");
   const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
-  const preview = initialSection === "resume" ? "object" : "video";
-  const other = initialSection === "resume" ? "video" : "object";
-  expect(html.querySelector(preview)).not.toBeNull();
-  expect(html.querySelector(other)).toBeNull();
-  const view = render(<PortfolioHub />);
-  expect(view.container.querySelector(preview)).not.toBeNull();
-  expect(view.container.querySelector(other)).toBeNull();
+  const headings = Array.from(html.querySelectorAll("h4[id^='resume-']"), heading => heading.textContent);
+  expect(headings).toEqual(["Experience", "Projects", "Hackathons & challenges", "Technical skills", "Education", "More"]);
+  expect(html.body.textContent).toContain("validated a 100-episode, 47,455-frame pilot");
+  expect(html.querySelector("object, video")).toBeNull();
 });
 
 it("starts with the name as the page heading, the Moon, eight section controls, and no modal", () => {
@@ -150,13 +162,12 @@ it("preserves the complete About narrative, PDF actions, and the Writing list", 
   const about = view.getByRole("complementary");
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(about.textContent).toContain(paragraph.text);
   expect(view.getByRole("img", { name: "Omprakash Sahani" }).getAttribute("src")).toContain("omprakash-r-sahani.png");
-  fireEvent.click(view.getByRole("button", { name: "02 Resume" }));
-  const download = view.getByRole("link", { name: /DOWNLOAD RESUME/ });
+  fireEvent.click(view.getByRole("link", { name: "Resume" }));
+  const download = view.getByRole("link", { name: /Download résumé/ });
   expect(download.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(download.hasAttribute("download")).toBe(true);
-  expect(view.getByLabelText("Omprakash Sahani resume preview").getAttribute("data")).toBe(download.getAttribute("href"));
   // The spoken name is the visible text (WCAG 2.5.3), with no separate label.
-  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => [button.getAttribute("aria-label"), button.textContent].join(""))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
+  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => [button.getAttribute("aria-label"), button.textContent].join(""))).toEqual(["01 About", "02 Now", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Demos", "08 Leave a note"]);
   fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
   expect(view.getByText("Notes on ML systems, evaluation, and what I learn while building.")).toBeTruthy();
   expect(view.getAllByRole("link", { name: / — Read$/ }).map(link => link.getAttribute("href"))).toEqual(postOrder.map(postHref));
@@ -165,11 +176,11 @@ it("preserves the complete About narrative, PDF actions, and the Writing list", 
 it("makes only the covered mobile background inert, and restores it on close", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
-  const trigger = view.getByRole("button", { name: "07 Contact" });
+  const trigger = view.getByRole("button", { name: "02 Now" });
   const stage = trigger.closest("nav")!.parentElement!;
   fireEvent.click(trigger);
   expect(stage.inert).toBe(true);
-  fireEvent.click(view.getByRole("button", { name: "Close contact" }));
+  fireEvent.click(view.getByRole("button", { name: "Close now" }));
   expect(stage.inert).toBe(false);
   expect(document.activeElement).toBe(trigger);
 });
@@ -279,20 +290,21 @@ it("names recent projects on the home page and opens each in Work", () => {
 it("says what each recent project shows, and that Omprakash is open to roles", () => {
   const view = render(<PortfolioHub />);
   const recent = view.getByRole("list", { name: "Recent work" });
-  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab"]);
-  // SplatLab has no case study: it opens the Current Work list.
-  expect(view.getByRole("link", { name: "SplatLab" }).getAttribute("href")).toBe("/?panel=work");
+  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["LeRobot State Atlas", "SearchEval Lab"]);
+  // Two only: a third ran into the intro cue on wide, short screens.
+  expect(view.queryByRole("link", { name: "SplatLab" })).toBeNull();
   // Current Work lists the same projects first, in the same order.
   fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
   const work = view.getByRole("complementary", { name: "03 / Current work" });
   expect(Array.from(work.querySelectorAll("article h3"), heading => heading.textContent).slice(0, 4)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab", "EvidencePatch"]);
-  expect(recent.textContent).toContain("Inspects and diagnoses Gaussian Splats.");
-  expect(view.getByText(availability)).toBeTruthy();
+  expect(recent.textContent).toContain("Catches ranking and latency regressions.");
+  expect(view.getAllByText(availability)[0].closest("aside")).toBeNull();
 });
 
 it("keeps the 'I like building…' sentence apart, so short screens can show it alone", () => {
   const view = render(<PortfolioHub />);
-  const lead = view.getByText(/^I work on machine learning systems/);
+  // About's summary opens with the same words; this is the one beside the name.
+  const lead = view.getAllByText(/^I work on machine learning systems/).find(element => !element.closest("aside"))!;
   expect(lead.parentElement!.textContent).toContain("I like building something, measuring it, finding where it breaks, and making it better.");
   expect(lead.parentElement!.textContent!.endsWith("I like building something, measuring it, finding where it breaks, and making it better.")).toBe(true);
 });
@@ -325,7 +337,7 @@ it("tours the project cards once on every visit, in turn", () => {
   const visible = () => Array.from(view.container.querySelectorAll('[role="tooltip"]')).findIndex(card => (card as HTMLElement).dataset.visible === "true");
   expect(visible()).toBe(-1);
   act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
-  for (let step = 0; step < 3; step++) {
+  for (let step = 0; step < 2; step++) {
     expect(visible()).toBe(step);
     act(() => { vi.advanceTimersByTime(TOUR_STEP_MS); });
   }

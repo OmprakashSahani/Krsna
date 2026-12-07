@@ -8,6 +8,12 @@ export type ProjectPreview =
       label: string;
     }
   | {
+      // A drawing of what the project does (marked "Illustration"), for a project with no demo or picture yet.
+      type: "illustration";
+      src: string;
+      alt: string;
+    }
+  | {
       type: "certificate";
       src: string;
       href: string;
@@ -33,6 +39,11 @@ export const projects: readonly Project[] = [
     description:
       "Gaussian Splatting tool for asset inspection, camera analysis, rendering, and performance diagnostics.",
     repository: "https://github.com/OmprakashSahani-Labs/splatlab",
+    preview: {
+      type: "illustration",
+      src: "/images/projects/splatlab/illustration.svg",
+      alt: "Illustration of Gaussian Splatting: a cloud of Gaussians, the camera viewing it, and a frame-time strip",
+    },
   },
   {
     title: "Atlas AI",
@@ -40,6 +51,11 @@ export const projects: readonly Project[] = [
     description:
       "ML systems platform for transformers, distributed runtime, inference serving, benchmarking, and observability.",
     repository: "https://github.com/OmprakashSahani/atlas-ai",
+    preview: {
+      type: "illustration",
+      src: "/images/projects/atlas-ai/illustration.svg",
+      alt: "Illustration of ML infrastructure: transformer layers, a four-rank distributed runtime, serving, and benchmark traces",
+    },
   },
   {
     title: "EvidencePatch",
@@ -93,6 +109,11 @@ export const projects: readonly Project[] = [
       "Search evaluation framework for TF-IDF, BM25, hybrid retrieval, ranking metrics, weak-query analysis, and regression checks.",
     slug: "searcheval-lab",
     repository: "https://github.com/OmprakashSahani/searcheval-lab",
+    preview: {
+      type: "illustration",
+      src: "/images/projects/searcheval-lab/illustration.svg",
+      alt: "Illustration of search evaluation: one query ranked by TF-IDF, BM25 and hybrid retrieval, with a regression check",
+    },
   },
   {
     title: "LeRobot State Atlas",

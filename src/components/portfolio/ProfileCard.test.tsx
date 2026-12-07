@@ -65,15 +65,20 @@ it("leads to the notes in 06 Writing", () => {
   expect(window.location.search).toBe("?panel=writing");
 });
 
-it("shows the résumé inside the card to read, and sends downloads to 02 Resume", () => {
+it("shows the résumé page inside the card, and downloads it from there", () => {
   const view = render(<PortfolioHub />);
   fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
   fireEvent.click(within(card(view)).getByRole("button", { name: "View résumé" }));
-  expect(card(view).querySelector("object")?.getAttribute("data")).toBe(`${resumePath}#toolbar=0&navpanes=0&view=FitH`);
-  expect(card(view).querySelector("a[download]")).toBeNull();
-  fireEvent.click(within(card(view)).getByRole("link", { name: "To download, open 02 Resume →" }));
-  expect(card(view).hasAttribute("open")).toBe(false);
-  expect(window.location.search).toBe("?panel=resume");
+  // The page as a picture, not a PDF embed (most phones can't show one), opening the PDF when clicked.
+  expect(card(view).querySelector("object")).toBeNull();
+  const page = within(card(view)).getByRole("img", { name: "Omprakash Sahani’s résumé, page 1" });
+  expect(page.closest("a")!.getAttribute("href")).toBe(resumePath);
+  const download = within(card(view)).getByRole("link", { name: "Download résumé ↓" });
+  expect(download.getAttribute("href")).toBe(resumePath);
+  expect(download.hasAttribute("download")).toBe(true);
+  fireEvent.click(download);
+  expect(card(view).hasAttribute("open")).toBe(true);
+  expect(window.location.search).toBe("");
 });
 
 it("opens by itself on the first two visits, then closes and lets the project tour run", () => {
@@ -144,13 +149,3 @@ it("doesn't open by itself on a phone, or on a project link", () => {
   expect(saved.has("profile-card-shows")).toBe(false);
 });
 
-it("closes completely when it sends a visitor to 02 Resume from the résumé view", () => {
-  const view = render(<PortfolioHub />);
-  fireEvent.click(view.getByRole("button", { name: "Profile at a glance" }));
-  fireEvent.click(within(card(view)).getByRole("button", { name: "View résumé" }));
-  expect(card(view).dataset.view).toBe("resume");
-  fireEvent.click(within(card(view)).getByRole("link", { name: "To download, open 02 Resume →" }));
-  // No leftover résumé layout on the closed card (it once kept the empty glass box on screen).
-  expect(card(view).hasAttribute("open")).toBe(false);
-  expect(card(view).dataset.view).toBe("profile");
-});

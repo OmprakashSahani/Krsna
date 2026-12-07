@@ -49,3 +49,8 @@ a:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; bor
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Listen: the paragraph being read is lit, without moving anything around it. */
+[data-narrating] { color: var(--ink); background: rgb(185 197 216 / 7%); box-shadow: -10px 0 0 rgb(185 197 216 / 7%), 10px 0 0 rgb(185 197 216 / 7%); border-radius: 2px; transition: background-color .3s ease, box-shadow .3s ease; }
+/* Headings in a long read stop below the panel's sticky header when jumped to. */
+[data-narration-root] :is(h3, h4)[id] { scroll-margin-top: 96px; }

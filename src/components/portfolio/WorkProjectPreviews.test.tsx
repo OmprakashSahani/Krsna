@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { setTestUrl } from "@/test/portfolio-navigation";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
 
@@ -24,7 +24,7 @@ describe("Current Work project previews", () => {
 
     fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
 
-    expect(view.getByText("Codex Benchmark Guardian")).toBeTruthy();
+    expect(within(view.getByRole("complementary")).getByRole("heading", { name: "Codex Benchmark Guardian" })).toBeTruthy();
 
     const video = view.getByLabelText(
       "Codex Benchmark Guardian OpenAI Build Week demo",
@@ -54,7 +54,8 @@ describe("Current Work project previews", () => {
 
     fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
 
-    expect(view.getByText("ThermalShift AI")).toBeTruthy();
+    // Demos (also on the left) lists it too, in its hidden slot.
+    expect(within(view.getByRole("complementary", { name: "03 / Current work" })).getAllByText("ThermalShift AI").filter(heading => !heading.closest("[hidden]"))).toHaveLength(1);
 
     expect(
       view.getByRole("link", {
