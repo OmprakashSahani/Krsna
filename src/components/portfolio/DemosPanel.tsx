@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { demos } from "@/data/demos";
+import { stackedSizes } from "./layout-media";
 import styles from "./panels.module.css";
 
 // Demos: the work to watch or try, two to a row. Videos mount once the card has been opened.
@@ -24,7 +25,7 @@ export function DemosPanel({ active, showPreview, onNavigate }: { active: boolea
           </video>}
           {/* The picture is a mouse shortcut to the live demo; the "Live demo" link below is the one to announce. */}
           {showPreview && demo.image && live && <a href={live.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-            <Image className={styles.video} src={demo.image.src} alt={demo.image.alt} width={demo.image.width} height={demo.image.height} sizes="(max-width: 1000px) 100vw, 560px" />
+            <Image className={styles.video} src={demo.image.src} alt={demo.image.alt} width={demo.image.width} height={demo.image.height} sizes={stackedSizes("100vw", "560px")} />
           </a>}
           <p className={styles.annotation}>{demo.area}</p>
           <h3>{demo.title}</h3>

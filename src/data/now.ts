@@ -18,12 +18,21 @@ export const nowBuilding = [
   },
 ] as const;
 
-// In Omprakash's words (December 2026), lightly edited. The paper's authors and venue are from its arXiv page.
+// The paper Omprakash is reading. Authors and venue are from its arXiv page.
+export const nowPaper = {
+  title: "LocoFormer: Generalist Locomotion via Long-Context Adaptation",
+  authors: "Min Liu, Deepak Pathak and Ananye Agarwal",
+  surnames: "Liu, Pathak, Agarwal",
+  venue: "Skild\u00a0AI, CoRL\u00a02025", // Non-breaking spaces keep each name on one line.
+  href: "https://arxiv.org/abs/2509.23745",
+};
+
+// In Omprakash's words (December 2026), lightly edited.
 export const nowLearning: { text: string; title?: string; link?: { label: string; href: string } }[] = [
   {
-    title: "LocoFormer: Generalist Locomotion via Long-Context Adaptation",
-    text: "Reading {title}, by Min Liu, Deepak Pathak and Ananye Agarwal (Skild AI, CoRL 2025).",
-    link: { label: "The paper", href: "https://arxiv.org/abs/2509.23745" },
+    title: nowPaper.title,
+    text: `Reading {title}, by ${nowPaper.authors} (${nowPaper.venue}).`,
+    link: { label: "The paper", href: nowPaper.href },
   },
   { text: "Humanoid robotics more broadly." },
   { text: "Machine-learning techniques, and how to apply ML within software engineering." },

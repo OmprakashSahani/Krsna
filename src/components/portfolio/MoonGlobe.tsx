@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { stackedSizes } from "./layout-media";
 import styles from "./portfolio.module.css";
 
 // NASA's Lunar Reconnaissance Orbiter colour map (CGI Moon Kit, public domain), 1024 × 512.
@@ -154,7 +155,7 @@ export function MoonGlobe({ paused }: { paused: boolean }) {
 
   return (
     <span className={styles.moon} data-live={live} aria-hidden="true">
-      <Image className={styles.moonStill} src={STILL} alt="" width={360} height={360} sizes="(max-width: 1000px) 110px, 165px" priority />
+      <Image className={styles.moonStill} src={STILL} alt="" width={360} height={360} sizes={stackedSizes("110px", "165px")} priority />
       <canvas ref={canvas} className={styles.moonCanvas} />
     </span>
   );

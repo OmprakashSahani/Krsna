@@ -9,6 +9,7 @@ import { availability, siteDescription, siteTitle } from "@/data/site";
 import { portfolioState, sectionHref } from "./navigation-state";
 import { CentralSystem } from "./CentralSystem";
 import { HubNavigation } from "./HubNavigation";
+import { NowReading } from "./NowReading";
 import { RecentWork } from "./RecentWork";
 import { SidePanel } from "./SidePanel";
 import { AboutPanel } from "./AboutPanel";
@@ -24,6 +25,7 @@ import { IntroductionDialog } from "./IntroductionDialog";
 import { ProfileCard } from "./ProfileCard";
 import { Icon } from "@/components/Icon";
 import { panelDefinitions, type PanelId } from "./sections";
+import { SIDE_BY_SIDE_MEDIA, STACKED_MEDIA } from "./layout-media";
 import styles from "./portfolio.module.css";
 
 
@@ -62,7 +64,7 @@ const LAST_SEEN_KEY = "portfolio-last-seen";
 const VISIT_GAP_MS = 30 * 60 * 1000;
 const PROFILE_MAX_SHOWS = 2;
 const PROFILE_DELAY_MS = 2000;
-const PROFILE_MEDIA = "(min-width: 1001px)";
+const PROFILE_MEDIA = SIDE_BY_SIDE_MEDIA;
 
 function markSeen() {
   try { window.localStorage.setItem(LAST_SEEN_KEY, String(Date.now())); } catch { /* Private browsing. */ }
@@ -274,7 +276,7 @@ export function PortfolioHub() {
 
   useEffect(() => {
     // Desktop panels are nonmodal. Only the covered mobile stage, or the stage behind a card, is inert.
-    const media = window.matchMedia("(max-width: 1000px)");
+    const media = window.matchMedia(STACKED_MEDIA);
     const update = () => { if (stage.current) stage.current.inert = Boolean(active) && (media.matches || card); };
     update();
     media.addEventListener("change", update);
@@ -316,8 +318,9 @@ export function PortfolioHub() {
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><Icon name="github" /></a>
           <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
         </nav>
-        <p className={styles.identitySummary}><span className={styles.summaryLead}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. </span>I like building something, measuring it, finding where it breaks, and making it better.</p>
+        <p className={styles.identitySummary}>I like building something, measuring it, finding where it breaks, and making it better.</p>
         <RecentWork ready={tourReady} paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
+        <NowReading />
       </div>
       <HubNavigation active={active} onSelect={select} />
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />

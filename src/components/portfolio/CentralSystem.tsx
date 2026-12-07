@@ -11,15 +11,13 @@ export function CentralSystem({ paused, onToggleMotion, onPlayIntroduction }: {
 }) {
   return <>
     {/* The legend sits in the stage's lower-left corner, under the profile, on desktop and just above the diagram on phones. */}
-    <div className={styles.legend}>
+    <div id="hub-legend" className={styles.legend}>
       <button type="button" className={styles.introductionCue} aria-haspopup="dialog" aria-controls="introduction-dialog" onClick={event => onPlayIntroduction(event.currentTarget)}>
         <span className={styles.cueMark} aria-hidden="true">▶</span> Select the moon · 70-sec intro
       </button>
       <p className={styles.legendTitle}><span className={styles.captionMark} aria-hidden="true">□</span> 4R SYSTEM</p>
       <p className={styles.legendNote}>{"// personal review heuristic"}</p>
       <p className={styles.legendLoop}>review → learn → adjust → continue</p>
-      {/* Phones only: the diagram is too small there for each step's meaning, so the caption carries it once. */}
-      <ul className={styles.legendMeaning}>{reviews.map(([name, meaning]) => <li key={name}>{name.toLowerCase()} {meaning}</li>)}</ul>
     </div>
     <div className={styles.instrument} data-paused={paused}>
       <div className={styles.system}>
@@ -57,6 +55,10 @@ export function CentralSystem({ paused, onToggleMotion, onPlayIntroduction }: {
         </button>
       </div>
     </div>
+    {/* Phones and portrait tablets only, under the diagram: it's too small there to carry each step's meaning. */}
+    <ul className={styles.legendMeaning} aria-label="The 4R review">{reviews.map(([name, meaning]) => <li key={name}>
+      <span className={styles.meaningName}>{name[0] + name.slice(1).toLowerCase()}</span> <span>{meaning}</span>
+    </li>)}</ul>
     {/* Outside the legend so it stays available when a panel hides the legend (WCAG 2.2.2). */}
     <button type="button" className={styles.motionControl} aria-pressed={paused} onClick={onToggleMotion}>{paused ? "Resume motion" : "Pause motion"}<span aria-hidden="true"> {paused ? "+" : "Ⅱ"}</span></button>
   </>;

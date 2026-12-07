@@ -80,7 +80,7 @@
   .aboutHero { grid-template-columns: minmax(0, 1fr); }
   .portrait { width: min(100%, 280px); }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1000px), (max-width: 1100px) and (orientation: portrait) {
   .portrait img { height: auto; aspect-ratio: 3 / 4; max-height: 430px; }
   .intro { font-size: 14px; }
   .story p { font-size: 14px; }
