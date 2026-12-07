@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { projects, type Project } from "@/data/projects";
 import { projectHref, type ProjectSlug } from "@/data/project-details";
 import { ProjectDetailContent } from "@/components/projects/ProjectDetailContent";
+import { stackedSizes } from "./layout-media";
 import styles from "./panels.module.css";
 
 const currentProjects: Project[] = [
@@ -85,7 +86,7 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
               alt={project.preview.alt}
               width={project.preview.width}
               height={project.preview.height}
-              sizes="(max-width: 1000px) 100vw, 50vw"
+              sizes={stackedSizes("100vw", "50vw")}
             />
           </a>
         )}

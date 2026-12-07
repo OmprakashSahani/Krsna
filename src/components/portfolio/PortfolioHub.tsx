@@ -24,6 +24,7 @@ import { IntroductionDialog } from "./IntroductionDialog";
 import { ProfileCard } from "./ProfileCard";
 import { Icon } from "@/components/Icon";
 import { panelDefinitions, type PanelId } from "./sections";
+import { SIDE_BY_SIDE_MEDIA, STACKED_MEDIA } from "./layout-media";
 import styles from "./portfolio.module.css";
 
 
@@ -62,7 +63,7 @@ const LAST_SEEN_KEY = "portfolio-last-seen";
 const VISIT_GAP_MS = 30 * 60 * 1000;
 const PROFILE_MAX_SHOWS = 2;
 const PROFILE_DELAY_MS = 2000;
-const PROFILE_MEDIA = "(min-width: 1001px)";
+const PROFILE_MEDIA = SIDE_BY_SIDE_MEDIA;
 
 function markSeen() {
   try { window.localStorage.setItem(LAST_SEEN_KEY, String(Date.now())); } catch { /* Private browsing. */ }
@@ -274,7 +275,7 @@ export function PortfolioHub() {
 
   useEffect(() => {
     // Desktop panels are nonmodal. Only the covered mobile stage, or the stage behind a card, is inert.
-    const media = window.matchMedia("(max-width: 1000px)");
+    const media = window.matchMedia(STACKED_MEDIA);
     const update = () => { if (stage.current) stage.current.inert = Boolean(active) && (media.matches || card); };
     update();
     media.addEventListener("change", update);

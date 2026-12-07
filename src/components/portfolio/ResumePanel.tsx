@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { profileWorkSetup, resumePath } from "@/data/profile";
 import { resumeEducation, resumeExperience, resumeMore, resumePage, resumeProjects, resumeRecognition, resumeSkills, resumeSummary, type ResumeLink } from "@/data/resume";
+import { stackedSizes } from "./layout-media";
 import styles from "./panels.module.css";
 
 // **…** in the résumé text is what the PDF sets in bold.
@@ -32,7 +33,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export function ResumePanel({ onNavigate }: { onNavigate: (href: string) => void }) {
   return <div className={styles.resumeLayout}>
     <a className={styles.resumePage} href={resumePath} target="_blank" rel="noopener noreferrer">
-      <Image src={resumePage.src} alt="Omprakash Sahani’s résumé, page 1" width={resumePage.width} height={resumePage.height} sizes="(max-width: 1000px) 100vw, 540px" />
+      <Image src={resumePage.src} alt="Omprakash Sahani’s résumé, page 1" width={resumePage.width} height={resumePage.height} sizes={stackedSizes("100vw", "540px")} />
       <span>Open the PDF ↗<span className="sr-only"> (opens in a new tab)</span></span>
     </a>
     <div className={styles.resume}>

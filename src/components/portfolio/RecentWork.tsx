@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 import { projectHref } from "@/data/project-details";
 import { projects } from "@/data/projects";
 import { sectionHref } from "./navigation-state";
+import { SIDE_BY_SIDE_MEDIA } from "./layout-media";
 import styles from "./portfolio.module.css";
 
 // What Omprakash is building now. Each line restates the project's description.
@@ -16,7 +17,7 @@ const items = [
 export const TOUR_START_MS = 1500;
 export const TOUR_STEP_MS = 4000;
 // Wide screens with a mouse, for visitors who haven't asked for reduced motion.
-const TOUR_MEDIA = "(min-width: 1001px) and (hover: hover) and (prefers-reduced-motion: no-preference)";
+const TOUR_MEDIA = SIDE_BY_SIDE_MEDIA.split(", ").map(query => `${query} and (hover: hover) and (prefers-reduced-motion: no-preference)`).join(", ");
 
 export function RecentWork({ ready = true, paused, panelOpen, onProject, onWork }: {
   /** The tour waits for this: on a first visit, until the profile card has closed. */
