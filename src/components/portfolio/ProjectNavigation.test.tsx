@@ -26,7 +26,8 @@ it.each(Object.keys(projectDetails) as ProjectSlug[])("replaces the list with %s
   const video = work.querySelector("video");
   const header = work.firstElementChild;
   const headingMarkup = header!.querySelector("h2")!.outerHTML;
-  expect(within(header as HTMLElement).queryByRole("button", { name: "Reading view" })).toBeNull();
+  expect(work.getAttribute("data-card")).toBe("true");
+  expect(work.getAttribute("data-long")).toBe("false");
   const stage = view.getByRole("button", { name: "03 Current work" }).closest("nav")!.parentElement!;
   const stageMarkup = stage.innerHTML;
   work.scrollTop = 260;
@@ -39,16 +40,15 @@ it.each(Object.keys(projectDetails) as ProjectSlug[])("replaces the list with %s
   expect(work.scrollTop).toBe(0);
   expect(detail.closest("[data-side]")).toBe(work);
   expect(work.firstElementChild).toBe(header);
-  // Same heading and close button; a case study adds the reading-view control, already on.
+  // The same card, heading and close button; a case study is a long read (contents list and progress line).
   expect(header!.querySelector("h2")!.outerHTML).toBe(headingMarkup);
-  expect(within(header as HTMLElement).getByRole("button", { name: "Reading view" }).getAttribute("aria-pressed")).toBe("true");
-  expect(work.getAttribute("data-reading")).toBe("true");
+  expect(work.getAttribute("data-long")).toBe("true");
   expect(stage.innerHTML).toBe(stageMarkup);
-  expect(view.container.querySelector("main")?.getAttribute("data-panel")).toBe("left");
+  expect(view.container.querySelector("main")?.getAttribute("data-panel")).toBe("card");
   expect(view.container.querySelectorAll("[data-side]")).toHaveLength(2);
   expect(view.container.querySelectorAll('[data-side][data-open="true"]')).toHaveLength(1);
   expect(view.container.querySelector("#portfolio-panel-right [data-project]")).toBeNull();
-  // Stage, the reading view's backdrop, the two side panels, and the closed dialogs: no extra project shell.
+  // Stage, the card's backdrop, the two side panels, and the closed dialogs: no extra project shell.
   expect(Array.from(view.container.querySelector("main")!.children, child => child.tagName)).toEqual(["DIV", "DIV", "ASIDE", "ASIDE", "DIALOG", "DIALOG"]);
   expect(view.queryByRole("link", { name: `${projectDetails[slug].title} — View project` })).toBeNull();
   expect(work.querySelector("video")).toBe(video);

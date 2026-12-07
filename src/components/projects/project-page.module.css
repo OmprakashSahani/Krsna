@@ -224,7 +224,7 @@
 .glanceLinks a { display: inline-flex; align-items: center; min-height: 28px; font-size: 12px; }
 @media (pointer: coarse) { .glanceLinks a { min-height: 44px; } }
 
-/* The reading view is wide enough for the story and its facts side by side. */
+/* A card is wide enough for the story and its facts side by side. */
 @container panel (min-width: 820px) {
   .bodyGrid { grid-template-columns: minmax(0, 1fr) 220px; column-gap: 3.5rem; }
   .narrative { grid-column: 1; grid-row: 1; }

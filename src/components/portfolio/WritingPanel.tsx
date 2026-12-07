@@ -12,6 +12,7 @@ export function WritingPanel({ post: selectedPost, onPost, onBack, onNavigate }:
   return <>
     <div hidden={Boolean(selectedPost)}>
       <p className={styles.intro}>Notes on ML systems, evaluation, and what I learn while building.</p>
+      <div className={styles.cardGrid}>
       {postOrder.map(slug => {
         const { title, description, date, minutes, project } = posts[slug];
         return <article key={slug} className={styles.project}>
@@ -26,6 +27,7 @@ export function WritingPanel({ post: selectedPost, onPost, onBack, onNavigate }:
           </div>
         </article>;
       })}
+      </div>
     </div>
     {selectedPost && <PostDetail post={selectedPost} onBack={onBack} onProject={onNavigate} />}
   </>;

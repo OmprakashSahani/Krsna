@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { aboutPath, aboutStories, aboutSummary } from "@/data/about";
+import { aboutStories, aboutSummary } from "@/data/about";
+import { AboutPath } from "./AboutPath";
 import { ListenBar } from "@/components/narration/ListenBar";
 import styles from "./panels.module.css";
 
-export function AboutPanel() {
+export function AboutPanel({ active = false }: { active?: boolean }) {
   const [introduction, background, ...remainingStories] = aboutStories;
 
   return <div data-narration-root>
@@ -24,13 +25,7 @@ export function AboutPanel() {
       <section className={styles.inShort} aria-label="In short" data-narration-skip>
         <p className={styles.inShortTitle}>In short</p>
         <p className={styles.inShortText}>{aboutSummary}</p>
-        <ol className={styles.path} aria-label="Path so far">
-          {aboutPath.map(step => <li key={step.what}>
-            <span className={styles.pathWhen}>{step.when}</span>
-            <span className={styles.pathWhat}>{step.what}</span>
-            <span className={styles.pathWhere}>{step.where}</span>
-          </li>)}
-        </ol>
+        <AboutPath active={active} />
       </section>
       {background.paragraphs.map((paragraph, index) => <p key={index} className={styles[paragraph.kind]}>{paragraph.text}</p>)}
     </section>

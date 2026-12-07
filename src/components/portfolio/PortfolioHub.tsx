@@ -17,12 +17,13 @@ import { WorkPanel } from "./WorkPanel";
 import { FavoritesPanel } from "./FavoritesPanel";
 import { ResearchPanel } from "./ResearchPanel";
 import { WritingPanel } from "./WritingPanel";
-import { ContactPanel } from "./ContactPanel";
+import { NowPanel } from "./NowPanel";
+import { DemosPanel } from "./DemosPanel";
 import { NotePanel, type NotePanelHandle } from "./NotePanel";
 import { IntroductionDialog } from "./IntroductionDialog";
 import { ProfileCard } from "./ProfileCard";
 import { Icon } from "@/components/Icon";
-import { panelDefinitions, type PanelId, type SectionId } from "./sections";
+import { panelDefinitions, type PanelId } from "./sections";
 import styles from "./portfolio.module.css";
 
 
@@ -121,14 +122,10 @@ export function PortfolioHub() {
   const previousPost = useRef(post);
   const previousActive = useRef(active);
   const section = panelDefinitions.find(item => item.id === (active ?? lastSection))!;
-  // The reading view: a case study or a post opens in it (unless collapsed); About can be expanded into it.
-  const detail = project ? `project:${project}` : post ? `post:${post}` : null;
-  const [collapsedDetail, setCollapsedDetail] = useState<string | null>(null);
-  const [expandedPanel, setExpandedPanel] = useState<PanelId | null>(null);
-  const readKey = detail ?? (active === "about" ? "about" : null);
-  const reading = detail ? collapsedDetail !== detail : active === "about" && expandedPanel === "about";
-  if (expandedPanel && expandedPanel !== active) setExpandedPanel(null);
-  if (collapsedDetail && collapsedDetail !== detail) setCollapsedDetail(null);
+  // A card opens in the centre over the blurred home page; a long read in it (About, a case study, a post)
+  // also gets a contents list, a progress line and Listen.
+  const card = Boolean(active) && section.card;
+  const readKey = project ? `project:${project}` : post ? `post:${post}` : active === "about" ? "about" : null;
 
   // Retain each side's content and lazy previews across URL navigation, including history.
   if (active && (lastSection !== active || !visited.includes(active))) {
@@ -137,7 +134,7 @@ export function PortfolioHub() {
     setLastOnSide({ ...lastOnSide, [section.side]: active });
   }
 
-  function select(id: SectionId) {
+  function select(id: PanelId) {
     if (id === active && !project && !post) return;
     const href = sectionHref(id);
     if (project || post) {
@@ -167,11 +164,6 @@ export function PortfolioHub() {
   const closePost = useCallback(() => {
     router.replace(sectionHref("writing"), { scroll: false });
   }, [router]);
-
-  const toggleReading = useCallback(() => {
-    if (detail) setCollapsedDetail(reading ? detail : null);
-    else if (active) setExpandedPanel(reading ? null : active);
-  }, [active, detail, reading]);
 
   function openIntroduction(opener: HTMLElement) {
     introductionOpener.current = opener;
@@ -274,30 +266,31 @@ export function PortfolioHub() {
       // An open dialog handles its own Escape; the panel behind it stays open.
       if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      // Escape leaves an expanded About for its panel; a case study or post goes back to its list.
-      if (reading && !detail) toggleReading(); else if (project) closeProject(); else if (post) closePost(); else close();
+      if (project) closeProject(); else if (post) closePost(); else close();
     };
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
-  }, [active, project, post, detail, reading, toggleReading, close, closeProject, closePost]);
+  }, [active, project, post, close, closeProject, closePost]);
 
   useEffect(() => {
-    // Desktop panels are nonmodal. Only the covered mobile stage, or the stage behind the reading view, is inert.
+    // Desktop panels are nonmodal. Only the covered mobile stage, or the stage behind a card, is inert.
     const media = window.matchMedia("(max-width: 1000px)");
-    const update = () => { if (stage.current) stage.current.inert = Boolean(active) && (media.matches || reading); };
+    const update = () => { if (stage.current) stage.current.inert = Boolean(active) && (media.matches || card); };
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
-  }, [active, reading]);
+  }, [active, card]);
 
   const panels = {
-    about: <AboutPanel />, resume: <ResumePanel onNavigate={href => router.push(href, { scroll: false })} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
+    about: <AboutPanel active={active === "about"} />, resume: <ResumePanel onNavigate={href => router.push(href, { scroll: false })} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
     favorites: <FavoritesPanel active={active === "favorites"} showPreview={visited.includes("favorites")} />, research: <ResearchPanel />,
     writing: <WritingPanel post={post} onPost={openPost} onBack={closePost} onNavigate={href => router.push(href, { scroll: false })} />,
-    contact: <ContactPanel />, note: <NotePanel ref={note} />,
+    now: <NowPanel onNavigate={href => router.push(href, { scroll: false })} onNote={() => select("note")} />,
+    demos: <DemosPanel active={active === "demos"} showPreview={visited.includes("demos")} onNavigate={href => router.push(href, { scroll: false })} />,
+    note: <NotePanel ref={note} />,
   };
 
-  return <main id="main-content" className={`portfolio-home ${styles.hub}`} data-panel={active ? section.side : "closed"} data-reading={Boolean(active) && reading}>
+  return <main id="main-content" className={`portfolio-home ${styles.hub}`} data-panel={active ? card ? "card" : section.side : "closed"}>
     <div ref={stage} className={styles.stage}>
       <div className={styles.identity}>
         <p className={styles.identityEyebrow}>A practice in learning</p>
@@ -308,15 +301,20 @@ export function PortfolioHub() {
         </div>
         <p className={styles.identityRole}>Software engineer · ML systems</p>
         <p className={styles.identityAvailability}><span className={styles.availabilityDot} aria-hidden="true" />{availability}</p>
-        <nav className={styles.quickLinks} aria-label="Contact">
-          <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
-          <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><Icon name="github" /></a>
+        <nav className={styles.quickLinks} aria-label="Résumé and contact">
+          <a id="hub-resume" className={styles.resumeLink} href={sectionHref("resume")} aria-haspopup="dialog" onClick={event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            select("resume");
+          }}>Resume</a>
           <button type="button" className={styles.profileLink} aria-label="Profile at a glance" title="Profile at a glance" aria-haspopup="dialog" aria-controls="profile-card"
             data-hint={profileHint} onAnimationEnd={() => setProfileHint(false)} onClick={openProfile}>
             <Icon name="user" />
             {/* Phones only: the card doesn't open by itself there, so the way in is named. */}
             <span className={styles.profileLabel} aria-hidden="true">Profile ›</span>
           </button>
+          <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><Icon name="github" /></a>
+          <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
         </nav>
         <p className={styles.identitySummary}><span className={styles.summaryLead}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. </span>I like building something, measuring it, finding where it breaks, and making it better.</p>
         <RecentWork ready={tourReady} paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
@@ -324,13 +322,12 @@ export function PortfolioHub() {
       <HubNavigation active={active} onSelect={select} />
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
     </div>
-    {/* Clicking beside the reading view returns it to the side panel. */}
-    <div className={styles.readingScrim} aria-hidden="true" onClick={toggleReading} />
+    {/* Behind a card: the home page, dimmed and blurred. Clicking it closes the card, as with the profile card. */}
+    <div className={styles.readingScrim} aria-hidden="true" onClick={close} />
     {(["left", "right"] as const).map(side => {
       const current = panelDefinitions.find(item => item.id === lastOnSide[side])!;
       const shown = active !== null && section.side === side;
-      return <SidePanel key={side} section={current} open={shown} onClose={close}
-        reading={shown && reading} readKey={shown ? readKey ?? undefined : undefined} onToggleReading={shown && readKey ? toggleReading : undefined}>
+      return <SidePanel key={side} section={current} open={shown} onClose={close} long={shown && Boolean(readKey)} readKey={shown ? readKey ?? undefined : undefined}>
         {/* Any other address (a project, a post, a panel) has only its own panel in its HTML; the rest render
             when opened. With every panel's text, search engines took each project and post for a copy of the home page. */}
         {panelDefinitions.filter(item => item.side === side).map(item => <div key={item.id} hidden={item.id !== current.id}>
@@ -339,6 +336,6 @@ export function PortfolioHub() {
       </SidePanel>;
     })}
     <IntroductionDialog open={introductionOpen} onClose={closeIntroduction} />
-    <ProfileCard open={profileOpen} timed={profileTimed} onClose={closeProfile} onProject={openProject} onResume={() => select("resume")} onWriting={() => select("writing")} />
+    <ProfileCard open={profileOpen} timed={profileTimed} onClose={closeProfile} onProject={openProject} onWriting={() => select("writing")} />
   </main>;
 }

@@ -1,6 +1,7 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { profileWorkSetup, resumePath } from "@/data/profile";
-import { resumeEducation, resumeExperience, resumeMore, resumeProjects, resumeRecognition, resumeSkills, resumeSummary, type ResumeLink } from "@/data/resume";
+import { resumeEducation, resumeExperience, resumeMore, resumePage, resumeProjects, resumeRecognition, resumeSkills, resumeSummary, type ResumeLink } from "@/data/resume";
 import styles from "./panels.module.css";
 
 // **…** in the résumé text is what the PDF sets in bold.
@@ -26,15 +27,20 @@ function Section({ id, title, children }: { id: string; title: string; children:
   </section>;
 }
 
-// The résumé as a page to scan, with the PDF a click away.
+// The résumé card: the page as it looks on paper beside the same résumé as text, with one Download button.
+// On a phone the text comes first.
 export function ResumePanel({ onNavigate }: { onNavigate: (href: string) => void }) {
-  return <div className={styles.resume}>
+  return <div className={styles.resumeLayout}>
+    <a className={styles.resumePage} href={resumePath} target="_blank" rel="noopener noreferrer">
+      <Image src={resumePage.src} alt="Omprakash Sahani’s résumé, page 1" width={resumePage.width} height={resumePage.height} sizes="(max-width: 1000px) 100vw, 540px" />
+      <span>Open the PDF ↗<span className="sr-only"> (opens in a new tab)</span></span>
+    </a>
+    <div className={styles.resume}>
     <h3 className={styles.title}>Omprakash Sahani</h3>
     <p className={styles.resumeRole}>Software Engineer · ML Systems</p>
     <p className={styles.annotation}>{profileWorkSetup}</p>
     <div className={styles.resumeActions}>
-      <a className={styles.action} href={resumePath} download>DOWNLOAD PDF <span aria-hidden="true">↓</span></a>
-      <a href={resumePath} target="_blank" rel="noopener noreferrer">Open PDF<span className="sr-only"> (opens in a new tab)</span> ↗</a>
+      <a className={styles.download} href={resumePath} download>Download résumé <span aria-hidden="true">↓</span></a>
     </div>
     <p className={styles.resumeSummary}>{resumeSummary}</p>
 
@@ -86,5 +92,6 @@ export function ResumePanel({ onNavigate }: { onNavigate: (href: string) => void
         {resumeMore.map(entry => <div key={entry.title}><dt>{entry.title}</dt><dd><Rich text={entry.text} /></dd></div>)}
       </dl>
     </Section>
+    </div>
   </div>;
 }

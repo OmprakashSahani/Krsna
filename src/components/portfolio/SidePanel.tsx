@@ -11,15 +11,13 @@ function visibleRead(panel: HTMLElement | null) {
   return [...panel?.querySelectorAll("[data-narration-root]") ?? []].find(root => !root.closest("[hidden]")) ?? null;
 }
 
-export function SidePanel({ section, open, reading = false, readKey, onToggleReading, onClose, children }: {
+export function SidePanel({ section, open, long = false, readKey, onClose, children }: {
   section: PanelDefinition;
   open: boolean;
-  // The wide, centred reading view (desktop only).
-  reading?: boolean;
+  // A long read is showing (About, a case study, a post): it gets the progress line and, in a card, a contents list.
+  long?: boolean;
   // Which long read is showing, so its contents list is rebuilt when it changes.
   readKey?: string;
-  // Present when the panel shows a long read: offers the reading view and the progress line.
-  onToggleReading?: () => void;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -27,7 +25,6 @@ export function SidePanel({ section, open, reading = false, readKey, onToggleRea
   const heading = useRef<HTMLHeadingElement>(null);
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [current, setCurrent] = useState(0);
-  const long = Boolean(onToggleReading);
 
   useEffect(() => {
     if (!open) return;
@@ -69,12 +66,12 @@ export function SidePanel({ section, open, reading = false, readKey, onToggleRea
 
   // The contents list: the long read's headings marked data-contents.
   useEffect(() => {
-    const root = reading ? visibleRead(panel.current) : null;
+    const root = long ? visibleRead(panel.current) : null;
     // Not a case study's facts column (an <aside> of its own inside the panel's).
     const found = root ? [...root.querySelectorAll("[data-contents]")].filter(element => element.closest("aside") === panel.current)
       .map(element => ({ element, text: (element.textContent ?? "").trim() })) : [];
     setHeadings(found);
-  }, [reading, readKey]);
+  }, [long, readKey]);
 
   // Scrolling moves the progress line and the contents list's place.
   useEffect(() => {
@@ -106,18 +103,15 @@ export function SidePanel({ section, open, reading = false, readKey, onToggleRea
     element.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "instant" });
   }
 
-  return <aside ref={panel} id={`portfolio-panel-${section.side}`} className={styles.panel} data-side={section.side} data-open={open} data-reading={open && reading} aria-labelledby={`panel-title-${section.side}`} aria-hidden={!open} inert={!open}>
+  // data-card: a card in the centre (desktop), whether open or closing; otherwise a panel beside the Moon.
+  return <aside ref={panel} id={`portfolio-panel-${section.side}`} className={styles.panel} data-side={section.side} data-open={open} data-card={section.card} data-long={long} aria-labelledby={`panel-title-${section.side}`} aria-hidden={!open} inert={!open}>
     <div className={styles.panelTop}>
       <h2 id={`panel-title-${section.side}`} ref={heading} tabIndex={-1}>{section.index && <><span>{section.index} /</span>{" "}</>}{section.label}</h2>
-      {onToggleReading && <button type="button" className={styles.expand} onClick={onToggleReading} aria-pressed={reading} aria-label="Reading view" title={reading ? "Back to the side panel" : "Open wide for reading"}>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d={reading ? "M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" : "M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"} /></svg>
-        <span aria-hidden="true">{reading ? "Collapse" : "Expand"}</span>
-      </button>}
       <button type="button" onClick={onClose} aria-label={`Close ${section.label.toLowerCase()}`}><span aria-hidden="true">×</span></button>
       {long && <span className={styles.readProgress} aria-hidden="true" />}
     </div>
     <div className={styles.panelBody}>
-      {reading && headings.length > 1 && <nav className={styles.contents} aria-label="Contents">
+      {long && section.card && headings.length > 1 && <nav className={styles.contents} aria-label="Contents">
         <p>Contents</p>
         <ol>{headings.map((item, index) => <li key={index}>
           <button type="button" aria-current={index === current ? "location" : undefined} onClick={() => jump(item.element)}>{item.text}</button>

@@ -21,6 +21,10 @@ function links(title: string): ResumeLink[] {
   ];
 }
 
+// The PDF's page as a picture (pdf.js render). pdfSha256 is the PDF it was made from: a test fails when the
+// PDF changes and the picture doesn't (see tools/resume-image).
+export const resumePage = { src: "/images/resume/omprakash-sahani-resume.webp", width: 1400, height: 1812, pdfSha256: "26b1e498853a54859029a10cfeb2405868ac4073b92d0d8c5e2baa10ab8a9ba9" };
+
 export const resumeSummary = "Build open-source ML systems for evaluation, benchmarking, distributed training, search, and observability.";
 
 export const resumeExperience = [

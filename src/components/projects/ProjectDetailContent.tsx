@@ -20,7 +20,7 @@ export function ProjectDetailContent({ project, onBack }: { project: ProjectSlug
 
   useEffect(() => { back.current?.focus({ preventScroll: true }); }, [project]);
 
-  // data-narration-root: what Listen reads; its headings marked data-contents list beside it in the reading view.
+  // data-narration-root: what Listen reads; its headings marked data-contents list beside it in the card.
   return <section className={styles.detail} aria-label={`${projectDetails[project].title} case study`} data-project={project} data-narration-root>
     <button ref={back} className={styles.back} type="button" onClick={onBack} data-panel-autofocus>← CURRENT WORK</button>
     <Content key={project} />

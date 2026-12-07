@@ -46,10 +46,9 @@
 .list a:hover { text-decoration-color: var(--accent); }
 .list span { color: var(--muted); font-size: 11.5px; line-height: 1.55; }
 
-.resume { flex: 1; min-height: 0; margin-top: 16px; }
-.resumeDocument { display: block; width: 100%; height: 100%; min-height: 320px; border: 1px solid var(--rule); border-radius: 6px; background: var(--background); }
-.fallback { margin: 0; padding: 20px; background: var(--background); color: var(--body); }
-.fallback a { color: var(--ink); }
+.resume { flex: 1; min-height: 0; margin-top: 16px; overflow-y: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.resumeDocument { display: block; }
+.resumeDocument img { display: block; width: 100%; height: auto; }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .actions a, .actions button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 12px/32px var(--font-editorial-mono); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; cursor: pointer; }

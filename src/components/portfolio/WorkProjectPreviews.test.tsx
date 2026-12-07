@@ -54,7 +54,8 @@ describe("Current Work project previews", () => {
 
     fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
 
-    expect(view.getByText("ThermalShift AI")).toBeTruthy();
+    // Demos (also on the left) lists it too, in its hidden slot.
+    expect(within(view.getByRole("complementary", { name: "03 / Current work" })).getAllByText("ThermalShift AI").filter(heading => !heading.closest("[hidden]"))).toHaveLength(1);
 
     expect(
       view.getByRole("link", {
