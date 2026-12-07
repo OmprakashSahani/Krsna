@@ -97,6 +97,8 @@ export function PortfolioHub() {
   );
   const initialSide = active ? panelDefinitions.find(item => item.id === active)!.side : null;
   const [visited, setVisited] = useState<PanelId[]>(() => active ? [active] : []);
+  // A visit that starts on the home page has every panel in its HTML: all the site's text and links, for search.
+  const [startedHome] = useState(() => !active);
   const [lastSection, setLastSection] = useState<PanelId>(active ?? "about");
   const [lastOnSide, setLastOnSide] = useState({
     left: initialSide === "left" && active ? active : "about",
@@ -311,7 +313,11 @@ export function PortfolioHub() {
     {(["left", "right"] as const).map(side => {
       const current = panelDefinitions.find(item => item.id === lastOnSide[side])!;
       return <SidePanel key={side} section={current} open={active !== null && section.side === side} onClose={close}>
-        {panelDefinitions.filter(item => item.side === side).map(item => <div key={item.id} hidden={item.id !== current.id}>{panels[item.id]}</div>)}
+        {/* Any other address (a project, a post, a panel) has only its own panel in its HTML; the rest render
+            when opened. With every panel's text, search engines took each project and post for a copy of the home page. */}
+        {panelDefinitions.filter(item => item.side === side).map(item => <div key={item.id} hidden={item.id !== current.id}>
+          {(startedHome || visited.includes(item.id)) && panels[item.id]}
+        </div>)}
       </SidePanel>;
     })}
     <IntroductionDialog open={introductionOpen} onClose={closeIntroduction} />

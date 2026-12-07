@@ -39,6 +39,25 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   expect(view.container.querySelector("object, video")).toBeNull();
 });
 
+it("gives a project or post address only its own panel in the initial HTML, and the rest when opened", () => {
+  // Otherwise every page carries the whole site's text, and search engines take it for a copy of the home page.
+  const about = aboutStories[0].paragraphs[0].text;
+  const research = "Things I want to understand more deeply.";
+  for (const [address, own] of [["/?panel=work&project=evidencepatch", "EvidencePatch"], ["/?panel=writing&post=measure-search-changes", "A search change isn't better until it's measured"]]) {
+    setTestUrl(address);
+    const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html").body.textContent;
+    expect(html).toContain(own);
+    expect(html).not.toContain(about);
+    // Nor any other panel's text, even one on the same side (Research shares Writing's).
+    expect(html).not.toContain(research);
+  }
+  setTestUrl("/?panel=work&project=evidencepatch");
+  const view = render(<PortfolioHub />);
+  expect(view.container.textContent).not.toContain(about);
+  fireEvent.click(view.getByRole("button", { name: "01 About" }));
+  expect(view.container.textContent).toContain(about);
+});
+
 it("mounts the unchanged Work video on first visit and retains it across close/reopen", () => {
   const view = render(<PortfolioHub />);
   const open = () => fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
