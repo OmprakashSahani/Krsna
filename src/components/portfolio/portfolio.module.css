@@ -71,6 +71,12 @@
 .identityRecent ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .identityRecent a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .identityRecent a:hover { text-decoration-color: var(--accent); }
+/* Now reading: the paper from Now, styled like Recent work; NowReading shows it only where it fits. */
+.nowReading { margin: 14px 0 0; color: var(--body); font: 13px/1.55 var(--font-editorial-mono); }
+.nowReading[data-fits="none"], .nowReading[data-fits="title"] .recentLine { visibility: hidden; }
+.nowReading a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.nowReading a:hover { text-decoration-color: var(--accent); }
+.nowReading .recentLine { margin-top: 2px; }
 .recentLine { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .identityRecent li { position: relative; }
 /* A glass card beside a project: its area and full description, on hover or focus, and once in turn on a first visit. */
@@ -79,10 +85,6 @@
 .recentCard[data-visible="true"] { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(0, calc(-50% + var(--card-shift, 0px))); }
 .recentCardArea { display: block; margin-bottom: 5px; color: var(--accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .recentCard { transition: none; } }
-/* Short laptop screens keep the "I like building…" sentence; its first sentence gives way. */
-/* The lead sentence shows where there's room for it. Narrower screens wrap more, so they need more height
-   (measured: below these the column met the intro cue). */
-@media (min-width: 1001px) and (max-height: 820px), (min-width: 1001px) and (max-width: 1500px) and (max-height: 835px), (min-width: 1001px) and (max-width: 1300px) and (max-height: 845px) { .summaryLead { display: none; } }
 .identitySummary { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--body); font: 13.5px/1.7 var(--font-editorial-mono); }
 .instrument { position: absolute; left: calc(50% + var(--shift)); top: 50%; width: var(--s); transform: translate(-50%, -50%); transition: left var(--composition-duration) var(--composition-ease), width var(--composition-duration) var(--composition-ease); }
 .system { position: relative; width: 100%; aspect-ratio: 1; }
@@ -150,7 +152,7 @@
 .hub:is([data-panel="left"], [data-panel="right"]) { --stage-w: 56vw; --s: clamp(340px, min(calc(var(--stage-w) * .74), calc((100svh - 270px) * .97)), 760px); }
 @media (min-width: 1101px), (min-width: 1001px) and (orientation: landscape) {
   .hub:is([data-panel="left"], [data-panel="right"]) .identity { left: 50%; top: 20px; width: max-content; transform: translateX(-50%); }
-  .hub:is([data-panel="left"], [data-panel="right"]) :is(.identityEyebrow, .identityRole, .identityAvailability, .identitySummary, .identityRecent, .identityPhoto, .quickLinks) { display: none; }
+  .hub:is([data-panel="left"], [data-panel="right"]) :is(.identityEyebrow, .identityRole, .identityAvailability, .identitySummary, .identityRecent, .nowReading, .identityPhoto, .quickLinks) { display: none; }
   .hub:is([data-panel="left"], [data-panel="right"]) .identityName { color: var(--muted); font: 500 10px/1.6 var(--font-editorial-mono); letter-spacing: .08em; text-transform: uppercase; }
   .hub:is([data-panel="left"], [data-panel="right"]) .legend { visibility: hidden; }
   /* With a panel open the legend hides; the pause control sits bottom-centre, mirroring the name line at the top. */
@@ -212,7 +214,6 @@
 @media (min-width: 1101px) and (max-width: 1200px), (min-width: 1001px) and (max-width: 1200px) and (orientation: landscape) {
   .navLabel { font-size: 11px; gap: 7px; }
   .navMarker { width: 18px; }
-  .summaryLead { display: none; }
   .panel { --panel-w: 50%; }
   .hub:is([data-panel="left"], [data-panel="right"]) { --stage-w: 50vw; }
   .hub[data-panel="left"] .stage { left: 50%; width: 50%; }
@@ -238,6 +239,7 @@
   .noteText { font-size: 11px; letter-spacing: 1px; }
   .noteText .mathLabel { font-size: 14px; }
   /* The four steps under the Moon, two by two, named like the diagram's labels. */
+  .nowReading { display: none; }
   .legendMeaning { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; width: min(100%, 470px); margin: 30px auto 28px; padding: 20px 0 0; border-top: 1px solid var(--rule); list-style: none; text-align: center; font: 400 11.5px/1.5 var(--font-editorial-mono); }
   .legendMeaning li { display: grid; gap: 3px; }
   .meaningName { color: var(--ink); font-weight: 600; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
@@ -264,16 +266,23 @@
   .motionControl { display: none; }
 }
 /* Short browser windows (a 1366 × 768 laptop leaves about 657px): the corners tighten, the photo shrinks,
-   and the 4R caption gives way (the diagram still names its four steps); the intro cue and Pause motion stay.
+   and the 4R caption keeps its title and loop line ("// personal review heuristic" gives way).
    Narrower screens wrap more and need it a little sooner (measured: otherwise the column met the intro cue). */
 @media (min-width: 1001px) and (max-height: 720px), (min-width: 1001px) and (max-width: 1500px) and (max-height: 740px), (min-width: 1001px) and (max-width: 1300px) and (max-height: 760px) {
   .identity { top: 26px; }
   .legend { bottom: 56px; }
   .motionControl { bottom: 24px; }
-  .legendTitle, .legendNote, .legendLoop { display: none; }
+  .legendNote { display: none; }
+  .legend .introductionCue { margin: 0 0 6px; padding-bottom: 6px; }
+  .legend .introductionCue::before { top: calc(50% - 3px); }
+  .identityPhoto { width: 62px; height: 62px; }
+}
+/* Shorter still (below a 1366 × 768 laptop's window; sooner on narrower screens, measured as above): the 4R caption
+   gives way, and the diagram still names its four steps. The intro cue and Pause motion stay. */
+@media (min-width: 1001px) and (max-height: 639px), (min-width: 1001px) and (max-width: 1535px) and (max-height: 656px), (min-width: 1001px) and (max-width: 1365px) and (max-height: 679px), (min-width: 1001px) and (max-width: 1279px) and (max-height: 699px) {
+  .legendTitle, .legendLoop { display: none; }
   .legend .introductionCue { margin: 0; padding-bottom: 0; border-bottom: 0; }
   .legend .introductionCue::before { top: 50%; }
-  .identityPhoto { width: 62px; height: 62px; }
 }
 /* Very short windows: the one-line descriptions give way too; the cards still carry them. */
 @media (min-width: 1001px) and (max-height: 620px), (min-width: 1001px) and (max-width: 1150px) and (max-height: 645px) { .recentLine { display: none; } .identityRecent ul { gap: 3px; } }

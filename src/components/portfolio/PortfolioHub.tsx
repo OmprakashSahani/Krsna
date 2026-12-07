@@ -9,6 +9,7 @@ import { availability, siteDescription, siteTitle } from "@/data/site";
 import { portfolioState, sectionHref } from "./navigation-state";
 import { CentralSystem } from "./CentralSystem";
 import { HubNavigation } from "./HubNavigation";
+import { NowReading } from "./NowReading";
 import { RecentWork } from "./RecentWork";
 import { SidePanel } from "./SidePanel";
 import { AboutPanel } from "./AboutPanel";
@@ -317,8 +318,9 @@ export function PortfolioHub() {
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><Icon name="github" /></a>
           <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
         </nav>
-        <p className={styles.identitySummary}><span className={styles.summaryLead}>I work on machine learning systems: search and AI evaluation, distributed systems, robotics data. </span>I like building something, measuring it, finding where it breaks, and making it better.</p>
+        <p className={styles.identitySummary}>I like building something, measuring it, finding where it breaks, and making it better.</p>
         <RecentWork ready={tourReady} paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
+        <NowReading />
       </div>
       <HubNavigation active={active} onSelect={select} />
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />

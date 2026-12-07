@@ -11,7 +11,7 @@ export function CentralSystem({ paused, onToggleMotion, onPlayIntroduction }: {
 }) {
   return <>
     {/* The legend sits in the stage's lower-left corner, under the profile, on desktop and just above the diagram on phones. */}
-    <div className={styles.legend}>
+    <div id="hub-legend" className={styles.legend}>
       <button type="button" className={styles.introductionCue} aria-haspopup="dialog" aria-controls="introduction-dialog" onClick={event => onPlayIntroduction(event.currentTarget)}>
         <span className={styles.cueMark} aria-hidden="true">▶</span> Select the moon · 70-sec intro
       </button>

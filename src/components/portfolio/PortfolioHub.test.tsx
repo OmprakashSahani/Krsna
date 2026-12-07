@@ -301,12 +301,18 @@ it("says what each recent project shows, and that Omprakash is open to roles", (
   expect(view.getAllByText(availability)[0].closest("aside")).toBeNull();
 });
 
-it("keeps the 'I like building…' sentence apart, so short screens can show it alone", () => {
+it("keeps the column's summary to the one 'I like building…' sentence", () => {
   const view = render(<PortfolioHub />);
-  // About's summary opens with the same words; this is the one beside the name.
-  const lead = view.getAllByText(/^I work on machine learning systems/).find(element => !element.closest("aside"))!;
-  expect(lead.parentElement!.textContent).toContain("I like building something, measuring it, finding where it breaks, and making it better.");
-  expect(lead.parentElement!.textContent!.endsWith("I like building something, measuring it, finding where it breaks, and making it better.")).toBe(true);
+  const summary = view.getByText("I like building something, measuring it, finding where it breaks, and making it better.");
+  expect(summary.closest("aside")).toBeNull();
+  expect(view.queryAllByText(/^I work on machine learning systems/).filter(element => !element.closest("aside"))).toHaveLength(0);
+});
+
+it("names the paper from Now under Recent work, linked to arXiv", () => {
+  const view = render(<PortfolioHub />);
+  const link = view.getByRole("link", { name: /^LocoFormer: Generalist Locomotion via Long-Context Adaptation/ });
+  expect(link.getAttribute("href")).toBe("https://arxiv.org/abs/2509.23745");
+  expect(link.closest("aside")).toBeNull();
 });
 
 it("shows a project's card on hover or focus, and hides it with Escape", () => {
