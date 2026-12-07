@@ -28,6 +28,22 @@
 .hub :is(a, button, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 .stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transition: left var(--composition-duration) var(--composition-ease), width var(--composition-duration) var(--composition-ease); }
 .identity { position: absolute; left: var(--edge); top: var(--edge); z-index: 1; width: var(--side); }
+/* The spine: a hairline left of the column, from the first label to Pause motion, with a node at each part
+   (the same open circles as the orbit labels' markers). A faint pulse runs down it; it stops with the motion. */
+@media (min-width: 1001px) {
+  .hub { --spine: calc(var(--edge) * .5); }
+  .hub::before, .hub::after { content: ""; position: absolute; left: var(--spine); top: calc(var(--edge) + 6px); bottom: calc(var(--edge) + 10px); width: 1px; pointer-events: none; transition: opacity 300ms ease; }
+  .hub::before { background: linear-gradient(to bottom, transparent, rgb(185 197 216 / 26%) 3%, rgb(185 197 216 / 12%) 50%, rgb(185 197 216 / 26%) 97%, transparent); }
+  .hub::after { background: linear-gradient(to bottom, transparent, rgb(185 197 216 / 75%), transparent) no-repeat; background-size: 1px 64px; background-position: 0 -64px; animation: spine-pulse 9s linear 1.5s infinite; }
+  .hub:has(.instrument[data-paused="true"])::after { animation-play-state: paused; }
+  .hub:is([data-panel="left"], [data-panel="right"])::before, .hub:is([data-panel="left"], [data-panel="right"])::after { opacity: 0; }
+  :is(.identityEyebrow, .recentLabel, .legend .introductionCue, .legendTitle) { position: relative; }
+  :is(.identityEyebrow, .recentLabel, .legend .introductionCue, .legendTitle)::before { content: ""; position: absolute; left: calc(var(--spine) - var(--edge) - 3.5px); top: 50%; box-sizing: border-box; width: 7px; height: 7px; margin-top: -3.5px; border: 1px solid rgb(185 197 216 / 70%); border-radius: 50%; background: var(--background); }
+  .hub .identityEyebrow::before { background: var(--accent); border-color: var(--accent); }
+  .legend .introductionCue::before { top: calc(50% - 4.5px); }
+}
+@keyframes spine-pulse { 0% { background-position: 0 -64px; } 60%, 100% { background-position: 0 calc(100% + 64px); } }
+@media (prefers-reduced-motion: reduce) { .hub::after { display: none; } }
 .identityEyebrow { margin: 0 0 12px; color: var(--accent); font: 500 11px/1.5 var(--font-editorial-mono); letter-spacing: .12em; text-transform: uppercase; }
 .identityHead { display: flex; align-items: center; gap: 14px; }
 .identityPhoto { flex: none; box-sizing: border-box; width: 76px; height: 76px; padding: 3px; border: 1px solid var(--accent); border-radius: 50%; background: var(--background); object-fit: cover; object-position: center 22%; }
@@ -64,8 +80,9 @@
 .recentCardArea { display: block; margin-bottom: 5px; color: var(--accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .recentCard { transition: none; } }
 /* Short laptop screens keep the "I like building…" sentence; its first sentence gives way. */
-/* The sentence needs ~25px more than its old 820px threshold gave it: at 821–845 it met the intro cue. */
-@media (min-width: 1001px) and (max-height: 845px) { .summaryLead { display: none; } }
+/* The lead sentence shows where there's room for it. Narrower screens wrap more, so they need more height
+   (measured: below these the column met the intro cue). */
+@media (min-width: 1001px) and (max-height: 820px), (min-width: 1001px) and (max-width: 1500px) and (max-height: 835px), (min-width: 1001px) and (max-width: 1300px) and (max-height: 845px) { .summaryLead { display: none; } }
 .identitySummary { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--body); font: 13.5px/1.7 var(--font-editorial-mono); }
 .instrument { position: absolute; left: calc(50% + var(--shift)); top: 50%; width: var(--s); transform: translate(-50%, -50%); transition: left var(--composition-duration) var(--composition-ease), width var(--composition-duration) var(--composition-ease); }
 .system { position: relative; width: 100%; aspect-ratio: 1; }
@@ -244,14 +261,15 @@
 }
 /* Short browser windows (a 1366 × 768 laptop leaves about 657px): the corners tighten, the photo shrinks,
    and the 4R caption gives way (the diagram still names its four steps); the intro cue and Pause motion stay.
-   Up to 760px, not 720px: between them the column used to run into the intro cue on narrower screens. */
-@media (min-width: 1001px) and (max-height: 760px) {
+   Narrower screens wrap more and need it a little sooner (measured: otherwise the column met the intro cue). */
+@media (min-width: 1001px) and (max-height: 720px), (min-width: 1001px) and (max-width: 1500px) and (max-height: 740px), (min-width: 1001px) and (max-width: 1300px) and (max-height: 760px) {
   .identity { top: 26px; }
   .legend { bottom: 56px; }
   .motionControl { bottom: 24px; }
   .legendTitle, .legendNote, .legendLoop { display: none; }
   .legend .introductionCue { margin: 0; padding-bottom: 0; border-bottom: 0; }
+  .legend .introductionCue::before { top: 50%; }
   .identityPhoto { width: 62px; height: 62px; }
 }
 /* Very short windows: the one-line descriptions give way too; the cards still carry them. */
-@media (min-width: 1001px) and (max-height: 645px) { .recentLine { display: none; } .identityRecent ul { gap: 3px; } }
+@media (min-width: 1001px) and (max-height: 620px), (min-width: 1001px) and (max-width: 1150px) and (max-height: 645px) { .recentLine { display: none; } .identityRecent ul { gap: 3px; } }
