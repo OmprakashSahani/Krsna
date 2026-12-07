@@ -1,5 +1,6 @@
 import {
   ProjectExternalLink,
+  ProjectGlance,
   ProjectIntro,
   ProjectRailSection,
   ProjectStorySection,
@@ -16,6 +17,7 @@ export default function LeRobotStateAtlasContent() {
             eyebrow="Project / Robot Learning"
             title="LeRobot State Atlas"
             subtitle="Robot Workspace Intelligence"
+            narration="project-lerobot-state-atlas"
           >
             <p>LeRobot State Atlas is a robotics-data analysis and visualization project I am developing to understand how recorded robot demonstrations occupy physical workspace.</p>
             <p>It converts robot state trajectories into end-effector motion and spatial coverage so repeated, sparse, and unusual regions can be inspected.</p>
@@ -32,6 +34,20 @@ export default function LeRobotStateAtlasContent() {
             <figcaption>Gaussian Splat · Workspace Reconstruction</figcaption>
           </figure>
         </div>
+
+        <ProjectGlance
+          rows={[
+            ["Problem", "Raw robot trajectories don't show where demonstrations spend their time, which areas are rarely reached, or where more data may help."],
+            ["Built", "A forward-kinematics pipeline from LeRobot joint states to dual-arm tool trajectories and voxel coverage, with a web viewer, trajectory playback and uncommon-space analysis."],
+            ["Result", "On validation episodes 0–9: 5,124 frames, 10,248 tool-point visits and 1,224 arm-specific occupied voxels."],
+            ["Stack", "Python · LeRobot · PyTorch · Next.js · Three.js"],
+            ["Status", "Active development · Apache-2.0"],
+          ]}
+          links={<>
+            <a href="https://lerobot-state-atlas.vercel.app" target="_blank" rel="noopener noreferrer">Live demo ↗<span className="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/OmprakashSahani/lerobot-state-atlas" target="_blank" rel="noopener noreferrer">GitHub ↗<span className="sr-only"> (opens in a new tab)</span></a>
+          </>}
+        />
 
         <div className={styles.bodyGrid}>
           <div className={styles.narrative}>

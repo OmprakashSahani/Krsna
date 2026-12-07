@@ -211,3 +211,24 @@
 .railSection p {
   margin: 0;
 }
+
+/* At a glance: label on the left, the line on the right, between two rules. */
+.glance { margin: 0 0 2.75rem; padding: 1.1rem 0 .4rem; border-block: 1px solid var(--rule); }
+.glanceTitle { margin: 0 0 .6rem; color: var(--ink); font-size: .6875rem; font-weight: 700; line-height: 1.8; letter-spacing: .12em; text-transform: uppercase; }
+.glance dl { margin: 0; }
+.glance dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+.glance dl > div:first-child { border-top: 0; }
+.glance dt { padding-top: .2rem; color: var(--muted); font-size: 10px; font-weight: 500; line-height: 1.6; letter-spacing: .08em; text-transform: uppercase; }
+.glance dd { margin: 0; color: var(--ink); line-height: 1.6; }
+.glanceLinks { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+.glanceLinks a { display: inline-flex; align-items: center; min-height: 28px; font-size: 12px; }
+@media (pointer: coarse) { .glanceLinks a { min-height: 44px; } }
+
+/* The reading view is wide enough for the story and its facts side by side. */
+@container panel (min-width: 820px) {
+  .bodyGrid { grid-template-columns: minmax(0, 1fr) 220px; column-gap: 3.5rem; }
+  .narrative { grid-column: 1; grid-row: 1; }
+  .projectRail { grid-column: 2; grid-row: 1; }
+  .glance dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+  .glance dl > div:nth-child(2) { border-top: 0; }
+}

@@ -40,7 +40,8 @@ it("provides a route to Current Work and the real repository without a demo link
   expect(github.getAttribute("href")).toBe(repository);
   expect(github.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
   expect(page.queryByRole("link", { name: /Live Demo/i })).toBeNull();
-  expect(page.getAllByRole("link")).toHaveLength(1);
+  // The rail's repository link, and the same in "At a glance".
+  expect(page.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual([repository, repository]);
 });
 
 it("preserves explicit list semantics for the System Workflow ordered list", () => {

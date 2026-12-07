@@ -121,6 +121,14 @@ export function PortfolioHub() {
   const previousPost = useRef(post);
   const previousActive = useRef(active);
   const section = panelDefinitions.find(item => item.id === (active ?? lastSection))!;
+  // The reading view: a case study or a post opens in it (unless collapsed); About can be expanded into it.
+  const detail = project ? `project:${project}` : post ? `post:${post}` : null;
+  const [collapsedDetail, setCollapsedDetail] = useState<string | null>(null);
+  const [expandedPanel, setExpandedPanel] = useState<PanelId | null>(null);
+  const readKey = detail ?? (active === "about" ? "about" : null);
+  const reading = detail ? collapsedDetail !== detail : active === "about" && expandedPanel === "about";
+  if (expandedPanel && expandedPanel !== active) setExpandedPanel(null);
+  if (collapsedDetail && collapsedDetail !== detail) setCollapsedDetail(null);
 
   // Retain each side's content and lazy previews across URL navigation, including history.
   if (active && (lastSection !== active || !visited.includes(active))) {
@@ -159,6 +167,11 @@ export function PortfolioHub() {
   const closePost = useCallback(() => {
     router.replace(sectionHref("writing"), { scroll: false });
   }, [router]);
+
+  const toggleReading = useCallback(() => {
+    if (detail) setCollapsedDetail(reading ? detail : null);
+    else if (active) setExpandedPanel(reading ? null : active);
+  }, [active, detail, reading]);
 
   function openIntroduction(opener: HTMLElement) {
     introductionOpener.current = opener;
@@ -261,29 +274,30 @@ export function PortfolioHub() {
       // An open dialog handles its own Escape; the panel behind it stays open.
       if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      if (project) closeProject(); else if (post) closePost(); else close();
+      // Escape leaves an expanded About for its panel; a case study or post goes back to its list.
+      if (reading && !detail) toggleReading(); else if (project) closeProject(); else if (post) closePost(); else close();
     };
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
-  }, [active, project, post, close, closeProject, closePost]);
+  }, [active, project, post, detail, reading, toggleReading, close, closeProject, closePost]);
 
   useEffect(() => {
-    // Desktop panels are nonmodal. Only the covered mobile stage is inert.
+    // Desktop panels are nonmodal. Only the covered mobile stage, or the stage behind the reading view, is inert.
     const media = window.matchMedia("(max-width: 1000px)");
-    const update = () => { if (stage.current) stage.current.inert = Boolean(active) && media.matches; };
+    const update = () => { if (stage.current) stage.current.inert = Boolean(active) && (media.matches || reading); };
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
-  }, [active]);
+  }, [active, reading]);
 
   const panels = {
-    about: <AboutPanel />, resume: <ResumePanel showPreview={visited.includes("resume")} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
+    about: <AboutPanel />, resume: <ResumePanel onNavigate={href => router.push(href, { scroll: false })} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
     favorites: <FavoritesPanel active={active === "favorites"} showPreview={visited.includes("favorites")} />, research: <ResearchPanel />,
     writing: <WritingPanel post={post} onPost={openPost} onBack={closePost} onNavigate={href => router.push(href, { scroll: false })} />,
     contact: <ContactPanel />, note: <NotePanel ref={note} />,
   };
 
-  return <main id="main-content" className={`portfolio-home ${styles.hub}`} data-panel={active ? section.side : "closed"}>
+  return <main id="main-content" className={`portfolio-home ${styles.hub}`} data-panel={active ? section.side : "closed"} data-reading={Boolean(active) && reading}>
     <div ref={stage} className={styles.stage}>
       <div className={styles.identity}>
         <p className={styles.identityEyebrow}>A practice in learning</p>
@@ -310,9 +324,13 @@ export function PortfolioHub() {
       <HubNavigation active={active} onSelect={select} />
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
     </div>
+    {/* Clicking beside the reading view returns it to the side panel. */}
+    <div className={styles.readingScrim} aria-hidden="true" onClick={toggleReading} />
     {(["left", "right"] as const).map(side => {
       const current = panelDefinitions.find(item => item.id === lastOnSide[side])!;
-      return <SidePanel key={side} section={current} open={active !== null && section.side === side} onClose={close}>
+      const shown = active !== null && section.side === side;
+      return <SidePanel key={side} section={current} open={shown} onClose={close}
+        reading={shown && reading} readKey={shown ? readKey ?? undefined : undefined} onToggleReading={shown && readKey ? toggleReading : undefined}>
         {/* Any other address (a project, a post, a panel) has only its own panel in its HTML; the rest render
             when opened. With every panel's text, search engines took each project and post for a copy of the home page. */}
         {panelDefinitions.filter(item => item.side === side).map(item => <div key={item.id} hidden={item.id !== current.id}>

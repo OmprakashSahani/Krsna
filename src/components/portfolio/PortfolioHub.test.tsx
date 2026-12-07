@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { setTestUrl } from "@/test/portfolio-navigation";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
@@ -26,7 +26,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Resume / PDF document", "DOWNLOAD RESUME", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Generation and governance are different jobs", "Omprakash.Sahani1206@gmail.com"])
+  for (const text of ["Omprakash Sahani", "Hackathons & challenges", "DOWNLOAD PDF", "Open PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Generation and governance are different jobs", "Omprakash.Sahani1206@gmail.com"])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(document.querySelector('a[aria-label="LeRobot State Atlas — View project"]')?.getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
@@ -80,35 +80,31 @@ it("mounts the unchanged Work video on first visit and retains it across close/r
   pause.mockRestore();
 });
 
-it("mounts the Resume preview on first visit while preserving actions and the preview across reopening", () => {
+it("shows the résumé as a page, with the PDF a click away and its case-study links inside the site", () => {
   const view = render(<PortfolioHub />);
-  const open = () => fireEvent.click(view.getByRole("button", { name: "02 Resume" }));
-  open();
-  const preview = view.getByLabelText("Omprakash Sahani resume preview");
-  expect(preview.tagName).toBe("OBJECT");
-  expect(preview.getAttribute("data")).toBe("/documents/omprakash-sahani-resume.pdf");
-  expect(preview.getAttribute("type")).toBe("application/pdf");
-  for (const name of [/DOWNLOAD RESUME/, /Open PDF/]) expect(view.getByRole("link", { name }).getAttribute("href")).toBe(preview.getAttribute("data"));
-  expect(view.container.querySelector("video")).toBeNull();
-  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-  expect(view.container.querySelector("object")).toBe(preview);
-  open();
-  expect(view.container.querySelector("object")).toBe(preview);
-  fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
-  expect(view.container.querySelector("object")).toBe(preview);
+  fireEvent.click(view.getByRole("button", { name: "02 Resume" }));
+  const resume = view.getByRole("complementary", { name: "02 / Resume" });
+  for (const name of [/DOWNLOAD PDF/, /Open PDF/]) expect(within(resume).getByRole("link", { name }).getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
+  expect(within(resume).getByRole("link", { name: "ThermalShift AI — Live demo (opens in a new tab)" }).getAttribute("href")).toBe("https://thermalshift-ai.onrender.com/");
+  fireEvent.click(within(resume).getByRole("link", { name: "EvidencePatch — Case study" }));
+  expect(window.location.pathname + window.location.search).toBe("/?panel=work&project=evidencepatch");
+});
+
+it("includes the initially visited work previews in the initial HTML", () => {
+  setTestUrl("/?panel=work");
+  const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
+  expect(html.querySelector("video")).not.toBeNull();
+  const view = render(<PortfolioHub />);
   expect(view.container.querySelector("video")).not.toBeNull();
 });
 
-it.each(["resume", "work"] as const)("includes the initially visited %s preview in the initial HTML", (initialSection) => {
-  setTestUrl(`/?panel=${initialSection}`);
+it("serves the résumé as a page in the initial HTML, with no PDF embed", () => {
+  setTestUrl("/?panel=resume");
   const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
-  const preview = initialSection === "resume" ? "object" : "video";
-  const other = initialSection === "resume" ? "video" : "object";
-  expect(html.querySelector(preview)).not.toBeNull();
-  expect(html.querySelector(other)).toBeNull();
-  const view = render(<PortfolioHub />);
-  expect(view.container.querySelector(preview)).not.toBeNull();
-  expect(view.container.querySelector(other)).toBeNull();
+  const headings = Array.from(html.querySelectorAll("h4[id^='resume-']"), heading => heading.textContent);
+  expect(headings).toEqual(["Experience", "Projects", "Hackathons & challenges", "Technical skills", "Education", "More"]);
+  expect(html.body.textContent).toContain("validated a 100-episode, 47,455-frame pilot");
+  expect(html.querySelector("object, video")).toBeNull();
 });
 
 it("starts with the name as the page heading, the Moon, eight section controls, and no modal", () => {
@@ -151,10 +147,9 @@ it("preserves the complete About narrative, PDF actions, and the Writing list", 
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(about.textContent).toContain(paragraph.text);
   expect(view.getByRole("img", { name: "Omprakash Sahani" }).getAttribute("src")).toContain("omprakash-r-sahani.png");
   fireEvent.click(view.getByRole("button", { name: "02 Resume" }));
-  const download = view.getByRole("link", { name: /DOWNLOAD RESUME/ });
+  const download = view.getByRole("link", { name: /DOWNLOAD PDF/ });
   expect(download.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(download.hasAttribute("download")).toBe(true);
-  expect(view.getByLabelText("Omprakash Sahani resume preview").getAttribute("data")).toBe(download.getAttribute("href"));
   // The spoken name is the visible text (WCAG 2.5.3), with no separate label.
   expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => [button.getAttribute("aria-label"), button.textContent].join(""))).toEqual(["01 About", "02 Resume", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Contact", "08 Leave a note"]);
   fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
@@ -292,7 +287,8 @@ it("says what each recent project shows, and that Omprakash is open to roles", (
 
 it("keeps the 'I like building…' sentence apart, so short screens can show it alone", () => {
   const view = render(<PortfolioHub />);
-  const lead = view.getByText(/^I work on machine learning systems/);
+  // About's summary opens with the same words; this is the one beside the name.
+  const lead = view.getAllByText(/^I work on machine learning systems/).find(element => !element.closest("aside"))!;
   expect(lead.parentElement!.textContent).toContain("I like building something, measuring it, finding where it breaks, and making it better.");
   expect(lead.parentElement!.textContent!.endsWith("I like building something, measuring it, finding where it breaks, and making it better.")).toBe(true);
 });
