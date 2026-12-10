@@ -24,7 +24,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Hackathons & challenges", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
+  for (const text of ["Omprakash Sahani", "Technical skills", "Malleable Software", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SearchEval Lab", "EvidencePatch", "ThermalShift AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(document.querySelector('a[href^="mailto:"]')?.getAttribute("href")).toBe("mailto:Omprakash.Sahani1206@gmail.com");
@@ -116,8 +116,9 @@ it("serves the résumé as a page in the initial HTML, with no PDF embed", () =>
   setTestUrl("/?panel=resume");
   const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const headings = Array.from(html.querySelectorAll("h4[id^='resume-']"), heading => heading.textContent);
-  expect(headings).toEqual(["Experience", "Projects", "Hackathons & challenges", "Technical skills", "Education", "More"]);
-  expect(html.body.textContent).toContain("validated a 100-episode, 47,455-frame pilot");
+  // The new résumé's order.
+  expect(headings).toEqual(["Education", "Projects (May 2026 – present)", "Experience", "Technical skills", "Additional"]);
+  expect(html.body.textContent).toContain("Validated it on a 100-episode, 47,455-frame pilot");
   expect(html.querySelector("object, video")).toBeNull();
 });
 

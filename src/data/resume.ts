@@ -25,59 +25,53 @@ function links(title: string): ResumeLink[] {
 // PDF changes and the picture doesn't (see tools/resume-image).
 export const resumePage = { src: "/images/resume/omprakash-sahani-resume.webp", width: 1400, height: 1812, pdfSha256: "26b1e498853a54859029a10cfeb2405868ac4073b92d0d8c5e2baa10ab8a9ba9" };
 
-export const resumeSummary = "Build open-source ML systems for evaluation, benchmarking, distributed training, search, and observability.";
+export const resumeRole = "ML Engineer";
+export const resumeSummary = "Robot-learning data tools, evaluation and search systems.";
 
-export const resumeExperience = [
-  {
-    title: "LeRobot State Atlas – Dream Machines Collaboration",
-    role: "Open-Source Collaborator",
-    when: "Jul 2026 – Present",
-    where: "Remote",
+export const resumeEducation = [
+  { school: "Sanjay Ghodawat University", title: "B.Tech in Computer Science and Engineering", when: "2020 – 2023", where: "Kolhapur",
     points: [
-      "Built **LeRobot State Atlas** to analyze dual-arm LeRobot datasets using URDF-based forward kinematics, tool trajectories, and voxelized workspace coverage; validated a **100-episode, 47,455-frame pilot** and cut local export time by **12.4%** while cutting peak RSS by ~**29.7 MiB**.",
-      "Added a **Gaussian Splat environment workflow** using Nerfstudio and the Spark Gaussian renderer; evaluated a 466k-Gaussian reconstruction and a **250k-splat (~3.8 MiB) browser representation** that rendered at ~**46 FPS** in local diagnostics.",
-    ],
-    links: links("LeRobot State Atlas"),
-  },
-  {
-    title: "Independent ML Systems Engineering",
-    role: "Open-Source Projects",
-    when: "Jul 2024 – Present",
-    where: "Remote",
-    points: ["Build open-source ML systems for evaluation, benchmarking, distributed training, search, and observability."],
-    links: [] as ResumeLink[],
-  },
+      "CGPA 8.40/10, First Class with Distinction. Semester GPA rose from 7.06 to 8.75 over the final four semesters.",
+      "Relevant coursework: Machine Learning, Intelligent Systems (A+), Theory of Computation (A+), Mathematics for Modern Computing (A+), Data Structures (A+), Computer Networks (A+), Distributed and Parallel Computing.",
+      "Admitted to 11 MSc Data Science programs for 2023–24, including the Universities of Bristol, Bath, Southampton, Exeter and Leeds and Stevens Institute of Technology; did not enroll due to funding.",
+    ] },
+  { school: "Dr. D. Y. Patil Polytechnic", title: "Diploma in Computer Engineering (MSBTE)", when: "2017 – 2020", where: "Kolhapur", points: ["73.81%, First Class."] },
 ];
 
 export const resumeProjects = [
-  { title: "SplatLab", status: "In Progress", text: "Gaussian Splatting tool for asset inspection, camera analysis, rendering, and performance diagnostics." },
-  { title: "SearchEval Lab", status: "In Progress", text: "Search evaluation framework for TF-IDF, BM25, hybrid retrieval, ranking metrics, weak-query analysis, and regression checks." },
-  { title: "Atlas AI", text: "ML systems platform for transformers, distributed runtime, inference serving, benchmarking, and observability." },
-  { title: "Codex Benchmark Guardian", text: "Benchmark regression and repair workflow for pull requests with deterministic analysis, FastAPI/Next.js tooling, protected verification, and human approval." },
-].map(entry => ({ ...entry, links: links(entry.title) }));
+  { title: "LeRobot State Atlas", status: "Jul 2026 – present",
+    note: "Independent open-source project. The problem was suggested by Dream Machines (Zurich), and the tool was built with their feedback.",
+    points: [
+      "Built a coverage-analysis tool for dual-arm LeRobot datasets using URDF-based forward kinematics, tool trajectories and voxelized workspace coverage. Validated it on a **100-episode, 47,455-frame pilot**, and cut local export time by **12.4%** and peak memory by about **29.7 MiB**.",
+      "Built an interactive web viewer with log-scale visit heatmaps, radius queries, rare-region episode search and synchronized trajectory playback.",
+      "Added a Gaussian Splat view of the real workspace using Nerfstudio and the Spark renderer. A 466k-Gaussian reconstruction was reduced to a **250k-splat (about 3.8 MiB)** browser version that rendered at about **46 FPS** in local tests.",
+    ] },
+  { title: "ThermalShift AI", status: "FortyGuard Hackathon ’26",
+    points: ["Built a thermal-aware GPU scheduler using FortyGuard data and OR-Tools CP-SAT. In a replay of historical summer data it cut modeled thermal exposure by **20.1%** compared with first-available scheduling, while meeting **100%** of deadlines."] },
+  { title: "SearchEval Lab", status: "Jul 2026",
+    points: ["Built a search evaluation framework comparing TF-IDF, BM25 and hybrid retrieval, with ranking metrics, weak-query analysis and regression checks."] },
+  { title: "Codex Benchmark Guardian", status: "OpenAI Build Week 2026",
+    points: ["Built a pull-request workflow that detects benchmark regressions and proposes a bounded Codex repair, which ships only after protected verification and human approval. Built with FastAPI and Next.js."] },
+  { title: "EvidencePatch", status: "micro1 Frontier Engineering Challenge 2026, Top 50 applicant",
+    points: ["Built an evidence-to-code workflow with deterministic provenance verification."] },
+].map(entry => ({ ...entry, note: "note" in entry ? entry.note : undefined, links: links(entry.title) }));
 
-export const resumeRecognition = [
-  { title: "OpenAI Build Week 2026", project: "Codex Benchmark Guardian", text: "Submitted a bounded Codex repair workflow for benchmark regressions with protected verification and human approval." },
-  { title: "micro1 Frontier Engineering Challenge 2026", project: "EvidencePatch", text: "Selected as a **Top 50 Applicant**; built a governed evidence-to-code workflow with deterministic provenance verification." },
-  { title: "FortyGuard Hackathon ’26", project: "ThermalShift AI", text: "Built a thermal-aware GPU scheduler using FortyGuard data and OR-Tools CP-SAT; reduced modeled thermal exposure by **20.1% vs. First Available** in the summer historical replay while preserving **100% deadline satisfaction**." },
-].map(entry => ({ ...entry, links: links(entry.project) }));
-
-export const resumeSkills = [
-  { title: "Languages", text: "Python, TypeScript, JavaScript, SQL" },
-  { title: "ML & Systems", text: "Transformers, Distributed Training, Inference Serving, Gaussian Splatting, Robotics Kinematics" },
-  { title: "Evaluation & Performance", text: "Retrieval & Evaluation, Benchmarking, Regression Analysis, Distributed Runtime Profiling" },
-  { title: "Frameworks & Libraries", text: "FastAPI, Next.js, React, Three.js, LeRobot, NumPy, scikit-learn, Nerfstudio, Spark (Gaussian Splatting), Pytest" },
-  { title: "Infrastructure & Tools", text: "Git/GitHub, GitHub Actions, Linux/WSL, REST APIs, GitHub Apps & Webhooks, SQLite, Vercel" },
+export const resumeExperience = [
+  { title: "Software Developer Intern", where: "Malleable Software Pvt. Ltd.", when: "Jan 2023 – Apr 2023",
+    points: ["Improved the performance of the company’s production platform and enhanced its existing features."] },
+  { title: "Web Developer and Designer Intern", where: "Wolfox Pvt. Ltd.", when: "Dec 2021 – Jan 2022",
+    points: ["Designed and built responsive websites with HTML, CSS, Bootstrap and JavaScript."] },
 ];
 
-export const resumeEducation = [
-  { school: "Sanjay Ghodawat University", title: "B.Tech in Computer Science and Engineering", result: "CGPA 8.40/10.0, First Class with Distinction", when: "2020 – 2023", where: "Kolhapur, MH, India",
-    note: "Relevant coursework: Machine Learning, Data Structures & Algorithms, Operating Systems, Computer Networks, Distributed Systems, Distributed & Parallel Computing, Database Management Systems." },
-  { school: "Dr. D. Y. Patil Polytechnic", title: "Diploma in Computer Engineering", result: "MSBTE, First Class", when: "2017 – 2020", where: "Kolhapur, MH, India" },
+export const resumeSkills = [
+  { title: "Languages", text: "Python, TypeScript, JavaScript, SQL, HTML/CSS" },
+  { title: "ML and robotics", text: "LeRobot, URDF forward kinematics, Gaussian Splatting (Nerfstudio, Spark), retrieval evaluation (TF-IDF, BM25, hybrid), scikit-learn, NumPy" },
+  { title: "Systems and tools", text: "FastAPI, Next.js, React, Three.js, OR-Tools, Pytest, GitHub Actions, Linux, Vercel, SQLite" },
+  { title: "Currently learning", text: "PyTorch, imitation learning (ACT), reinforcement learning (PPO)" },
 ];
 
 export const resumeMore = [
-  { title: "Leadership", text: "Led a 3-member B.Tech ML project (2022) using machine learning models for diabetes prediction and a CNN for brain-tumor image classification (**A+ grade**); led a 5-member team to **3rd place** in the Best Out of Waste competition (2019)." },
-  { title: "Problem Solving", text: "Solved **200+ Data Structures & Algorithms problems** on LeetCode." },
-  { title: "Languages", text: "English (Fluent), Hindi (Native), Marathi (Native), Marwari (Native), Sanskrit (Beginner)." },
+  { title: "Problem solving", text: "Solved **200+ data structures and algorithms problems** on LeetCode." },
+  { title: "Leadership", text: "Led a 3-member B.Tech ML project (2022) on diabetes-prediction models and CNN-based brain-tumor image classification; graded **A+**." },
+  { title: "Languages", text: "English (fluent); Hindi, Marathi and Marwari (native)." },
 ];
