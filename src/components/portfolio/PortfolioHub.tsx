@@ -301,7 +301,7 @@ export function PortfolioHub() {
           <button type="button" className={`${styles.actionPill} ${styles.profileLink}`} aria-haspopup="dialog" aria-controls="profile-drawer"
             data-hint={profileHint} onAnimationEnd={() => setProfileHint(false)} onClick={() => setProfileOpen(true)}><Icon name="user" /> Profile ›</button>
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><Icon name="github" /></a>
-          <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
+          <a href="mailto:omprakash@omprakashsahani.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
         </nav>
         {/* 3 · The quiet menu. */}
         <MenuList intro={menuIntro} active={active} philosophy={philosophy}

@@ -36,7 +36,7 @@ export function NowPanel({ onNavigate, onNote }: { onNavigate: (href: string) =>
       <h3 id="now-hello" className={styles.nowHeading}>Say hello</h3>
       <p className={styles.nowLine}>{nowHello}</p>
       <p className={styles.projectLinks}>
-        <a href="mailto:Omprakash.Sahani1206@gmail.com">Email ↗</a>
+        <a href="mailto:omprakash@omprakashsahani.com">Email ↗</a>
         <a href={sectionHref("note")} onClick={event => follow(event, onNote)}>Leave a note →</a>
       </p>
     </section>

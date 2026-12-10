@@ -10,7 +10,7 @@ export const personJsonLd = {
   image: `${siteUrl}/images/about/omprakash-r-sahani.png`,
   jobTitle: "Software Engineer, ML Systems",
   description: siteDescription,
-  email: "mailto:Omprakash.Sahani1206@gmail.com",
+  email: "mailto:omprakash@omprakashsahani.com",
   sameAs: ["https://github.com/OmprakashSahani"],
   homeLocation: {
     "@type": "Place",
