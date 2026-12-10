@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { config, proxy } from "./proxy";
 import { projectDetails, projectHref, type ProjectSlug } from "@/data/project-details";
 
-const SITE = "https://omprakash-sahani.vercel.app";
+const SITE = "https://omprakashsahani.com";
 function visit(address: string) {
   const response = proxy(new NextRequest(SITE + address));
   return response && { status: response.status, to: response.headers.get("location")!.replace(SITE, "") };

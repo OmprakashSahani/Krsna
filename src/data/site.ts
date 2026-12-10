@@ -1,5 +1,5 @@
 // One source for how the site introduces itself: the page head, link previews and the home page.
-export const siteUrl = "https://omprakash-sahani.vercel.app";
+export const siteUrl = "https://omprakashsahani.com";
 export const siteName = "Omprakash Sahani";
 export const siteTitle = "Omprakash Sahani — Software Engineer, ML Systems";
 export const siteDescription =

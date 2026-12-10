@@ -264,7 +264,7 @@ it("keeps project metadata synchronized across client project navigation", async
 
   const canonical = document.createElement("link");
   canonical.rel = "canonical";
-  canonical.href = "https://omprakash-sahani.vercel.app/";
+  canonical.href = "https://omprakashsahani.com/";
   document.head.append(canonical);
 
   const ogTitle = document.createElement("meta");
@@ -311,7 +311,7 @@ it("keeps project metadata synchronized across client project navigation", async
 
   expect(description.content).toBe(projectDetails["lerobot-state-atlas"].description);
   expect(canonical.href).toBe(
-    "https://omprakash-sahani.vercel.app/?panel=work&project=lerobot-state-atlas",
+    "https://omprakashsahani.com/?panel=work&project=lerobot-state-atlas",
   );
   expect(ogTitle.content).toBe("LeRobot State Atlas — Omprakash Sahani");
   expect(ogDescription.content).toBe(projectDetails["lerobot-state-atlas"].description);
@@ -330,7 +330,7 @@ it("keeps project metadata synchronized across client project navigation", async
   const homeDescription = siteDescription;
 
   expect(description.content).toBe(homeDescription);
-  expect(canonical.href).toBe("https://omprakash-sahani.vercel.app/");
+  expect(canonical.href).toBe("https://omprakashsahani.com/");
   expect(ogTitle.content).toBe("Omprakash Sahani — Software Engineer, ML Systems");
   expect(ogDescription.content).toBe(homeDescription);
   expect(ogSiteName.content).toBe("Omprakash Sahani");

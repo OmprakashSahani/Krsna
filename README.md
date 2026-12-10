@@ -2,7 +2,7 @@
 
 This is my personal portfolio.
 
-**Live:** https://omprakash-sahani.vercel.app/
+**Live:** https://omprakashsahani.com/
 
 I'm Omprakash Sahani. I'm a software engineer interested in machine learning and the systems behind it.
 
