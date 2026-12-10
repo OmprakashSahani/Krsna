@@ -19,18 +19,17 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const main = (view: ReturnType<typeof render>) => view.container.querySelector("main")!;
 const scrim = (view: ReturnType<typeof render>) => view.container.querySelector<HTMLElement>("main > div[aria-hidden='true']")!;
 
-it("opens the big sections as cards in the centre, and the small ones beside the Moon", () => {
+it("opens every section on the right, with the column beside it still usable on wide screens", () => {
   const view = render(<PortfolioHub />);
-  const stage = view.getByRole("button", { name: "01 About" }).closest("nav")!.parentElement!;
+  const stage = main(view).querySelector(":scope > div") as HTMLElement;
   for (const section of sections) {
     fireEvent.click(view.getByRole("button", { name: `${section.index} ${section.label}` }));
     const panel = view.getByRole("complementary");
-    expect([section.id, panel.getAttribute("data-card")]).toEqual([section.id, String(section.card)]);
-    expect([section.id, main(view).getAttribute("data-panel")]).toEqual([section.id, section.card ? "card" : section.side]);
-    // Behind a card the home page is out of reach; beside a side panel it stays usable.
-    expect([section.id, stage.inert]).toEqual([section.id, section.card]);
+    expect([section.id, panel.getAttribute("data-card")]).toEqual([section.id, "true"]);
+    expect([section.id, main(view).getAttribute("data-panel")]).toEqual([section.id, "card"]);
+    expect([section.id, stage.inert]).toEqual([section.id, false]);
   }
-  expect(sections.filter(section => section.card).map(section => section.label)).toEqual(["About", "Current work", "Writing", "Demos"]);
+  expect(sections.every(section => section.card)).toBe(true);
 });
 
 it("closes a card when the dimmed page around it is clicked, and returns focus to its trigger", () => {

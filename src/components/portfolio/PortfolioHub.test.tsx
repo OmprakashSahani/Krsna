@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { setTestUrl } from "@/test/portfolio-navigation";
-import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
@@ -8,8 +8,6 @@ import { AboutFavoritesCarousel } from "@/components/AboutFavoritesCarousel";
 import { aboutStories } from "@/data/about";
 import { sections } from "./sections";
 import { postHref, postOrder } from "@/data/writing";
-import { availability } from "@/data/site";
-import { TOUR_START_MS, TOUR_STEP_MS } from "./RecentWork";
 
 beforeEach(() => { setTestUrl("/"); vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -26,7 +24,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Hackathons & challenges", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SplatLab", "SearchEval Lab", "EvidencePatch", "Atlas AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
+  for (const text of ["Omprakash Sahani", "Technical skills", "Malleable Software", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SearchEval Lab", "EvidencePatch", "ThermalShift AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(document.querySelector('a[href^="mailto:"]')?.getAttribute("href")).toBe("mailto:Omprakash.Sahani1206@gmail.com");
@@ -83,9 +81,9 @@ it("mounts the unchanged Work video on first visit and retains it across close/r
 
 it("opens the résumé from RESUME in the icon row: the page beside the text, one Download, links inside the site", () => {
   const view = render(<PortfolioHub />);
-  const row = view.getByRole("navigation", { name: "Résumé and contact" });
-  // RESUME first, then Profile, GitHub and Email.
-  expect(Array.from(row.querySelectorAll("a, button"), item => item.getAttribute("aria-label") ?? item.textContent)).toEqual(["Resume", "Profile at a glance", "GitHub (opens in a new tab)", "Email"]);
+  const row = view.getByRole("navigation", { name: "Résumé, profile and contact" });
+  // RESUME first, then Profile ›, GitHub and Email.
+  expect(Array.from(row.querySelectorAll("a, button"), item => (item.getAttribute("aria-label") ?? item.textContent)?.trim())).toEqual(["Resume", "Profile ›", "GitHub (opens in a new tab)", "Email"]);
   const trigger = within(row).getByRole("link", { name: "Resume" });
   expect(trigger.getAttribute("href")).toBe("/?panel=resume");
   fireEvent.click(trigger);
@@ -118,16 +116,18 @@ it("serves the résumé as a page in the initial HTML, with no PDF embed", () =>
   setTestUrl("/?panel=resume");
   const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const headings = Array.from(html.querySelectorAll("h4[id^='resume-']"), heading => heading.textContent);
-  expect(headings).toEqual(["Experience", "Projects", "Hackathons & challenges", "Technical skills", "Education", "More"]);
-  expect(html.body.textContent).toContain("validated a 100-episode, 47,455-frame pilot");
+  // The new résumé's order.
+  expect(headings).toEqual(["Education", "Projects (May 2026 – present)", "Experience", "Technical skills", "Additional"]);
+  expect(html.body.textContent).toContain("Validated it on a 100-episode, 47,455-frame pilot");
   expect(html.querySelector("object, video")).toBeNull();
 });
 
-it("starts with the name as the page heading, the Moon, eight section controls, and no modal", () => {
+it("starts with the name as the page heading, the title, the Moon, the section menu, and no modal", () => {
   const view = render(<PortfolioHub />);
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Omprakash Sahani");
-  expect(view.getByText("Software engineer · ML systems")).toBeTruthy();
-  expect(view.getByRole("button", { name: "Play Omprakash’s introduction video" }).getAttribute("aria-haspopup")).toBe("dialog");
+  // The title under the name (About says it too).
+  expect(view.getAllByText("Software Engineer, ML Systems").some(element => !element.closest("aside"))).toBe(true);
+  expect(view.getAllByRole("button", { name: "Play Omprakash’s introduction video" })[0].getAttribute("aria-haspopup")).toBe("dialog");
   expect(view.queryByRole("link", { name: /Kṛṣṇa — open/ })).toBeNull();
   expect(view.container.querySelector("video")).toBeNull();
   expect(view.queryByRole("complementary")).toBeNull();
@@ -177,7 +177,7 @@ it("makes only the covered mobile background inert, and restores it on close", (
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = render(<PortfolioHub />);
   const trigger = view.getByRole("button", { name: "02 Now" });
-  const stage = trigger.closest("nav")!.parentElement!;
+  const stage = trigger.closest("main")!.querySelector(":scope > div") as HTMLElement;
   fireEvent.click(trigger);
   expect(stage.inert).toBe(true);
   fireEvent.click(view.getByRole("button", { name: "Close now" }));
@@ -239,18 +239,6 @@ it("opens the introduction video from the Moon and closes it back to the Moon", 
   expect(document.activeElement).toBe(chakra);
 });
 
-it("opens the introduction from the legend cue and returns focus to the cue", () => {
-  const view = render(<PortfolioHub />);
-  const cue = view.getByRole("button", { name: /Select the moon · 70-sec intro/ });
-  expect(cue.getAttribute("aria-controls")).toBe("introduction-dialog");
-  fireEvent.click(cue);
-  const dialog = view.container.querySelector("dialog#introduction-dialog")!;
-  expect(dialog.hasAttribute("open")).toBe(true);
-  fireEvent.click(view.getByRole("button", { name: "Close introduction" }));
-  if (dialog.hasAttribute("open")) { dialog.removeAttribute("open"); fireEvent(dialog, new Event("close")); }
-  expect(document.activeElement).toBe(cue);
-});
-
 it("keeps the introduction open when a drag on the video ends on the backdrop", () => {
   const view = render(<PortfolioHub />);
   fireEvent.click(view.getByRole("button", { name: "Play Omprakash’s introduction video" }));
@@ -277,106 +265,11 @@ it("closes the introduction with Escape where native modal dialogs are missing",
   expect(window.location.search).toBe("?panel=about");
 });
 
-it("names recent projects on the home page and opens each in Work", () => {
-  const view = render(<PortfolioHub />);
-  const link = view.getByRole("link", { name: "SearchEval Lab" });
-  expect(link.getAttribute("href")).toBe("/?panel=work&project=searcheval-lab");
-  expect(view.getByRole("link", { name: "LeRobot State Atlas" }).getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
-  expect(view.queryByRole("link", { name: "EvidencePatch" })).toBeNull();
-  fireEvent.click(link);
-  expect(window.location.search).toBe("?panel=work&project=searcheval-lab");
-});
-
-it("says what each recent project shows, and that Omprakash is open to roles", () => {
-  const view = render(<PortfolioHub />);
-  const recent = view.getByRole("list", { name: "Recent work" });
-  expect(Array.from(recent.querySelectorAll("li"), item => item.querySelector("a")!.textContent)).toEqual(["LeRobot State Atlas", "SearchEval Lab"]);
-  // Two only: a third ran into the intro cue on wide, short screens.
-  expect(view.queryByRole("link", { name: "SplatLab" })).toBeNull();
-  // Current Work lists the same projects first, in the same order.
-  fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
-  const work = view.getByRole("complementary", { name: "03 / Current work" });
-  expect(Array.from(work.querySelectorAll("article h3"), heading => heading.textContent).slice(0, 4)).toEqual(["LeRobot State Atlas", "SearchEval Lab", "SplatLab", "EvidencePatch"]);
-  expect(recent.textContent).toContain("Catches ranking and latency regressions.");
-  expect(view.getAllByText(availability)[0].closest("aside")).toBeNull();
-});
-
 it("keeps the column's summary to the one 'I like building…' sentence", () => {
   const view = render(<PortfolioHub />);
   const summary = view.getByText("I like building something, measuring it, finding where it breaks, and making it better.");
   expect(summary.closest("aside")).toBeNull();
   expect(view.queryAllByText(/^I work on machine learning systems/).filter(element => !element.closest("aside"))).toHaveLength(0);
-});
-
-it("names the paper from Now under Recent work, linked to arXiv", () => {
-  const view = render(<PortfolioHub />);
-  const link = view.getByRole("link", { name: /^LocoFormer: Generalist Locomotion via Long-Context Adaptation/ });
-  expect(link.getAttribute("href")).toBe("https://arxiv.org/abs/2509.23745");
-  expect(link.closest("aside")).toBeNull();
-});
-
-it("shows a project's card on hover or focus, and hides it with Escape", () => {
-  const view = render(<PortfolioHub />);
-  const link = view.getByRole("link", { name: "SearchEval Lab" });
-  const card = document.getElementById(link.getAttribute("aria-describedby")!)!;
-  expect(card.getAttribute("role")).toBe("tooltip");
-  expect(card.textContent).toContain("Search evaluation framework for TF-IDF, BM25");
-  expect(card.dataset.visible).toBe("false");
-  fireEvent.mouseEnter(link.closest("li")!);
-  expect(card.dataset.visible).toBe("true");
-  fireEvent.keyDown(document, { key: "Escape" });
-  expect(card.dataset.visible).toBe("false");
-  fireEvent.focus(link);
-  expect(card.dataset.visible).toBe("true");
-  fireEvent.blur(link);
-  expect(card.dataset.visible).toBe("false");
-});
-
-// The hub first decides whether the profile card opens by itself; here it doesn't (no saved visit storage).
-const settle = () => act(() => { vi.advanceTimersByTime(0); });
-
-it("tours the project cards once on every visit, in turn", () => {
-  vi.useFakeTimers();
-  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-  const view = render(<PortfolioHub />);
-  settle();
-  const visible = () => Array.from(view.container.querySelectorAll('[role="tooltip"]')).findIndex(card => (card as HTMLElement).dataset.visible === "true");
-  expect(visible()).toBe(-1);
-  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
-  for (let step = 0; step < 2; step++) {
-    expect(visible()).toBe(step);
-    act(() => { vi.advanceTimersByTime(TOUR_STEP_MS); });
-  }
-  expect(visible()).toBe(-1);
-  act(() => { vi.advanceTimersByTime(TOUR_STEP_MS * 3); });
-  expect(visible()).toBe(-1);
-  view.unmount();
-  // A new visit tours again.
-  const again = render(<PortfolioHub />);
-  settle();
-  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
-  expect(again.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
-  vi.useRealTimers();
-});
-
-it("ends the tour at the first click, and skips it when motion is paused", () => {
-  vi.useFakeTimers();
-  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-  const view = render(<PortfolioHub />);
-  settle();
-  act(() => { vi.advanceTimersByTime(TOUR_START_MS); });
-  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).not.toBeNull();
-  fireEvent.pointerDown(window);
-  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
-  act(() => { vi.advanceTimersByTime(TOUR_STEP_MS * 3); });
-  expect(view.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
-  view.unmount();
-  const paused = render(<PortfolioHub />);
-  settle();
-  fireEvent.click(paused.getByRole("button", { name: /Pause motion/ }));
-  act(() => { vi.advanceTimersByTime(TOUR_START_MS + TOUR_STEP_MS); });
-  expect(paused.container.querySelector('[role="tooltip"][data-visible="true"]')).toBeNull();
-  vi.useRealTimers();
 });
 
 it("downloads the Favorites images only once Favorites has been opened", () => {
@@ -394,20 +287,6 @@ it("shows a still Moon when WebGL is unavailable, inside the introduction button
   expect(still?.getAttribute("src")).toContain("moon-still.png");
   expect(still?.getAttribute("alt")).toBe("");
   expect(moonButton.querySelector("[data-live]")?.getAttribute("data-live")).toBe("false");
-});
-
-it("puts the section links before the diagram so phones reach them first", () => {
-  const view = render(<PortfolioHub />);
-  const links = view.getByRole("navigation", { name: "Explore Omprakash’s portfolio" });
-  const chakra = view.getByRole("button", { name: "Play Omprakash’s introduction video" });
-  expect(links.compareDocumentPosition(chakra) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-});
-
-it("keeps the motion control outside the legend so a panel cannot hide it", () => {
-  setTestUrl("/?panel=about");
-  const view = render(<PortfolioHub />);
-  const control = view.getByRole("button", { name: /Pause motion/ });
-  expect(control.closest('[class*="legend"]')).toBeNull();
 });
 
 it("lets Escape close the introduction without closing an open panel behind it", () => {

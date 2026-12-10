@@ -6,11 +6,35 @@ import { projects } from "./projects";
 // comes from its case study on this site.
 export const resumePath = "/documents/omprakash-sahani-resume.pdf";
 
-export const profileNow: { title: string; detail: string; href?: string }[] = [
+export const profileNow: { title: string; detail: string; href?: string; points?: string[] }[] = [
   // The live app, built on Dream Machines' LeRobot dataset (see the repository's README).
-  { title: "Open-source collaborator · LeRobot State Atlas", detail: "Dream Machines collaboration · Jul 2026 – now", href: "https://lerobot-state-atlas.vercel.app" },
-  { title: "Independent ML systems engineering", detail: "Open-source projects · Jul 2024 – now" },
+  { title: "LeRobot State Atlas", detail: "Independent open-source project · Jul 2026 – now · problem suggested by Dream Machines (Zurich)", href: "https://lerobot-state-atlas.vercel.app",
+    // From the new résumé.
+    points: [
+      "URDF forward kinematics and voxelized workspace coverage for dual-arm LeRobot data.",
+      "100-episode, 47,455-frame pilot: export 12.4% faster, ~29.7 MiB less memory.",
+      "Web viewer with heatmaps and trajectory playback; a Gaussian Splat workspace at ~46 FPS.",
+    ] },
+  { title: "Software Developer Intern · Malleable Software", detail: "Jan – Apr 2023" },
+  { title: "Web Developer and Designer Intern · Wolfox", detail: "Dec 2021 – Jan 2022" },
 ];
+
+// The Projects tab: each project's context and result, with its links (from data/projects.ts).
+export const profileProjects = [
+  { title: "LeRobot State Atlas", context: "Independent open-source project · Jul 2026 – now",
+    text: "Validated a 100-episode, 47,455-frame pilot; local export 12.4% faster with ~29.7 MiB less peak memory.", liveDemo: "https://lerobot-state-atlas.vercel.app" },
+  { title: "ThermalShift AI", context: "FortyGuard Hackathon ’26",
+    text: "20.1% less modelled thermal exposure than First Available in a historical replay, with every deadline met." },
+  { title: "SearchEval Lab", context: "Jul 2026",
+    text: "Compares TF-IDF, BM25 and hybrid retrieval, with ranking metrics, weak-query analysis and regression checks." },
+  { title: "Codex Benchmark Guardian", context: "OpenAI Build Week 2026",
+    text: "Detects benchmark regressions in pull requests and proposes a bounded Codex repair, which ships only after protected verification and human approval." },
+  { title: "EvidencePatch", context: "micro1 Frontier Engineering Challenge 2026 · Top 50 applicant",
+    text: "11 of 12 cases verified became 12 of 12 on a synthetic benchmark, by separating generation from governance." },
+].map(entry => {
+  const project = projects.find(item => item.title === entry.title)!;
+  return { ...entry, slug: project.slug, repository: project.repository, liveDemo: entry.liveDemo ?? project.liveDemo };
+});
 
 export const profileProof: { project: string; text: string; slug?: ProjectSlug; href?: string }[] = [
   { project: "LeRobot State Atlas", slug: "lerobot-state-atlas", text: "validated a 100-episode, 47,455-frame pilot; local export 12.4% faster with ~29.7 MiB less peak memory." },
@@ -24,8 +48,17 @@ export const profileWorkSetup = "Based in Kolhapur, Maharashtra, India · open t
 
 export const profileEducation = [
   { title: "B.Tech, Computer Science and Engineering", school: "Sanjay Ghodawat University", kind: "CollegeOrUniversity", years: "2020 – 2023", result: "CGPA 8.40/10, First Class with Distinction" },
-  { title: "Diploma in Computer Engineering", school: "Dr. D. Y. Patil Polytechnic", kind: "EducationalOrganization", years: "2017 – 2020", result: "First Class" },
+  { title: "Diploma in Computer Engineering", school: "Dr. D. Y. Patil Polytechnic", kind: "EducationalOrganization", years: "2017 – 2020", result: "73.81%, First Class" },
 ] as const;
+
+// The profile at a glance shows more about each school (from the new résumé).
+export const profileEducationDetails: Record<(typeof profileEducation)[number]["school"], { place: string; points: string[] }> = {
+  "Sanjay Ghodawat University": { place: "Kolhapur", points: [
+    // Both résumés' coursework: the new one's, with its grades, and the current one's Operating Systems, Distributed Systems and DBMS.
+    "Coursework: Machine Learning, Intelligent Systems (A+), Theory of Computation (A+), Mathematics for Modern Computing (A+), Data Structures & Algorithms (A+), Computer Networks (A+), Operating Systems, Distributed Systems, Distributed and Parallel Computing, Database Management Systems.",
+  ] },
+  "Dr. D. Y. Patil Polytechnic": { place: "Kolhapur", points: ["MSBTE diploma, before the B.Tech."] },
+};
 
 // Each entry links to its project's live demo, or its repository when there is no demo (from data/projects.ts).
 export const profileHackathons = [
@@ -38,7 +71,8 @@ export const profileHackathons = [
 });
 
 export const profileSkills = [
-  { title: "ML & systems", detail: "Transformers, distributed training, inference serving, robotics kinematics, Gaussian Splatting" },
-  { title: "Evaluation & performance", detail: "Retrieval and evaluation, benchmarking, regression analysis, runtime profiling" },
-  { title: "Tools", detail: "Python · TypeScript · FastAPI · Next.js · LeRobot · Nerfstudio" },
+  { title: "ML & robotics", detail: "LeRobot, URDF forward kinematics, Gaussian Splatting (Nerfstudio, Spark), retrieval evaluation (TF-IDF, BM25, hybrid), scikit-learn, NumPy" },
+  { title: "Systems & tools", detail: "FastAPI · Next.js · React · Three.js · OR-Tools · Pytest · GitHub Actions" },
+  { title: "Languages", detail: "Python · TypeScript · JavaScript · SQL · HTML/CSS" },
+  { title: "Currently learning", detail: "PyTorch · imitation learning (ACT) · reinforcement learning (PPO)" },
 ];

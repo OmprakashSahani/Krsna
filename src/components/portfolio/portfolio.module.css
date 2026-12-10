@@ -35,7 +35,7 @@
   .hub::before, .hub::after { content: ""; position: absolute; left: var(--spine); top: calc(var(--edge) + 6px); bottom: calc(var(--edge) + 10px); width: 1px; pointer-events: none; transition: opacity 300ms ease; }
   .hub::before { background: linear-gradient(to bottom, transparent, rgb(185 197 216 / 26%) 3%, rgb(185 197 216 / 12%) 50%, rgb(185 197 216 / 26%) 97%, transparent); }
   .hub::after { background: linear-gradient(to bottom, transparent, rgb(185 197 216 / 75%), transparent) no-repeat; background-size: 1px 64px; background-position: 0 -64px; animation: spine-pulse 9s linear 1.5s infinite; }
-  .hub:has(.instrument[data-paused="true"])::after { animation-play-state: paused; }
+  .hub[data-paused="true"]::after { animation-play-state: paused; }
   .hub:is([data-panel="left"], [data-panel="right"])::before, .hub:is([data-panel="left"], [data-panel="right"])::after { opacity: 0; }
   :is(.identityEyebrow, .recentLabel, .legend .introductionCue, .legendTitle) { position: relative; }
   :is(.identityEyebrow, .recentLabel, .legend .introductionCue, .legendTitle)::before { content: ""; position: absolute; left: calc(var(--spine) - var(--edge) - 3.5px); top: 50%; box-sizing: border-box; width: 7px; height: 7px; margin-top: -3.5px; border: 1px solid rgb(185 197 216 / 70%); border-radius: 50%; background: var(--background); }
@@ -286,3 +286,161 @@
 }
 /* Very short windows: the one-line descriptions give way too; the cards still carry them. */
 @media (min-width: 1001px) and (max-height: 620px), (min-width: 1001px) and (max-width: 1150px) and (max-height: 645px) { .recentLine { display: none; } .identityRecent ul { gap: 3px; } }
+
+/* The home page in two columns. On the left, who and how to get around: the person (1), actions (2), a quiet
+   menu (3) and the Moon (4). On the right, the work: the featured project, the one accented block (5); a second
+   project (6); a link to all five (7); and one line on what's happening now (8). Below that, nothing, on purpose. */
+.hub { --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --feature: #a9abff; --feature-ink: #d4d5ff; }
+.identityEyebrow, .identityAvailability, .identitySummary, .identityRecent, .nowReading, .legend, .recentCard { display: none; }
+.identityHead > div { min-width: 0; }
+.identity .identityRole { margin: 14px 0 0; color: var(--ink); font: 600 13px/1.5 var(--font-editorial-mono); }
+/* Between the body text and the name: medium weight, a little brighter than body text. */
+.identityFocus { margin: 8px 0 0; color: #dadee6; font: 500 15px/1.5 var(--font-sans); letter-spacing: -.005em; }
+/* 2 · Actions: two worded buttons, then GitHub and email. */
+.quickLinks { align-items: center; gap: 4px; margin: 22px 0 0 -2px; }
+.quickLinks .actionPill { text-transform: uppercase; display: inline-flex; align-items: center; gap: 7px; width: auto; white-space: nowrap; height: 34px; margin-right: 4px; padding: 0 15px; border: 1px solid rgb(185 197 216 / 30%); border-radius: 999px; color: var(--ink); font: 600 12px/1 var(--font-editorial-mono); letter-spacing: .04em; text-decoration: none; cursor: pointer; }
+.quickLinks .actionPill:hover { border-color: rgb(185 197 216 / 55%); }
+/* 3 · The quiet menu: plain text, lighter grey, brighter under the pointer. */
+.menuNav { margin-top: 30px; }
+.menuList { position: relative; margin: 0; padding: 0; list-style: none; }
+.menuList button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 30px; padding: 4px 8px 4px 0; border: 0; border-radius: 4px; background: none; color: var(--muted); font: 500 12.5px/1.5 var(--font-editorial-mono); letter-spacing: .02em; text-align: left; cursor: pointer; transition: color 150ms, background-color 150ms; }
+.menuList button:hover { color: var(--ink); background: var(--hover); }
+.menuList button[aria-expanded="true"] { color: var(--ink); }
+.menuList .navIndex { color: inherit; opacity: .7; }
+.menuList[data-intro="true"] li { animation: menu-item 380ms var(--composition-ease) both; animation-delay: calc(var(--i) * 45ms + 200ms); }
+@keyframes menu-item { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .menuList[data-intro="true"] li { animation: none; } }
+/* 4 · The Moon, centred and as large as the space allows, with the glow it has in Personal philosophy; its label
+   below shows as the page opens and again every 10 seconds (and whenever it's pointed at or focused). */
+.moonRow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; margin-top: 30px; }
+.leftMoon { position: relative; flex: none; width: 120px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: 0 0 28px rgb(215 225 245 / 28%), 0 0 90px rgb(190 205 235 / 14%); cursor: pointer; transition: transform 200ms var(--composition-ease), box-shadow 200ms; }
+.leftMoon::before { content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: 270%; aspect-ratio: 1; background: radial-gradient(closest-side, rgb(150 165 195 / 16%) 0, rgb(120 135 170 / 6%) 46%, transparent 100%); transform: translate(-50%, -50%); pointer-events: none; }
+.leftMoon:hover { transform: scale(1.05); box-shadow: 0 0 32px rgb(215 225 245 / 36%), 0 0 100px rgb(190 205 235 / 18%); }
+.introLink { padding: 2px 4px; border: 0; background: none; color: var(--ink); font: 500 12.5px/1.5 var(--font-editorial-mono); cursor: pointer; animation: intro-label 10s ease-in-out 1.2s infinite backwards; }
+.moonRow:hover .introLink, .introLink:focus-visible { animation-play-state: paused; opacity: 1; }
+@keyframes intro-label { 0% { opacity: 0; transform: translateY(4px); } 4%, 34% { opacity: 1; transform: none; } 42%, 100% { opacity: 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .introLink { animation: none; } }
+.introLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.introLength { color: var(--muted); }
+/* 5–8 · The work. */
+.homeWork { display: flex; flex-direction: column; gap: 22px; }
+.featured { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 24px; border: 1px solid rgb(169 171 255 / 45%); border-radius: 14px; background: rgb(124 126 255 / 8%); }
+.featuredMedia { position: relative; overflow: hidden; aspect-ratio: 16 / 10.8; border-radius: 9px; background: #000; }
+.featuredMedia :is(video, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mediaToggle { position: absolute; right: 10px; bottom: 10px; min-height: 28px; padding: 0 11px; border: 1px solid rgb(255 255 255 / 30%); border-radius: 999px; background: rgb(8 9 12 / 65%); color: #fff; font: 500 11px/26px var(--font-editorial-mono); cursor: pointer; }
+.featuredLabel { margin: 0 0 8px; color: var(--feature); font: 500 10.5px/1.5 var(--font-editorial-mono); letter-spacing: .12em; text-transform: uppercase; }
+.featuredText h2 { margin: 0; color: var(--feature-ink); font: 650 27px/1.15 var(--font-sans); letter-spacing: -.01em; }
+.featuredLine { margin: 10px 0 0; color: var(--body); font: 15px/1.55 var(--font-sans); }
+.featuredResults { display: grid; gap: 4px; margin: 18px 0 0; padding: 0; list-style: none; color: var(--body); font: 13.5px/1.5 var(--font-sans); }
+.featuredResults b { margin-right: 6px; color: var(--feature-ink); font: 600 17px/1.4 var(--font-editorial-mono); }
+.featuredLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 22px 0 0; font: 500 12.5px/1.5 var(--font-editorial-mono); }
+.featuredLinks a { color: var(--feature-ink); }
+.featuredLinks .featuredPrimary { padding: 9px 18px; border-radius: 999px; background: var(--feature); color: #10112a; font-weight: 700; text-decoration: none; }
+.featuredLinks .featuredPrimary:hover { background: var(--feature-ink); }
+.second { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 20px; border: 1px solid rgb(185 197 216 / 18%); border-radius: 10px; }
+.second h2 { margin: 0; color: var(--ink); font: 600 18px/1.3 var(--font-sans); }
+.second p { margin: 4px 0 0; color: var(--body); font: 14px/1.5 var(--font-sans); }
+.second a { flex: none; color: var(--ink); font: 500 12.5px/1.5 var(--font-editorial-mono); }
+.allProjects { align-self: flex-start; color: var(--ink); font: 500 13px/1.5 var(--font-editorial-mono); text-underline-offset: 4px; }
+.nowStrip { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: baseline; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--body); font: 14px/1.6 var(--font-sans); }
+.nowStrip p { margin: 0; color: var(--ink); text-shadow: 0 0 14px rgb(185 197 216 / 28%); }
+/* Even space either side of each separator. */
+.nowSep { margin: 0 10px; color: var(--muted); text-shadow: none; }
+/* A small soft green light before NOW, like the site's "available" dot. */
+.nowStrip > span:first-child::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: #8fd3a8; box-shadow: 0 0 0 3px rgb(143 211 168 / 14%), 0 0 10px rgb(143 211 168 / 45%); vertical-align: middle; }
+.nowStrip > span:first-child { color: var(--muted); font: 500 10.5px/1 var(--font-editorial-mono); letter-spacing: .12em; text-transform: uppercase; }
+.nowStrip a { color: var(--ink); text-underline-offset: 3px; }
+/* A section, or the Moon diagram, takes the work's place. */
+.hub:not([data-panel="closed"]) .homeWork, .hub[data-view="philosophy"] .homeWork { display: none; }
+.hub:not([data-view="philosophy"]) .instrument { visibility: hidden; pointer-events: none; }
+.hub:not([data-view="philosophy"]) .motionControl { display: none; }
+.philosophyClose { position: absolute; top: var(--edge); right: 24px; z-index: 2; min-height: 36px; padding: 0 14px; border: 1px solid rgb(185 197 216 / 30%); border-radius: 999px; background: rgb(13 16 22 / 70%); color: var(--ink); font: 500 11.5px/34px var(--font-editorial-mono); cursor: pointer; }
+.philosophyClose:hover { background: var(--hover); }
+.hub[data-view="philosophy"] .motionControl { position: absolute; left: auto; right: 24px; bottom: var(--edge); z-index: 2; display: block; min-height: 36px; margin: 0; padding: 0 14px; border: 1px solid rgb(185 197 216 / 30%); border-radius: 999px; background: rgb(13 16 22 / 70%); color: var(--ink) !important; font: 500 11.5px/34px var(--font-editorial-mono); text-decoration: none; transform: none; visibility: visible; pointer-events: auto; cursor: pointer; }
+.hub[data-view="philosophy"] .motionControl:hover { background: var(--hover); }
+.hub[data-view="philosophy"] { --s: clamp(440px, min(45vw, 76svh), 800px); }
+.hub[data-view="philosophy"] .formula { font-size: 21px; }
+.hub[data-view="philosophy"] .reviewName { font-size: 17px; }
+.hub[data-view="philosophy"] .reviewDescription { fill: var(--body); font-size: 14.5px; }
+.hub[data-view="philosophy"] .noteText { font-size: 12px; }
+.hub[data-view="philosophy"] .noteText .mathLabel { font-size: 15px; }
+.hub[data-view="philosophy"] .moonButton { width: 24%; }
+@media (min-width: 1101px), (min-width: 1001px) and (orientation: landscape) {
+  .hub { --pane-left: calc(var(--edge) * 2 + var(--side) + 24px); --philo-d: min(calc(100svh - 272px), calc((100vw - var(--pane-left)) * .42), 620px); }
+  .identity { bottom: var(--edge); display: flex; flex-direction: column; }
+  /* The Moon fills the free space; its label hangs just below it, in the margin at the column's foot. */
+  .moonRow { position: relative; flex: 1; min-height: 0; margin-top: 22px; container-type: size; }
+  /* The Moon fills its space; its label sits 14px below it, in the margin at the column's foot. Where that margin
+     is too small for the label (narrow screens), the Moon gives up just enough height. */
+  /* No larger than the Personal philosophy Moon may be (27% of its orbit), so the two Moons can be the same size. */
+  .moonRow { --moon-shift: min(0px, var(--edge) - 41px); --moon-w: min(calc(100cqh + 2 * var(--moon-shift)), 82cqw, 190px, calc(var(--philo-d) * .27)); }
+  .leftMoon { width: var(--moon-w); translate: 0 var(--moon-shift); }
+  .introLink { position: absolute; left: 50%; top: calc(50% + var(--moon-w) / 2 + var(--moon-shift) + 14px); translate: -50% 0; white-space: nowrap; }
+  .identityPhoto { width: 120px; height: 120px; }
+  /* The filled circle sits where the line begins. */
+  .stage::before { content: ""; position: absolute; left: calc(var(--spine) - 3.5px); top: calc(var(--edge) + 2.5px); z-index: 1; box-sizing: border-box; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .homeWork { position: absolute; left: var(--pane-left); right: var(--edge); top: var(--edge); max-width: 1080px; }
+  /* Sections open on the right, beside the column, with no card border; the column stays usable. */
+  .hub .readingScrim { display: none; }
+  .panel[data-card="true"] { left: var(--pane-left); right: 0; top: 0; bottom: 0; width: auto; border: 0; border-radius: 0; background: var(--background); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .panel[data-card="true"] .panelTop { background: var(--background); }
+  .panel[data-card="true"][data-long="true"] .panelBody { grid-template-columns: minmax(0, 1fr); }
+  .panel[data-card="true"][data-long="true"] .panelContent { grid-column: 1; grid-row: 2; padding-top: 28px; }
+  .panel[data-card="true"] .contents { position: sticky; top: 86px; z-index: 1; grid-column: 1; grid-row: 1; display: block; align-self: start; max-height: none; margin: 0; padding: 14px 0 12px; overflow: visible; border-bottom: 1px solid var(--panel-rule); background: var(--background); }
+  .panel[data-card="true"] .contents p { display: none; }
+  .panel[data-card="true"] .contents ol { display: flex; flex-wrap: wrap; gap: 6px 8px; border-left: 0; }
+  .panel[data-card="true"] .contents button { width: auto; margin: 0; padding: 4px 12px; border: 1px solid var(--rule); border-radius: 999px; }
+  .panel[data-card="true"] .contents button[aria-current] { border-color: var(--ink); }
+  .instrument { --shift: calc(var(--pane-left) / 2); }
+  /* The line's circles: the first beside the name stays filled; the others light as the pulse passes. */
+  .identityHead, .menuList { position: relative; }
+  .quickLinks::before, .menuList::before, .identity::after { content: ""; position: absolute; box-sizing: border-box; width: 7px; height: 7px; border: 1px solid rgb(185 197 216 / 70%); border-radius: 50%; background: var(--background); }
+  .quickLinks { position: relative; }
+  .quickLinks::before { left: calc(var(--spine) - var(--edge) - 3.5px); top: 50%; margin-top: -3.5px; }
+  .menuList::before { left: calc(var(--spine) - var(--edge) - 3.5px); top: 15px; margin-top: -3.5px; }
+  .identity::after { left: calc(var(--spine) - var(--edge) - 3.5px); bottom: 6.5px; }
+  :is(.quickLinks, .menuList)::before, .identity::after { animation: dot-flash 9s linear var(--dot-delay, 99s) infinite; }
+  .hub[data-paused="true"] :is(.quickLinks, .menuList)::before, .hub[data-paused="true"] .identity::after { animation-play-state: paused; }
+}
+@keyframes dot-flash {
+  0%, 9%, 100% { background: var(--background); border-color: rgb(185 197 216 / 70%); box-shadow: none; }
+  3% { background: rgb(214 222 236); border-color: rgb(214 222 236); box-shadow: 0 0 8px rgb(214 222 236 / 55%); }
+}
+@media (prefers-reduced-motion: reduce) { :is(.quickLinks, .menuList)::before, .identity::after { animation: none; } }
+/* Short laptop windows: a little tighter, so the column fits. */
+@media (min-width: 1001px) and (max-height: 760px) { .menuNav { margin-top: 20px; } .menuList button { min-height: 24px; padding-top: 1px; padding-bottom: 1px; } .quickLinks { margin-top: 16px; } .identityPhoto { width: 88px; height: 88px; } .moonRow { gap: 8px; } }
+@media (pointer: coarse) { .menuList button { min-height: 44px; } }
+/* Phones and portrait tablets: 1, 2, 5, 6, 7, 8, then the menu, then the Moon. */
+@media (max-width: 1000px), (max-width: 1100px) and (orientation: portrait) {
+  .stage, .hub[data-panel] .stage { display: flex; flex-direction: column; }
+  .identity { display: contents; }
+  .identityHead, .identityRole, .identityFocus, .quickLinks, .homeWork, .menuNav, .moonRow { box-sizing: border-box; width: min(100%, 470px); margin-inline: auto; }
+  .hub { --philo-d: min(86vw, 380px); }
+  .leftMoon { width: min(120px, calc(var(--philo-d) * .25)); }
+  .identityHead, .identityRole { order: 1; } .identityFocus { order: 2; } .quickLinks { order: 3; } .homeWork { order: 4; margin-top: 28px; } .menuNav { order: 5; } .moonRow { order: 6; margin-bottom: 24px; }
+  .featured { grid-template-columns: 1fr; gap: 18px; }
+  .second { flex-direction: column; align-items: flex-start; }
+  .hub:not([data-view="philosophy"]) :is(.instrument, .legendMeaning) { display: none; }
+  .instrument, .motionControl, .legendMeaning, .philosophyClose { order: 7; }
+  .philosophyClose { position: static; display: block; margin: 0 auto 12px; }
+}
+@media (min-width: 1001px) and (min-height: 761px) and (max-height: 860px) { .identityPhoto { width: 104px; height: 104px; } }
+@media (min-width: 1001px) and (max-height: 680px) { .identityPhoto { width: 72px; height: 72px; } }
+/* Too little room for a Moon that reads as one: the label alone stays, in the same place. */
+@container (max-height: 46px) { .leftMoon { display: none; } .introLink { top: calc(50% - 12px); } }
+/* The action row: four shapes of one height (two worded buttons, two round icon buttons) with equal 10px gaps.
+   The column is a little wider so the row fits. */
+.quickLinks { gap: 10px; margin-left: 0; flex-wrap: nowrap; }
+.quickLinks > * { flex: none; }
+.quickLinks .actionPill { height: 38px; margin-right: 0; padding: 0 14px; }
+.quickLinks > a:not(.actionPill) { width: 38px; height: 38px; border: 1px solid rgb(185 197 216 / 30%); border-radius: 50%; font-size: 19px; }
+.quickLinks > a:not(.actionPill):hover { border-color: rgb(185 197 216 / 55%); }
+@media (pointer: coarse) { .quickLinks .actionPill, .quickLinks > a:not(.actionPill) { height: 44px; } .quickLinks > a:not(.actionPill) { width: 44px; } }
+@media (min-width: 1101px), (min-width: 1001px) and (orientation: landscape) { .hub { --side: clamp(298px, 20vw, 300px); } }
+/* Personal philosophy now has its own view: the old diagram stays hidden there too. */
+.hub[data-view="philosophy"] :is(.instrument, .legendMeaning) { display: none; }
+.philosophyClose, .hub[data-view="philosophy"] .motionControl { z-index: 3; }
+/* Small orbits (a tablet held sideways): both Moons a little smaller, clear of the steps. */
+@media (min-width: 1001px) and (max-width: 1199px) { .hub { --philo-d: min(calc((100vw - var(--pane-left)) * .62), calc(100svh - 200px), 440px); } .moonRow { --moon-w: min(calc(100cqh + 2 * var(--moon-shift)), 82cqw, 190px, calc(var(--philo-d) * .25)); } }
+/* Under the open profile, the home page's work is hidden (as under any section). */
+.hub[data-profile="true"] .homeWork { visibility: hidden; }

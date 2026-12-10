@@ -40,7 +40,7 @@ it("links LeRobot to its portfolio page from Current Work while retaining its re
 
 it("retains the workspace pipeline, validation evidence, calibration boundaries and live demo", () => {
   const page = render(<LeRobotStateAtlasContent />);
-  for (const heading of ["Overview", "The Problem", "Approach", "What I Built", "Evidence", "Current Work", "Boundaries", "Development Workflow", "Project Guidance"]) {
+  for (const heading of ["Overview", "The Problem", "Approach", "What I Built", "Evidence", "Current Work", "Boundaries", "Development Workflow", "Context"]) {
     expect(page.getByRole("region", { name: heading })).toBeTruthy();
   }
   const evidence = page.getByRole("region", { name: "Evidence" }).textContent;
