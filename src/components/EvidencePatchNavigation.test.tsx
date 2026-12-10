@@ -24,7 +24,8 @@ it("links EvidencePatch internally from Current Work while retaining its reposit
   const homeLink = home.getByRole("link", { name: "EvidencePatch — View project" });
   expect(homeLink.getAttribute("href")).toBe(route);
   expect(homeLink.hasAttribute("target")).toBe(false);
-  expect(home.getByRole("link", { name: /Atlas AI/ }).getAttribute("href")).toBe("https://github.com/OmprakashSahani/atlas-ai");
+  // Atlas AI is no longer among the current projects.
+  expect(home.queryByRole("link", { name: /Atlas AI/ })).toBeNull();
   expect(home.getByRole("link", { name: "EvidencePatch — GitHub (opens in a new tab)" }).getAttribute("href")).toBe("https://github.com/OmprakashSahani/evidencepatch");
   expect(projects.find(project => project.title === "EvidencePatch")).toMatchObject({ slug: "evidencepatch", repository: "https://github.com/OmprakashSahani/evidencepatch" });
   expect(home.queryByRole("link", { name: /Full project index/ })).toBeNull();

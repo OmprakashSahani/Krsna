@@ -28,7 +28,7 @@ it.each(Object.keys(projectDetails) as ProjectSlug[])("replaces the list with %s
   const headingMarkup = header!.querySelector("h2")!.outerHTML;
   expect(work.getAttribute("data-card")).toBe("true");
   expect(work.getAttribute("data-long")).toBe("false");
-  const stage = view.getByRole("button", { name: "03 Current work" }).closest("nav")!.parentElement!;
+  const stage = view.getByRole("button", { name: "03 Current work" }).closest("main")!.querySelector(":scope > div") as HTMLElement;
   const stageMarkup = stage.innerHTML;
   work.scrollTop = 260;
   const trigger = within(work).getByRole("link", { name: `${projectDetails[slug].title} — View project` });
@@ -196,7 +196,7 @@ it("keeps the same mobile Work panel interactive and the homepage inert in both 
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const view = openWork();
   const work = view.getByRole("complementary");
-  const stage = view.getByRole("button", { name: "03 Current work" }).closest("nav")!.parentElement!;
+  const stage = view.getByRole("button", { name: "03 Current work" }).closest("main")!.querySelector(":scope > div") as HTMLElement;
   const trigger = view.getByRole("link", { name: "EvidencePatch — View project" });
   work.scrollTop = 400;
   fireEvent.click(trigger);
