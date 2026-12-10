@@ -71,3 +71,18 @@
   .review[data-place] .meaning { white-space: normal; }
   .reviewMath { white-space: normal; }
 }
+/* Refine and Reject sit in the space beside the ring: their text and equations scale to that width. */
+.review[data-place="left"], .review[data-place="right"] { container-type: inline-size; }
+.review[data-place="left"] .reviewMath, .review[data-place="right"] .reviewMath { font-size: clamp(13px, 7cqi, 20px); }
+/* Narrow right sides (a tablet held sideways): the ring, then the four Rs two by two below it; the view scrolls. */
+@media (min-width: 1001px) and (max-width: 1199px) {
+  .view { display: block; overflow-y: auto; padding: calc(var(--edge, 40px) + 48px) 24px 96px; scrollbar-width: none; }
+  .stage { aspect-ratio: auto; margin: 0 auto; }
+  .orbit { position: relative; width: var(--d); aspect-ratio: 1; margin: 0 auto; }
+  .reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; width: min(100%, 560px); margin: 36px auto 0; }
+  .review, .review[data-place] { position: static; width: auto; justify-items: start; text-align: left; translate: none; }
+  .review[data-place] .meaning { white-space: normal; }
+  .reviewMath { white-space: normal; }
+  .review[data-place] { container-type: normal; align-content: start; }
+  .review[data-place] .reviewMath { font-size: 15px; white-space: nowrap; }
+}

@@ -441,6 +441,6 @@
 .hub[data-view="philosophy"] :is(.instrument, .legendMeaning) { display: none; }
 .philosophyClose, .hub[data-view="philosophy"] .motionControl { z-index: 3; }
 /* Small orbits (a tablet held sideways): both Moons a little smaller, clear of the steps. */
-@media (min-width: 1001px) and (max-width: 1199px) { .moonRow { --moon-w: min(calc(100cqh + 2 * var(--moon-shift)), 82cqw, 190px, calc(var(--philo-d) * .25)); } }
+@media (min-width: 1001px) and (max-width: 1199px) { .hub { --philo-d: min(calc((100vw - var(--pane-left)) * .62), calc(100svh - 200px), 440px); } .moonRow { --moon-w: min(calc(100cqh + 2 * var(--moon-shift)), 82cqw, 190px, calc(var(--philo-d) * .25)); } }
 /* Under the open profile, the home page's work is hidden (as under any section). */
 .hub[data-profile="true"] .homeWork { visibility: hidden; }
