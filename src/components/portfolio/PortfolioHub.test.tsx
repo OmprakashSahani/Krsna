@@ -27,7 +27,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   for (const text of ["Omprakash Sahani", "Technical skills", "Malleable Software", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SearchEval Lab", "EvidencePatch", "ThermalShift AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
-  expect(document.querySelector('a[href^="mailto:"]')?.getAttribute("href")).toBe("mailto:Omprakash.Sahani1206@gmail.com");
+  expect(document.querySelector('a[href^="mailto:"]')?.getAttribute("href")).toBe("mailto:omprakash@omprakashsahani.com");
   expect(document.querySelector('a[aria-label="LeRobot State Atlas — View project"]')?.getAttribute("href")).toBe("/?panel=work&project=lerobot-state-atlas");
   expect(document.querySelector("object")).toBeNull();
   expect(document.querySelector("video")).toBeNull();
