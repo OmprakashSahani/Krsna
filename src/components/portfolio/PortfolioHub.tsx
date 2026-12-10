@@ -5,12 +5,14 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { projectDetails, projectHref, type ProjectSlug } from "@/data/project-details";
 import { postHref, posts, type PostSlug } from "@/data/writing";
-import { availability, siteDescription, siteTitle } from "@/data/site";
+import { siteDescription, siteTitle } from "@/data/site";
 import { portfolioState, sectionHref } from "./navigation-state";
 import { CentralSystem } from "./CentralSystem";
-import { HubNavigation } from "./HubNavigation";
-import { NowReading } from "./NowReading";
-import { RecentWork } from "./RecentWork";
+import { MoonGlobe } from "./MoonGlobe";
+import { HomeWork } from "./HomeWork";
+import { PhilosophyView } from "./PhilosophyView";
+import { ProfileDrawer } from "./ProfileDrawer";
+import { MenuList } from "./SectionMenu";
 import { SidePanel } from "./SidePanel";
 import { AboutPanel } from "./AboutPanel";
 import { ResumePanel } from "./ResumePanel";
@@ -22,10 +24,9 @@ import { NowPanel } from "./NowPanel";
 import { DemosPanel } from "./DemosPanel";
 import { NotePanel, type NotePanelHandle } from "./NotePanel";
 import { IntroductionDialog } from "./IntroductionDialog";
-import { ProfileCard } from "./ProfileCard";
 import { Icon } from "@/components/Icon";
 import { panelDefinitions, type PanelId } from "./sections";
-import { SIDE_BY_SIDE_MEDIA, STACKED_MEDIA } from "./layout-media";
+import { STACKED_MEDIA } from "./layout-media";
 import styles from "./portfolio.module.css";
 
 
@@ -57,34 +58,11 @@ function syncPortfolioMetadata(project: ProjectSlug | null, post: PostSlug | nul
   }
 }
 
-// The profile card opens by itself on a visitor's first two visits, on a wide screen, on a visit that starts
-// on the home page. A visit is new after more than 30 minutes away, so a second tab or a reload doesn't count.
-const PROFILE_SHOWS_KEY = "profile-card-shows";
+// When the visitor was last here; the activity effect below keeps it current.
 const LAST_SEEN_KEY = "portfolio-last-seen";
-const VISIT_GAP_MS = 30 * 60 * 1000;
-const PROFILE_MAX_SHOWS = 2;
-const PROFILE_DELAY_MS = 2000;
-const PROFILE_MEDIA = SIDE_BY_SIDE_MEDIA;
 
 function markSeen() {
   try { window.localStorage.setItem(LAST_SEEN_KEY, String(Date.now())); } catch { /* Private browsing. */ }
-}
-
-// Whether this page load starts a new visit; also records it as the latest moment seen.
-function startVisit() {
-  try {
-    const last = Number(window.localStorage.getItem(LAST_SEEN_KEY)) || 0;
-    markSeen();
-    return Date.now() - last > VISIT_GAP_MS;
-  } catch { return false; }
-}
-
-function profileShows() {
-  try { return Number(window.localStorage.getItem(PROFILE_SHOWS_KEY)) || 0; } catch { return PROFILE_MAX_SHOWS; }
-}
-
-function rememberProfileShown() {
-  try { window.localStorage.setItem(PROFILE_SHOWS_KEY, String(profileShows() + 1)); } catch { /* Private browsing. */ }
 }
 
 export function PortfolioHub() {
@@ -110,14 +88,38 @@ export function PortfolioHub() {
   const [paused, setPaused] = useState(false);
   const [introductionOpen, setIntroductionOpen] = useState(false);
   const introductionOpener = useRef<HTMLElement | null>(null);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [profileTimed, setProfileTimed] = useState(false);
-  // After the card closes, its icon glows briefly so visitors see where it lives.
+  // The menu's items arrive one after another as the page loads; the Moon's diagram is one of them (Personal philosophy).
+  // The menu's items and the recent cards arrive one after another only when the page loads.
+  const [menuIntro, setMenuIntro] = useState(true);
+  // A soft glow on the profile icon on each visit, so visitors see where the profile lives.
   const [profileHint, setProfileHint] = useState(false);
-  // The project tour waits until the first-visit card has had its turn.
-  const [tourReady, setTourReady] = useState(false);
-  const profileDecided = useRef(false);
-  const newVisit = useRef<boolean | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const hub = useRef<HTMLElement>(null);
+  // The pulse runs down the line in the first 5.4 s of each 9 s cycle (after 1.5 s), 64 px long; each open circle
+  // on the line fills as its centre passes and empties again. The first circle stays filled.
+  useEffect(() => {
+    const main = hub.current;
+    if (!main) return;
+    const place = () => {
+      const line = getComputedStyle(main, "::before"), box = main.getBoundingClientRect();
+      const top = box.top + parseFloat(line.top), height = parseFloat(line.height);
+      if (!height) return;
+      const at = (host: HTMLElement, y: number) => host.style.setProperty("--dot-delay", `${(1.5 + 5.4 * (y - top + 32) / (height + 128) - 0.25).toFixed(2)}s`);
+      main.querySelectorAll<HTMLElement>("[class*=quickLinks], #hub-menu-list").forEach(host => { const r = host.getBoundingClientRect(); if (r.height) at(host, r.top + r.height / 2); });
+      const column = main.querySelector<HTMLElement>("h1")?.parentElement?.parentElement;
+      if (column) at(column, column.getBoundingClientRect().bottom - 10);
+    };
+    place();
+    // Where ResizeObserver is missing (older browsers, the test environment), the first placement stands.
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    observer?.observe(main);
+    return () => observer?.disconnect();
+  }, []);
+  useEffect(() => {
+    const timer = setTimeout(() => setProfileHint(true), 1400);
+    return () => clearTimeout(timer);
+  }, []);
+  const [philosophy, setPhilosophy] = useState(false);
   const note = useRef<NotePanelHandle>(null);
   const stage = useRef<HTMLDivElement>(null);
   const previousProject = useRef(project);
@@ -137,6 +139,8 @@ export function PortfolioHub() {
   }
 
   function select(id: PanelId) {
+    setPhilosophy(false);
+    setProfileOpen(false);
     if (id === active && !project && !post) return;
     const href = sectionHref(id);
     if (project || post) {
@@ -148,9 +152,7 @@ export function PortfolioHub() {
 
   const close = useCallback(() => {
     if (stage.current) stage.current.inert = false;
-    if (active) {
-      document.getElementById(`hub-${active}`)?.focus({ preventScroll: true });
-    }
+    if (active) document.getElementById(`hub-${active}`)?.focus({ preventScroll: true });
     if (project || post) {
       router.push("/", { scroll: false });
       return;
@@ -175,7 +177,7 @@ export function PortfolioHub() {
   function closeIntroduction() {
     setIntroductionOpen(false);
     // Return focus to whichever control opened it: the Moon or the cue.
-    (introductionOpener.current ?? document.getElementById("hub-introduction"))?.focus({ preventScroll: true });
+    (introductionOpener.current ?? document.getElementById("hub-moon"))?.focus({ preventScroll: true });
   }
 
   // While the visitor is active here, the visit goes on (at most one write a minute); leaving marks the time too.
@@ -194,32 +196,18 @@ export function PortfolioHub() {
     };
   }, []);
 
-  useEffect(() => {
-    if (profileDecided.current) return;
-    newVisit.current ??= startVisit();
-    // Not over a section, the intro video, a phone screen, or after its two visits.
-    const skip = Boolean(active) || introductionOpen || !window.matchMedia?.(PROFILE_MEDIA).matches
-      || !newVisit.current || profileShows() >= PROFILE_MAX_SHOWS;
-    const timer = setTimeout(() => {
-      profileDecided.current = true;
-      if (skip) { setTourReady(true); return; }
-      rememberProfileShown();
-      setProfileTimed(true);
-      setProfileOpen(true);
-    }, skip ? 0 : PROFILE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [active, introductionOpen]);
-
-  function openProfile() {
-    setProfileTimed(false);
-    setProfileOpen(true);
-  }
-
-  function closeProfile() {
+  function showPhilosophy() {
     setProfileOpen(false);
-    setProfileHint(true);
-    setTourReady(true);
+    if (active) close();
+    setPhilosophy(true);
   }
+
+  useEffect(() => {
+    if (!philosophy) return;
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && !document.querySelector("dialog[open]")) setPhilosophy(false); };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [philosophy]);
 
   function openProject(slug: ProjectSlug) {
     if (project === slug) return;
@@ -275,13 +263,13 @@ export function PortfolioHub() {
   }, [active, project, post, close, closeProject, closePost]);
 
   useEffect(() => {
-    // Desktop panels are nonmodal. Only the covered mobile stage, or the stage behind a card, is inert.
+    // On wide screens a section opens beside the column, which stays usable; only the covered mobile stage is inert.
     const media = window.matchMedia(STACKED_MEDIA);
-    const update = () => { if (stage.current) stage.current.inert = Boolean(active) && (media.matches || card); };
+    const update = () => { if (stage.current) stage.current.inert = Boolean(active) && media.matches; };
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
-  }, [active, card]);
+  }, [active]);
 
   const panels = {
     about: <AboutPanel active={active === "about"} />, resume: <ResumePanel onNavigate={href => router.push(href, { scroll: false })} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
@@ -292,38 +280,49 @@ export function PortfolioHub() {
     note: <NotePanel ref={note} />,
   };
 
-  return <main id="main-content" className={`portfolio-home ${styles.hub}`} data-panel={active ? card ? "card" : section.side : "closed"}>
+  return <main ref={hub} id="main-content" className={`portfolio-home ${styles.hub}`} data-panel={active ? card ? "card" : section.side : "closed"} data-view={philosophy ? "philosophy" : "home"} data-profile={profileOpen} data-paused={paused}>
     <div ref={stage} className={styles.stage}>
       <div className={styles.identity}>
-        <p className={styles.identityEyebrow}>A practice in learning</p>
+        {/* 1 · Who: photo, name, the one title, and the focus in a line. */}
         <div className={styles.identityHead}>
           {/* Decorative: the name beside it already says who this is. */}
           <Image className={styles.identityPhoto} src="/images/about/omprakash-r-sahani.png" alt="" width={160} height={160} sizes="80px" priority />
           <h1 className={styles.identityName}>Omprakash Sahani</h1>
         </div>
-        <p className={styles.identityRole}>Software engineer · ML systems</p>
-        <p className={styles.identityAvailability}><span className={styles.availabilityDot} aria-hidden="true" />{availability}</p>
-        <nav className={styles.quickLinks} aria-label="Résumé and contact">
-          <a id="hub-resume" className={styles.resumeLink} href={sectionHref("resume")} aria-haspopup="dialog" onClick={event => {
+        <p className={styles.identityRole}>Software Engineer, ML Systems</p>
+        <p className={styles.identityFocus}>I like building something, measuring it, finding where it breaks, and making it better.</p>
+        {/* 2 · Actions. */}
+        <nav className={styles.quickLinks} aria-label="Résumé, profile and contact">
+          <a id="hub-resume" className={styles.actionPill} href={sectionHref("resume")} onClick={event => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             select("resume");
           }}>Resume</a>
-          <button type="button" className={styles.profileLink} aria-label="Profile at a glance" title="Profile at a glance" aria-haspopup="dialog" aria-controls="profile-card"
-            data-hint={profileHint} onAnimationEnd={() => setProfileHint(false)} onClick={openProfile}>
-            <Icon name="user" />
-            {/* Phones only: the card doesn't open by itself there, so the way in is named. */}
-            <span className={styles.profileLabel} aria-hidden="true">Profile ›</span>
-          </button>
+          <button type="button" className={`${styles.actionPill} ${styles.profileLink}`} aria-haspopup="dialog" aria-controls="profile-drawer"
+            data-hint={profileHint} onAnimationEnd={() => setProfileHint(false)} onClick={() => setProfileOpen(true)}><Icon name="user" /> Profile ›</button>
           <a href="https://github.com/OmprakashSahani" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><Icon name="github" /></a>
           <a href="mailto:Omprakash.Sahani1206@gmail.com" aria-label="Email" title="Email"><Icon name="envelope" /></a>
         </nav>
-        <p className={styles.identitySummary}>I like building something, measuring it, finding where it breaks, and making it better.</p>
-        <RecentWork ready={tourReady} paused={paused} panelOpen={active !== null} onProject={openProject} onWork={() => select("work")} />
-        <NowReading />
+        {/* 3 · The quiet menu. */}
+        <MenuList intro={menuIntro} active={active} philosophy={philosophy}
+          onSelect={id => { setMenuIntro(false); select(id); }} onPhilosophy={() => { setMenuIntro(false); showPhilosophy(); }} />
+        {/* 4 · The Moon, centred in the space left at the column's foot, as large as fits; it plays the introduction.
+            Its label shows when the page opens and comes back every 10 seconds. */}
+        <div className={styles.moonRow}>
+          <button id="hub-moon" type="button" className={styles.leftMoon} aria-label="Play Omprakash’s introduction video" aria-haspopup="dialog" aria-controls="introduction-dialog"
+            onClick={event => openIntroduction(event.currentTarget)}>
+            <MoonGlobe paused={paused} />
+          </button>
+          <button type="button" className={styles.introLink} aria-haspopup="dialog" aria-controls="introduction-dialog" onClick={event => openIntroduction(event.currentTarget)}>
+            <span aria-hidden="true">▶</span> Intro video <span className={styles.introLength}>70 s</span>
+          </button>
+        </div>
       </div>
-      <HubNavigation active={active} onSelect={select} />
-      <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} onPlayIntroduction={openIntroduction} />
+      {/* 5–8 · The work. */}
+      <HomeWork onProject={openProject} onWork={() => select("work")} />
+      <PhilosophyView shown={philosophy} paused={paused} onPlay={openIntroduction} />
+      {philosophy && <button type="button" className={styles.philosophyClose} onClick={() => { setPhilosophy(false); document.getElementById("hub-philosophy")?.focus({ preventScroll: true }); }}><span aria-hidden="true">←</span> Back to home</button>}
+      <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} />
     </div>
     {/* Behind a card: the home page, dimmed and blurred. Clicking it closes the card, as with the profile card. */}
     <div className={styles.readingScrim} aria-hidden="true" onClick={close} />
@@ -339,6 +338,6 @@ export function PortfolioHub() {
       </SidePanel>;
     })}
     <IntroductionDialog open={introductionOpen} onClose={closeIntroduction} />
-    <ProfileCard open={profileOpen} timed={profileTimed} onClose={closeProfile} onProject={openProject} onWriting={() => select("writing")} />
+    <ProfileDrawer open={profileOpen} onClose={() => setProfileOpen(false)} />
   </main>;
 }

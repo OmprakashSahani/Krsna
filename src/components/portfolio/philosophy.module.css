@@ -1,0 +1,73 @@
+/* Personal philosophy. --d is the outer orbit's diameter: as large as fits with the four R blocks around it. */
+.view { --d: var(--philo-d, 420px); --math: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+  position: absolute; inset: 0 0 0 var(--pane-left, 0px); z-index: 1; display: grid; place-items: center; overflow: hidden; color: var(--body); }
+/* Not open: laid out but invisible, so its Moon keeps turning and opening it shows the Moon at once. */
+.view[data-shown="false"] { visibility: hidden; pointer-events: none; }
+.math { font-family: var(--math); font-style: normal; white-space: nowrap; }
+.math i { font-style: italic; }
+.math sub, .math sup { font-size: .68em; line-height: 0; }
+/* The notation key, top left. */
+.key { position: absolute; top: var(--edge, 40px); left: 28px; }
+.key h2 { margin: 0 0 14px; color: var(--muted); font: 500 11.5px/1.4 var(--font-editorial-mono); letter-spacing: .16em; text-transform: uppercase; }
+.key dl { display: grid; gap: 3px; margin: 0; color: var(--muted); font: 12px/1.5 var(--font-editorial-mono); }
+.key dl > div { display: flex; gap: 10px; }
+.key dt { min-width: 3.2em; color: var(--body); font-family: var(--math); font-style: italic; }
+.key dd { margin: 0; }
+/* The orbit. */
+.stage { position: relative; width: var(--d); aspect-ratio: 1; }
+.orbit { position: absolute; inset: 0; }
+.halo { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgb(205 214 230 / 13%), rgb(150 165 195 / 7%) 55%, transparent 100%); }
+.rings { position: absolute; inset: 0; overflow: visible; }
+.outerRing { fill: none; stroke: rgb(185 197 216 / 45%); stroke-width: .22; }
+.innerRing { fill: none; stroke: rgb(185 197 216 / 40%); stroke-width: .2; stroke-dasharray: .7 1.1; }
+.chevron { fill: none; stroke: rgb(205 214 230 / 75%); stroke-width: .25; stroke-linecap: round; stroke-linejoin: round; }
+.inner, .outer { transform-origin: 50px 50px; transform-box: view-box; }
+.inner { animation: philosophy-turn 60s linear infinite; }
+.outer { animation: philosophy-turn 140s linear infinite; }
+@keyframes philosophy-turn { to { transform: rotate(360deg); } }
+.view[data-paused="true"] :is(.inner, .outer) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .inner, .outer { animation: none; } }
+.learn, .iterate { position: absolute; left: 50%; margin: 0; color: var(--muted); font: 500 calc(var(--d) * .022)/1 var(--font-editorial-mono); letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; translate: -50% -50%; }
+.learn { top: 15.2%; } .iterate { top: 84.8%; }
+.moon { position: absolute; left: 50%; top: 50%; width: var(--moon-size, 26%); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: 0 0 34px rgb(215 225 245 / 30%), 0 0 110px rgb(190 205 235 / 16%); translate: -50% -50%; cursor: pointer; transition: scale 200ms; }
+.moon:hover { scale: 1.04; }
+/* The four steps, in pills on the inner ring. */
+.steps { margin: 0; padding: 0; list-style: none; }
+.step { position: absolute; display: grid; justify-items: center; gap: calc(var(--d) * .006); box-sizing: border-box; min-width: 31%; padding: calc(var(--d) * .016) calc(var(--d) * .03); border: 1px solid rgb(185 197 216 / 26%); border-radius: calc(var(--d) * .035); background: rgb(10 12 17 / 88%); translate: -50% -50%; }
+.step[data-place="ne"] { left: 71.5%; top: 28.5%; } .step[data-place="se"] { left: 71.5%; top: 71.5%; }
+.step[data-place="sw"] { left: 28.5%; top: 71.5%; } .step[data-place="nw"] { left: 28.5%; top: 28.5%; }
+.stepName { color: var(--muted); font: 500 calc(var(--d) * .019)/1.3 var(--font-editorial-mono); letter-spacing: .2em; text-transform: uppercase; }
+.step .math { color: var(--ink); font-size: max(13px, calc(var(--d) * .031)); }
+/* The four Rs around the orbit, each with its optimisation idea. */
+.reviews { margin: 0; padding: 0; list-style: none; }
+.review { position: absolute; display: grid; gap: 6px; }
+.review b { color: var(--ink); font: 700 15px/1.2 var(--font-editorial-mono); letter-spacing: .24em; text-transform: uppercase; }
+.meaning { color: var(--body); font: 12.5px/1.45 var(--font-editorial-mono); }
+.reviewMath { margin-top: 4px; color: var(--ink); font-size: 20px; line-height: 1.25; }
+.review[data-place="top"] { bottom: calc(100% + 18px); left: 50%; justify-items: center; text-align: center; translate: -50% 0; }
+.review[data-place="bottom"] { top: calc(100% + 18px); left: 50%; justify-items: center; text-align: center; translate: -50% 0; }
+.review[data-place="left"] { right: calc(100% + 26px); top: 50%; justify-items: end; text-align: right; translate: 0 -40%; }
+.review[data-place="right"] { left: calc(100% + 26px); top: 50%; justify-items: start; text-align: left; translate: 0 -40%; }
+.review[data-place="top"] .meaning, .review[data-place="bottom"] .meaning { white-space: nowrap; }
+.review[data-place="left"], .review[data-place="right"] { width: min(360px, calc((100vw - var(--pane-left, 0px) - var(--d)) / 2 - 44px)); }
+/* Narrow right sides (a tablet held sideways): the key gives way and the pills' text may get a little smaller. */
+@media (min-width: 1001px) and (max-width: 1199px) {
+  .key { display: none; }
+  /* Phones: out of the page's flow while closed. */
+  .view[data-shown="false"] { position: absolute; left: -9999px; }
+  .step { min-width: 34%; padding-inline: calc(var(--d) * .02); }
+  .step .math { font-size: max(11px, calc(var(--d) * .031)); }
+}
+/* Phones and portrait tablets: the orbit, then the four Rs in a list; the key and the blurred equations give way. */
+@media (max-width: 1000px), (max-width: 1100px) and (orientation: portrait) {
+  .view { position: static; display: block; order: 7; width: min(100%, 470px); margin: 16px auto 24px; overflow: visible; }
+  .key { display: none; }
+  /* Phones: out of the page's flow while closed. */
+  .view[data-shown="false"] { position: absolute; left: -9999px; }
+  .stage { aspect-ratio: auto; margin: 0 auto; }
+  .orbit { position: relative; width: var(--d); aspect-ratio: 1; }
+  .reviews { display: grid; gap: 22px; margin-top: 28px; }
+  .review, .review[data-place] { position: static; width: auto; justify-items: start; text-align: left; translate: none; }
+  .review[data-place] .meaning { white-space: normal; }
+  .reviewMath { white-space: normal; }
+}

@@ -84,6 +84,16 @@ function createMoon(canvas: HTMLCanvasElement, image: HTMLImageElement): Moon | 
 
 // A slowly turning Moon. It stops while motion is paused, while the tab is hidden or the Moon is
 // off screen, and for visitors who prefer reduced motion (they see one still frame).
+// One rotation shared by every Moon on the page: each draws the same angle, and whichever is showing moves it on,
+// so a Moon that appears later (Personal philosophy) matches the one already turning.
+const clock = { angle: START_ANGLE, at: 0 };
+function advance(now: number) {
+  // Several Moons may call this in the same frame; only the first moves it. The cap stops a jump after the tab was hidden.
+  if (clock.at) clock.angle = (clock.angle + Math.min(Math.max(now - clock.at, 0), 100) / 1000 * (2 * Math.PI / TURN_SECONDS)) % (2 * Math.PI);
+  clock.at = now;
+  return clock.angle;
+}
+
 export function MoonGlobe({ paused }: { paused: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused);
@@ -95,20 +105,20 @@ export function MoonGlobe({ paused }: { paused: boolean }) {
     // No WebGL (older browsers, test environments): keep the still image.
     if (!element || typeof window.WebGLRenderingContext === "undefined") return;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let moon: Moon | null = null, frame = 0, angle = START_ANGLE, last = 0, drawn = 0, visible = true, disposed = false;
+    let moon: Moon | null = null, frame = 0, drawn = 0, visible = true, disposed = false;
 
     const tick = (now: number) => {
       frame = 0;
       if (!moon || pausedRef.current || !visible || reduced?.matches) return;
-      // Cap the step so the Moon does not jump after the tab was in the background.
-      angle = (angle + Math.min(now - last, 100) / 1000 * (2 * Math.PI / TURN_SECONDS)) % (2 * Math.PI);
-      last = now;
-      if (now - drawn >= FRAME_MS) { moon.draw(angle); drawn = now; }
+      // Every Moon draws in the same frames (the same 1/30 s slot of the shared clock) at exactly the same angle.
+      const angle = advance(now), slot = Math.floor(now / FRAME_MS);
+      if (slot !== drawn) { moon.draw(angle); drawn = slot; }
       frame = requestAnimationFrame(tick);
     };
     resume.current = () => {
       if (frame || !moon) return;
-      last = performance.now();
+      // After a pause (or while hidden), carry on from where the shared turn stopped, without a jump.
+      if (performance.now() - clock.at > 100) clock.at = performance.now();
       frame = requestAnimationFrame(tick);
     };
 
@@ -118,7 +128,7 @@ export function MoonGlobe({ paused }: { paused: boolean }) {
       if (disposed) return;
       moon = createMoon(element, image);
       if (!moon) return;
-      moon.draw(angle);
+      moon.draw(clock.angle);
       setLive(true);
       resume.current();
     };
@@ -131,9 +141,9 @@ export function MoonGlobe({ paused }: { paused: boolean }) {
       if (visible) resume.current();
     });
     observer?.observe(element);
-    const onResize = () => moon?.draw(angle);
+    const onResize = () => moon?.draw(clock.angle);
     window.addEventListener("resize", onResize);
-    const onMotionPreference = () => { if (reduced?.matches) moon?.draw(angle); else resume.current(); };
+    const onMotionPreference = () => { if (reduced?.matches) moon?.draw(clock.angle); else resume.current(); };
     reduced?.addEventListener?.("change", onMotionPreference);
 
     return () => {

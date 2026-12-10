@@ -1,13 +1,14 @@
 // The top of About, for a reader with a minute. The summary joins sentences from the home page and the
 // story below; every date is from the résumé (public/documents/omprakash-sahani-resume.pdf).
-export const aboutSummary = "I work on machine learning systems: search and AI evaluation, distributed systems and robotics data. I did not start with computers; I came to them through a diploma and then a B.Tech. I like building something, measuring it, finding where it breaks, and making it better.";
+export const aboutSummary = "I work on machine learning systems: robot-learning data tools, evaluation and search. I did not start with computers; I came to them through a diploma and then a B.Tech. I like building something, measuring it, finding where it breaks, and making it better.";
 
 export const aboutPath = [
   { when: "First", what: "Nanoscience and Nanotechnology", where: "Shivaji University · not the direction I was curious about" },
   { when: "2017 – 2020", what: "Diploma in Computer Engineering", where: "Dr. D. Y. Patil Polytechnic" },
   { when: "2020 – 2023", what: "B.Tech in Computer Science and Engineering", where: "Sanjay Ghodawat University" },
-  { when: "Jul 2024 – now", what: "Independent ML systems engineering", where: "Open-source projects" },
-  { when: "Jul 2026 – now", what: "LeRobot State Atlas", where: "Open-source collaborator · Dream Machines collaboration" },
+  { when: "Dec 2021 – Jan 2022", what: "Web Developer and Designer Intern", where: "Wolfox" },
+  { when: "Jan – Apr 2023", what: "Software Developer Intern", where: "Malleable Software" },
+  { when: "Jul 2026 – now", what: "LeRobot State Atlas", where: "Independent open-source project · problem suggested by Dream Machines (Zurich)" },
 ] as const;
 
 export const aboutStories = [

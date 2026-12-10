@@ -15,7 +15,7 @@ export function AboutPanel({ active = false }: { active?: boolean }) {
         </figure>
         <div>
           <p className={styles.aboutName}>Omprakash Sahani</p>
-          <p className={styles.aboutProfession}>Software Engineer · ML Systems</p>
+          <p className={styles.aboutProfession}>Software Engineer, ML Systems</p>
           <ListenBar id="about" title="About Omprakash Sahani" />
           <h3 id="about-introduction" data-contents>{introduction.title}</h3>
           {introduction.paragraphs.map((paragraph, index) => <p key={index} className={styles[paragraph.kind]}>{paragraph.text}</p>)}

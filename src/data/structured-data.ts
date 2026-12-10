@@ -17,7 +17,7 @@ export const personJsonLd = {
     address: { "@type": "PostalAddress", addressLocality: profileLocation.city, addressRegion: profileLocation.region, addressCountry: profileLocation.countryCode },
   },
   alumniOf: profileEducation.map(item => ({ "@type": item.kind, name: item.school })),
-  knowsAbout: ["Machine learning systems", "Search and AI evaluation", "Distributed systems", "Robotics data", "Gaussian Splatting", "Benchmarking"],
+  knowsAbout: ["Robot-learning data tools", "Search and AI evaluation", "Retrieval evaluation", "Robotics kinematics", "Gaussian Splatting", "Benchmarking"],
 };
 
 // Safe inside a <script> tag: no "<" can close it early.

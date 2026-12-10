@@ -142,10 +142,9 @@ export default function LeRobotStateAtlasContent() {
               </dl>
             </ProjectRailSection>
 
-            <ProjectRailSection headingId="guidance-heading" title="Project Guidance" className={localStyles.guidance}>
-              <p className={localStyles.guideName}>Dominique Paul</p>
-              <p>CEO, Dream Machines</p>
-              <p className={localStyles.guidanceNote}>Guiding the project direction and requirements.</p>
+            <ProjectRailSection headingId="guidance-heading" title="Context" className={localStyles.guidance}>
+              <p className={localStyles.guideName}>Dream Machines (Zurich)</p>
+              <p className={localStyles.guidanceNote}>Problem suggested by Dream Machines; built with their feedback.</p>
             </ProjectRailSection>
           </aside>
         </div>

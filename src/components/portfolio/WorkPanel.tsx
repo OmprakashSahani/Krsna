@@ -11,11 +11,9 @@ import styles from "./panels.module.css";
 const currentProjects: Project[] = [
   "LeRobot State Atlas",
   "SearchEval Lab",
-  "SplatLab",
   "EvidencePatch",
   "Codex Benchmark Guardian",
   "ThermalShift AI",
-  "Atlas AI",
 ].map(title => projects.find(project => project.title === title)!);
 
 export function WorkPanel({ active, showPreview, project: selectedProject, onProject, onBack }: {
@@ -55,7 +53,7 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
     }
   }, [active, selectedProject]);
   return <>
-    <div ref={list} hidden={Boolean(selectedProject)} className={styles.cardGrid}>
+    <div ref={list} hidden={Boolean(selectedProject)} className={styles.cardGrid} data-columns="2">
       {currentProjects.map((project, index) => <article key={project.title} className={styles.project}>
         <p className={styles.annotation}>{String(index + 1).padStart(2, "0")} / {project.area}</p>
         <h3>{project.title}</h3><p>{project.description}</p>

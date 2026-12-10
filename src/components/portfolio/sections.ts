@@ -2,13 +2,13 @@
 // page like the profile card; the small ones slide in beside the Moon.
 export const sections = [
   { id: "about", index: "01", label: "About", side: "left", card: true },
-  { id: "now", index: "02", label: "Now", side: "right", card: false },
+  { id: "now", index: "02", label: "Now", side: "right", card: true },
   { id: "work", index: "03", label: "Current work", side: "left", card: true },
-  { id: "favorites", index: "04", label: "Favorites", side: "right", card: false },
-  { id: "research", index: "05", label: "Research interest", side: "right", card: false },
+  { id: "favorites", index: "04", label: "Favorites", side: "right", card: true },
+  { id: "research", index: "05", label: "Research interest", side: "right", card: true },
   { id: "writing", index: "06", label: "Writing", side: "left", card: true },
   { id: "demos", index: "07", label: "Demos", side: "left", card: true },
-  { id: "note", index: "08", label: "Leave a note", side: "right", card: false },
+  { id: "note", index: "08", label: "Leave a note", side: "right", card: true },
 ] as const;
 export type SectionId = typeof sections[number]["id"];
 

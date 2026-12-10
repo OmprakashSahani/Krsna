@@ -1,3 +1,4 @@
+import type { ProjectSlug } from "./project-details";
 import { availability } from "./site";
 import { profileWorkSetup } from "./profile";
 
@@ -5,18 +6,14 @@ import { profileWorkSetup } from "./profile";
 // the site (the LeRobot State Atlas case study, the résumé, the old Contact panel); update it every month or two.
 export const nowUpdated = { label: "December 2026", date: "2026-12" };
 
-export const nowBuilding = [
+// Each item links to its case study (slug) or elsewhere (href).
+export const nowBuilding: readonly ({ title: string; text: string; slug: ProjectSlug } | { title: string; text: string; href: string })[] = [
   {
     title: "LeRobot State Atlas",
     text: "Extending the atlas toward reconstructed environment context using Gaussian Splatting, together with viewing diagnostics, camera constraints, and the calibration work required to relate the reconstructed scene to the robot workspace.",
     slug: "lerobot-state-atlas",
   },
-  {
-    title: "SplatLab",
-    text: "In progress: a Gaussian Splatting tool for asset inspection, camera analysis, rendering, and performance diagnostics.",
-    href: "https://github.com/OmprakashSahani-Labs/splatlab",
-  },
-] as const;
+];
 
 // The paper Omprakash is reading. Authors and venue are from its arXiv page.
 export const nowPaper = {

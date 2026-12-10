@@ -103,6 +103,7 @@ export function NotePanel({ ref }: { ref?: Ref<NotePanelHandle> }) {
             {state === "success" ? "Note sent." : state === "submitting" ? "Sending…" : error}
           </p>
           <button type="submit" className={styles.submit} disabled={state === "submitting" || state === "success"}>SEND NOTE</button>
+          <span className={styles.notePrivate}>Private · only I read it</span>
         </form>
   </div>;
 }
