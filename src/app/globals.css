@@ -20,6 +20,12 @@
   --font-editorial-mono: var(--font-jetbrains-mono), "JetBrains Mono Fallback Consolas", "JetBrains Mono Fallback Menlo", "JetBrains Mono Fallback DejaVu", ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
+/* One viewport unit each, as lengths. The home page sets them on .hub: the window's units normally, the fitted
+   window's when it is scaled (screen-fit.ts). Registered, so they resolve there rather than in each container. */
+@property --vw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --vh { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dvh { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {

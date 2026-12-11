@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteDescription as description, siteName, siteTitle, siteUrl } from "@/data/site";
+import { FIT_SCRIPT } from "@/components/portfolio/screen-fit";
 
 // Self-hosted and preloaded, so it is usually there for the first paint. Only latin is preloaded; the other
 // subsets (Sanskrit, Greek) still load when a page uses them.
@@ -28,6 +29,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, colo
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" style={monoFamily} data-scroll-behavior="smooth">
+      {/* Scales the home page to the screen before its first paint (screen-fit.ts). */}
+      <head><script dangerouslySetInnerHTML={{ __html: FIT_SCRIPT }} /></head>
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         {children}

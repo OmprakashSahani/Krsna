@@ -1,4 +1,4 @@
-.title { margin: 0 0 12px; color: var(--ink); font-size: clamp(25px, 3vw, 36px); font-weight: 400; line-height: 1.2; letter-spacing: -.025em; }
+.title { margin: 0 0 12px; color: var(--ink); font-size: clamp(25px, calc(3 * var(--vw)), 36px); font-weight: 400; line-height: 1.2; letter-spacing: -.025em; }
 .annotation { margin: 0 0 10px; color: var(--muted); font: 10px/1.7 var(--font-editorial-mono); letter-spacing: .035em; }
 .intro { margin: 0 0 32px; max-width: 38rem; color: var(--body); font-size: 15px; line-height: 1.8; }
 .aboutHero { display: grid; grid-template-columns: minmax(0, .45fr) minmax(0, .55fr); gap: 24px; align-items: start; margin-bottom: 28px; }
@@ -76,11 +76,15 @@
 .feedback { min-height: 1.65em; margin: 18px 0; color: var(--body); font-size: 14px; }
 .submit { display: block; width: 100%; min-height: 48px; padding: 14px 0; border: 0; border-block: 1px solid var(--rule); background: none; color: var(--ink); font: 11px/1.6 var(--font-editorial-mono); letter-spacing: .1em; text-align: left; cursor: pointer; }
 .submit:disabled { color: var(--muted); cursor: default; }
-@media (max-width: 1200px) {
+@media (max-width: 959px), (max-width: 1100px) and (orientation: portrait), (max-width: 1000px) and (pointer: fine), (max-width: 1000px) and (pointer: none) {
   .aboutHero { grid-template-columns: minmax(0, 1fr); }
   .portrait { width: min(100%, 280px); }
 }
-@media (max-width: 1000px), (max-width: 1100px) and (orientation: portrait) {
+@container page (max-width: 1200px) {
+  .aboutHero { grid-template-columns: minmax(0, 1fr); }
+  .portrait { width: min(100%, 280px); }
+}
+@media (max-width: 959px), (max-width: 1100px) and (orientation: portrait), (max-width: 1000px) and (pointer: fine), (max-width: 1000px) and (pointer: none) {
   .portrait img { height: auto; aspect-ratio: 3 / 4; max-height: 430px; }
   .intro { font-size: 14px; }
   .story p { font-size: 14px; }
