@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { stackedSizes } from "./layout-media";
 import styles from "./portfolio.module.css";
+import { currentFit } from "./screen-fit";
 
 // NASA's Lunar Reconnaissance Orbiter colour map (CGI Moon Kit, public domain), 1024 × 512.
 const MAP = "/images/moon/lroc-color-1k.jpg";
@@ -64,8 +65,8 @@ function createMoon(canvas: HTMLCanvasElement, image: HTMLImageElement): Moon | 
   const turn = gl.getUniformLocation(program, "turn"), edge = gl.getUniformLocation(program, "edge");
   return {
     draw(angle) {
-      // Match the canvas to its displayed size (up to 2× for sharp screens).
-      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      // Match the canvas to its displayed size (up to 2× for sharp screens), including any scaling to fit the screen.
+      const scale = Math.min(window.devicePixelRatio || 1, 2) * currentFit();
       const size = Math.max(1, Math.round(canvas.clientWidth * scale));
       if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
       gl.viewport(0, 0, size, size);

@@ -27,6 +27,13 @@ const REVIEWS: { name: string; meaning: string; idea: string; eq: ReactNode; pla
 
 const KEY = [["θ", "parameters"], ["x, y", "input, target"], ["ŷ", "prediction"], ["L", "loss"], ["g", "gradient"], ["η", "learning rate"], ["β", "momentum"], ["λ", "weight decay"], ["t, T", "step, total steps"]];
 
+// The symbols. While this page is open they sit in the left column, in place of its Moon (the page has its own).
+export function PhilosophyKey({ className, shown }: { className: string; shown: boolean }) {
+  return <dl className={`${styles.keyList} ${className}`} aria-label="Symbols in Personal philosophy" aria-hidden={!shown}>
+    {KEY.map(([symbol, meaning]) => <div key={symbol}><dt>{symbol}</dt><dd>{meaning}</dd></div>)}
+  </dl>;
+}
+
 // It is built with the page and only revealed when opened, so its Moon is already turning (in step with the
 // column's) instead of loading, and blinking, the first time it opens.
 export function PhilosophyView({ shown, paused, onPlay }: { shown: boolean; paused: boolean; onPlay: (opener: HTMLElement) => void }) {
@@ -35,7 +42,8 @@ export function PhilosophyView({ shown, paused, onPlay }: { shown: boolean; paus
   useLayoutEffect(() => {
     const element = view.current, twin = document.getElementById("hub-moon");
     if (!element || !twin) return;
-    const match = () => { const size = twin.getBoundingClientRect().width; if (size) element.style.setProperty("--moon-size", `${size}px`); else element.style.removeProperty("--moon-size"); };
+    // Its laid-out width: unlike its box on screen, the same whether or not the page is scaled to fit (screen-fit.ts).
+    const match = () => { const size = parseFloat(getComputedStyle(twin).width) || 0; if (size) element.style.setProperty("--moon-size", `${size}px`); else element.style.removeProperty("--moon-size"); };
     match();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(match);
     observer?.observe(twin);
@@ -44,7 +52,6 @@ export function PhilosophyView({ shown, paused, onPlay }: { shown: boolean; paus
   return <section ref={view} className={styles.view} data-paused={paused} data-shown={shown} aria-hidden={!shown} inert={!shown} aria-labelledby="philosophy-title">
     <header className={styles.key}>
       <h2 id="philosophy-title">09 / Personal philosophy</h2>
-      <dl>{KEY.map(([symbol, meaning]) => <div key={symbol}><dt>{symbol}</dt><dd>{meaning}</dd></div>)}</dl>
     </header>
 
     <div className={styles.stage}>

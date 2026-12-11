@@ -10,7 +10,7 @@ import { portfolioState, sectionHref } from "./navigation-state";
 import { CentralSystem } from "./CentralSystem";
 import { MoonGlobe } from "./MoonGlobe";
 import { HomeWork } from "./HomeWork";
-import { PhilosophyView } from "./PhilosophyView";
+import { PhilosophyKey, PhilosophyView } from "./PhilosophyView";
 import { ProfileDrawer } from "./ProfileDrawer";
 import { MenuList } from "./SectionMenu";
 import { SidePanel } from "./SidePanel";
@@ -26,7 +26,7 @@ import { NotePanel, type NotePanelHandle } from "./NotePanel";
 import { IntroductionDialog } from "./IntroductionDialog";
 import { Icon } from "@/components/Icon";
 import { panelDefinitions, type PanelId } from "./sections";
-import { STACKED_MEDIA } from "./layout-media";
+import { PHONE_MEDIA, STACKED_MEDIA } from "./layout-media";
 import styles from "./portfolio.module.css";
 
 
@@ -102,9 +102,11 @@ export function PortfolioHub() {
     if (!main) return;
     const place = () => {
       const line = getComputedStyle(main, "::before"), box = main.getBoundingClientRect();
-      const top = box.top + parseFloat(line.top), height = parseFloat(line.height);
+      // Boxes on screen are scaled when the page fits the screen (screen-fit.ts); the line's own sizes are not.
+      const scale = box.height / (parseFloat(getComputedStyle(main).height) || box.height || 1) || 1;
+      const top = parseFloat(line.top), height = parseFloat(line.height);
       if (!height) return;
-      const at = (host: HTMLElement, y: number) => host.style.setProperty("--dot-delay", `${(1.5 + 5.4 * (y - top + 32) / (height + 128) - 0.25).toFixed(2)}s`);
+      const at = (host: HTMLElement, y: number) => host.style.setProperty("--dot-delay", `${(1.5 + 5.4 * ((y - box.top) / scale - top + 32) / (height + 128) - 0.25).toFixed(2)}s`);
       main.querySelectorAll<HTMLElement>("[class*=quickLinks], #hub-menu-list").forEach(host => { const r = host.getBoundingClientRect(); if (r.height) at(host, r.top + r.height / 2); });
       const column = main.querySelector<HTMLElement>("h1")?.parentElement?.parentElement;
       if (column) at(column, column.getBoundingClientRect().bottom - 10);
@@ -201,6 +203,16 @@ export function PortfolioHub() {
     if (active) close();
     setPhilosophy(true);
   }
+
+  // On a phone the page sits below the menu: bring its title, and the orbit under it, into view.
+  useEffect(() => {
+    if (!philosophy || !window.matchMedia?.(PHONE_MEDIA).matches) return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Two frames on, once the page has settled into its phone order (the key moves below the page).
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() =>
+      document.getElementById("philosophy-title")?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" })); });
+    return () => cancelAnimationFrame(frame);
+  }, [philosophy]);
 
   useEffect(() => {
     if (!philosophy) return;
@@ -316,12 +328,20 @@ export function PortfolioHub() {
           <button type="button" className={styles.introLink} aria-haspopup="dialog" aria-controls="introduction-dialog" onClick={event => openIntroduction(event.currentTarget)}>
             <span aria-hidden="true">▶</span> Intro video <span className={styles.introLength}>70 s</span>
           </button>
+          {/* On Personal philosophy, the Moon steps aside for the page's key. */}
+          <PhilosophyKey className={styles.philosophyKey} shown={philosophy} />
         </div>
       </div>
       {/* 5–8 · The work. */}
       <HomeWork onProject={openProject} onWork={() => select("work")} />
       <PhilosophyView shown={philosophy} paused={paused} onPlay={openIntroduction} />
-      {philosophy && <button type="button" className={styles.philosophyClose} onClick={() => { setPhilosophy(false); document.getElementById("hub-philosophy")?.focus({ preventScroll: true }); }}><span aria-hidden="true">←</span> Back to home</button>}
+      {philosophy && <button type="button" className={styles.philosophyClose} onClick={() => {
+        setPhilosophy(false);
+        const item = document.getElementById("hub-philosophy");
+        item?.focus({ preventScroll: true });
+        // On a phone, back where the page was opened from: the menu (two frames on, once the home page is back above it).
+        if (window.matchMedia?.(PHONE_MEDIA).matches) requestAnimationFrame(() => requestAnimationFrame(() => item?.scrollIntoView({ block: "center" })));
+      }}><span aria-hidden="true">←</span> Back to home</button>}
       <CentralSystem paused={paused} onToggleMotion={() => setPaused(previous => !previous)} />
     </div>
     {/* Behind a card: the home page, dimmed and blurred. Clicking it closes the card, as with the profile card. */}

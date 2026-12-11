@@ -59,7 +59,7 @@ export function HomeWork({ onProject, onWork }: { onProject: (slug: ProjectSlug)
         {started
           ? <video ref={video} muted loop playsInline preload="none" poster={atlas.preview?.type === "video" ? atlas.preview.poster : undefined}
             aria-label="LeRobot State Atlas: the Gaussian Splat view of the real workspace" />
-          : atlas.preview?.type === "video" && <Image src={atlas.preview.poster} alt="LeRobot State Atlas: the workspace coverage view" width={1280} height={800} sizes="(max-width: 1000px) 100vw, 560px" priority />}
+          : atlas.preview?.type === "video" && <Image src={atlas.preview.poster} alt="LeRobot State Atlas: the workspace coverage view" width={1280} height={800} sizes="(max-width: 1000px) 100vw, (min-width: 1600px) 45vw, 560px" priority />}
         <button type="button" className={styles.mediaToggle} onClick={toggle} aria-label={playing ? "Pause the video" : "Play the video"}>{playing ? "Ⅱ Pause" : "▶ Play"}</button>
       </div>
       <div className={styles.featuredText}>
