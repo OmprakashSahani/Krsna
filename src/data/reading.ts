@@ -55,10 +55,10 @@ export const readingLists: { title: string; papers: Paper[] }[] = [
     ],
   },
   {
-    title: "For LeRobot State Atlas (scene reconstruction)",
+    title: "For LeRobot State Atlas (workspace reconstruction)",
     papers: [
       { title: "3D Gaussian Splatting for Real-Time Radiance Field Rendering", authors: "Bernhard Kerbl, Georgios Kopanas, Thomas Leimkühler, George Drettakis", venue: "SIGGRAPH 2023", href: "https://arxiv.org/abs/2308.04079",
-        why: "the method behind the Gaussian Splat view of the robot cell in State Atlas." },
+        why: "the method behind the Gaussian Splat workspace reconstruction in State Atlas." },
     ],
   },
 ];
