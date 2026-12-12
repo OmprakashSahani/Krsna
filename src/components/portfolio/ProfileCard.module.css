@@ -203,6 +203,16 @@
 .drawer .points li { display: list-item; }
 .drawer .where { margin: 6px 0 0; }
 .drawerFoot { margin-top: auto; padding-top: 24px; }
+/* The paper, first in Experience: the drawer's one purple mark, as on Now and About. */
+.drawer .list > li[data-focus] > b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 9px 2px 0; border-radius: 50%; background: var(--feature, #a9abff); vertical-align: middle; }
+.drawerContact { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; line-height: 1.9; }
+.drawerContact a { color: var(--body); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.drawerContact a:hover { text-decoration-color: var(--accent); }
+/* The paper, first in Experience: the drawer's one purple mark, as on Now and About. */
+.drawer .list > li[data-focus] > b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 9px 2px 0; border-radius: 50%; background: var(--feature, #a9abff); vertical-align: middle; }
+.drawerContact { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; line-height: 1.9; }
+.drawerContact a { color: var(--body); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.drawerContact a:hover { text-decoration-color: var(--accent); }
 .drawerFoot .primary { min-height: 36px; padding: 0 16px; border: 1px solid rgb(185 197 216 / 40%); border-radius: 999px; background: none; color: var(--ink); font: 500 12px/34px var(--font-editorial-mono); cursor: pointer; }
 .drawerFoot .primary:hover { background: var(--hover); }
 /* It fills the right side, like the other sections: no dimming, no border, the column stays usable. */
@@ -227,3 +237,8 @@
 /* Two tabs, one row of two each: the profile fits on one screen. */
 .drawerTabs { display: flex; gap: 8px; margin-top: 18px; }
 .drawerRow { min-height: 0; }
+
+/* Coursework in the drawer, grouped. */
+.courseworkLabel { margin: 10px 0 0; color: var(--muted); font: 10.5px/1.6 var(--font-editorial-mono); letter-spacing: .06em; text-transform: uppercase; }
+.courseworkLabel + .points { margin-top: 4px; }
+.points .courseGroup { color: var(--ink); font-weight: 600; font-size: inherit; }

@@ -11,13 +11,15 @@ function visibleRead(panel: HTMLElement | null) {
   return [...panel?.querySelectorAll("[data-narration-root]") ?? []].find(root => !root.closest("[hidden]")) ?? null;
 }
 
-export function SidePanel({ section, open, long = false, readKey, onClose, children }: {
+export function SidePanel({ section, open, long = false, readKey, related, onClose, children }: {
   section: PanelDefinition;
   open: boolean;
   // A long read is showing (About, a case study, a post): it gets the progress line and, in a card, a contents list.
   long?: boolean;
   // Which long read is showing, so its contents list is rebuilt when it changes.
   readKey?: string;
+  // A post's related links, shown under its contents when they sit in a column beside the text.
+  related?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -104,7 +106,7 @@ export function SidePanel({ section, open, long = false, readKey, onClose, child
   }
 
   // data-card: a card in the centre (desktop), whether open or closing; otherwise a panel beside the Moon.
-  return <aside ref={panel} id={`portfolio-panel-${section.side}`} className={styles.panel} data-side={section.side} data-open={open} data-card={section.card} data-long={long} aria-labelledby={`panel-title-${section.side}`} aria-hidden={!open} inert={!open}>
+  return <aside ref={panel} id={`portfolio-panel-${section.side}`} className={styles.panel} data-side={section.side} data-open={open} data-card={section.card} data-long={long} data-read={readKey?.startsWith("post:") ? "post" : undefined} aria-labelledby={`panel-title-${section.side}`} aria-hidden={!open} inert={!open}>
     <div className={styles.panelTop}>
       <h2 id={`panel-title-${section.side}`} ref={heading} tabIndex={-1}>{section.index && <><span>{section.index} /</span>{" "}</>}{section.label}</h2>
       <button type="button" onClick={onClose} aria-label={`Close ${section.label.toLowerCase()}`}><span aria-hidden="true">×</span></button>
@@ -112,10 +114,11 @@ export function SidePanel({ section, open, long = false, readKey, onClose, child
     </div>
     <div className={styles.panelBody}>
       {long && section.card && headings.length > 1 && <nav className={styles.contents} aria-label="Contents">
-        <p>Contents</p>
+        <p>On this page</p>
         <ol>{headings.map((item, index) => <li key={index}>
           <button type="button" aria-current={index === current ? "location" : undefined} onClick={() => jump(item.element)}>{item.text}</button>
         </li>)}</ol>
+        {related && <div className={styles.contentsRelated}><p>Related</p>{related}</div>}
       </nav>}
       <div className={styles.panelContent}>{children}</div>
     </div>

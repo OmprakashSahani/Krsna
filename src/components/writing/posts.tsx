@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
+import { nowPaper } from "@/data/now";
 import type { PostSlug } from "@/data/writing";
 import styles from "./post.module.css";
 
@@ -72,7 +74,113 @@ function WhereRobotDemonstrationsGo() {
   </>;
 }
 
+function StartingMyFirstPaper() {
+  return <>
+    <p>Robot-learning datasets are usually described by size: how many episodes, how many hours, how many tasks. Those numbers say how much data there is. They don’t say where the robot actually went.</p>
+    <p>That matters for imitation learning. A policy learns from demonstrations, so a part of the workspace that no demonstration visits is a place where the policy has nothing to copy. Two datasets with the same number of hours can cover very different amounts of space.</p>
+    <p>So my first paper starts with a simple question: how much of its reachable workspace does an open dual-arm dataset actually cover, and does better coverage produce better policies?</p>
+
+    <h4 data-contents>What I measured</h4>
+    <p>I started with Dream Machines’ public dataset <code>actuator_unboxing_4h_diverse</code> on Hugging Face, recorded on a bimanual DK1 robot. Using LeRobot State Atlas, I:</p>
+    <ul>
+      <li>read the joint states from every frame (50 frames per second),</li>
+      <li>used the robot’s URDF and forward kinematics to compute where each arm’s tool was in 3D,</li>
+      <li>divided space into 2 cm cubes and counted which cubes each tool passed through, and in which episodes.</li>
+    </ul>
+    <p>This first pass uses the ten episodes in my demo export: 5,124 frames per arm.</p>
+    <figure className={styles.figure}>
+      <Image src="/images/writing/coverage-episodes-0-9.webp" width={1000} height={780} sizes="(max-width: 700px) 100vw, 640px"
+        alt="LeRobot State Atlas, episodes 0 to 9: the 2 cm cubes both arms’ tools passed through, drawn in 3D above a grid and shaded by how many frames fell in each." />
+      <figcaption>The coverage view in LeRobot State Atlas for these ten episodes: every 2 cm cube either arm’s tool passed through, shaded by visits (1 to 194 frames), shown at the measured 68.5 cm spacing.</figcaption>
+    </figure>
+
+    <h4 data-contents>What ten episodes show</h4>
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
+        <thead><tr><th scope="col"><span className="sr-only">Measure</span></th><th scope="col">Left arm</th><th scope="col">Right arm</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2 cm cubes visited</th><td>660</td><td>564</td></tr>
+          <tr><th scope="row">Share of all frames spent in the busiest 10% of cubes</th><td>58%</td><td>47%</td></tr>
+          <tr><th scope="row">Cubes seen in only one of the ten episodes</th><td>524 (79%)</td><td>409 (73%)</td></tr>
+          <tr><th scope="row">Cubes seen in at least five of the ten episodes</th><td>13</td><td>15</td></tr>
+          <tr><th scope="row">Frames spent in the single busiest cube</th><td>194</td><td>90</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Two patterns stand out:</p>
+    <ul>
+      <li><strong>Time is concentrated.</strong> On the left arm, more than half of all frames fall in a tenth of the visited space. That’s where the task happens: grasping, holding, placing.</li>
+      <li><strong>Most of the space is visited once.</strong> About three-quarters of the cubes each arm passed through appear in a single episode only. A policy sees those regions once, in one context.</li>
+    </ul>
+
+    <h4 data-contents>What this does and doesn’t show yet</h4>
+    <p>I want to be careful about what ten episodes can support.</p>
+    <ul>
+      <li><strong>There’s no denominator yet.</strong> I’ve counted the cubes the arms visited, not what fraction of the reachable workspace that is. Computing the reachable volume from the URDF is the next step. Until then, I can’t give a coverage percentage.</li>
+      <li><strong>Ten episodes is a small slice of a larger dataset.</strong> More episodes will fill in more cubes. The question is how fast, and whether some regions stay rare however much data is added.</li>
+      <li><strong>Frames aren’t diversity.</strong> A cube where the arm moved slowly collects many frames without adding variety.</li>
+      <li><strong>The two arms’ relative position is provisional.</strong> The export places the arm bases 0.8 m apart, but Dream Machines measured the spacing on their robot cell as 68.5 cm, and the arms’ orientation and height aren’t calibrated yet. This changes where the two arms sit relative to each other, not the per-arm counts above, because each arm’s cubes are counted relative to its own base.</li>
+    </ul>
+
+    <h4 data-contents>What comes next</h4>
+    <ol>
+      <li>Run the same measurement on the full dataset, and on other open dual-arm datasets.</li>
+      <li>Compute each robot’s reachable workspace, so coverage becomes a real percentage.</li>
+      <li>Test the main question in simulation: train ACT policies on training sets of equal size but different coverage, and compare how often they succeed (3 seeds, 50 rollouts each).</li>
+    </ol>
+    <p>I’m aiming for an ICRA 2027 workshop paper and an arXiv preprint, and I’ll post the results here as they come in, including the ones that don’t work out.</p>
+    <p className={styles.boundary}>Thanks to Dream Machines for publishing their data openly. This analysis uses only that public dataset.</p>
+  </>;
+}
+
+function ReadingLocoFormer() {
+  return <>
+    <p>I’m reading <cite>{nowPaper.title}</cite> by {nowPaper.authors} ({nowPaper.venue}). My background is computer science, not robotics, so these notes explain it through ideas I already knew: caches, buffers and context switches.</p>
+
+    <h4 data-contents>The problem: robot controllers with very short memory</h4>
+    <p>Most learned walking controllers decide each action from a few hundred milliseconds of recent history. That’s enough when a policy is trained for one robot. It isn’t enough to work out which robot you are: how long your legs are, whether a motor has failed, whether someone added weight.</p>
+    <p>In software terms, it’s like a program that only sees the last few instructions it ran. It can react, but it can’t learn from what happened a few seconds earlier.</p>
+
+    <h4 data-contents>The idea: much longer memory, kept across attempts</h4>
+    <p>LocoFormer makes two changes:</p>
+    <ol>
+      <li><strong>Train on a huge variety of robots.</strong> The policy is trained with reinforcement learning (PPO) in simulation on procedurally generated bipeds and quadrupeds, legged and wheeled, with physical properties randomised far more than usual. To succeed, it has to work out what body it’s in from experience.</li>
+      <li><strong>Extend the memory by orders of magnitude, across attempts.</strong> Each training episode contains several trials, and memory carries over from one trial to the next. If the robot falls, the next attempt can use what went wrong.</li>
+    </ol>
+    <p>The second change is the one that caught my attention. It’s like a process that keeps its working state across a restart instead of starting cold.</p>
+
+    <h4 data-contents>How the memory works: a cache with a fixed size</h4>
+    <p>Attention over a long history is expensive: its cost grows with the square of the context length, and at 50 control steps per second the history grows quickly. LocoFormer uses a Transformer-XL backbone to keep this manageable:</p>
+    <ul>
+      <li>The history is split into fixed-length segments.</li>
+      <li>When processing the current segment, the model also attends to a cached copy of the previous segment. That cache is read-only during training: no gradients flow back into it.</li>
+      <li>Each layer can reach one segment further back, so effective memory grows with layers × segment length. The paper’s example: 6 layers with 128-step segments gives up to 896 timesteps, about 18 seconds at 50 Hz.</li>
+    </ul>
+    <p>At deployment, a KV cache keeps only the most recent stretch of history (2 × segment length − 1 timesteps), so each new step costs time in proportion to the history length instead of its square.</p>
+    <p>To me this looks like a familiar systems pattern: a bounded ring buffer of recent state, plus a layered design that lets information from beyond the buffer still have an effect.</p>
+
+    <h4 data-contents>What it achieves</h4>
+    <ul>
+      <li><strong>Unseen robots in simulation:</strong> across 10 robots it was never trained on, LocoFormer scored 0.96 zero-shot and 0.98 after a 5-second adaptation window. For comparison: a specialist policy trained on each robot 0.99, a shorter-memory policy given the robot’s kinematics 0.78, and a GRU policy 0.37.</li>
+      <li><strong>Real robots, situations it never trained on:</strong> with a knee locked, a quadruped walked on three legs after 2–3 seconds. With its lower legs removed, it found a new gait after 7–8 seconds. As an unstable biped with no ankle joint, it fell on the first trial and walked stably by the third, using memory of the failed attempts.</li>
+      <li><strong>Cost:</strong> training took about 500 times the compute of a single-robot policy, but across 100,000 robots, so the cost per robot is much lower.</li>
+    </ul>
+
+    <h4 data-contents>The questions I’m taking from it</h4>
+    <p>This is the basis for my second research question: how much memory does a robot policy need to adapt?</p>
+    <ul>
+      <li>How does adaptation improve as the cache grows: is it steady, or are there thresholds?</li>
+      <li>What does the memory cost at real-time control rates, in latency and in GPU memory?</li>
+      <li>Could a smaller buffer plus a compressed summary of older history keep most of the benefit?</li>
+    </ul>
+    <p>These are systems questions as much as learning questions, which is why this paper appeals to me as a software engineer. I’ll write more once I start running experiments.</p>
+    <p className={styles.paperLink} data-narration-skip>Paper: <a href={nowPaper.href} target="_blank" rel="noopener noreferrer">arXiv 2509.23745 ↗<span className="sr-only"> (opens in a new tab)</span></a></p>
+  </>;
+}
+
 export const postBodies: Record<PostSlug, () => ReactNode> = {
+  "starting-my-first-paper": StartingMyFirstPaper,
+  "reading-locoformer": ReadingLocoFormer,
   "generation-and-governance": GenerationAndGovernance,
   "measure-search-changes": MeasureSearchChanges,
   "where-robot-demonstrations-go": WhereRobotDemonstrationsGo,

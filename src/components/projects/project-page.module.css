@@ -232,3 +232,142 @@
   .glance dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
   .glance dl > div:nth-child(2) { border-top: 0; }
 }
+
+/* The Research callout under At a glance on LeRobot State Atlas: purple marks the paper across the site. */
+.researchCallout {
+  margin: 0 0 2.5rem;
+  padding: 18px 20px;
+  border: 1px solid rgb(169 171 255 / 34%);
+  border-radius: 12px;
+  background: rgb(169 171 255 / 5%);
+}
+
+.researchCallout p {
+  margin: 0;
+  color: var(--body, var(--ink));
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.researchCalloutLabel {
+  color: var(--feature, #a9abff);
+  font: 500 10.5px/1.5 var(--font-editorial-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.researchCallout .researchCalloutLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 10px;
+  font-size: 13.5px;
+}
+
+.researchCalloutLinks a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgb(169 171 255 / 50%);
+  text-underline-offset: 3px;
+}
+
+.researchCalloutLinks a:hover {
+  text-decoration-color: var(--feature, #a9abff);
+}
+
+/* Lists, tables and pictures in the newer case studies (Codex Benchmark Guardian, ThermalShift AI). */
+.storyList {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.storyList li + li {
+  margin-top: .5rem;
+}
+
+.storyList strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+}
+
+.evidenceTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.evidenceTable th,
+.evidenceTable td {
+  overflow-wrap: normal;
+  word-break: normal;
+  padding: .6rem .75rem .6rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.evidenceTable thead th {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.evidenceTable tbody th {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.evidenceTable code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.projectFigure,
+.certificateFigure {
+  margin: 0 0 2rem;
+}
+
+.projectFigure a,
+.certificateFigure a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.projectFigure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #000;
+}
+
+.projectFigure img,
+.certificateFigure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.certificateFigure {
+  max-width: 420px;
+  margin-top: 2.5rem;
+}
+
+.projectFigure figcaption,
+.certificateFigure figcaption {
+  margin-top: .65rem;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}

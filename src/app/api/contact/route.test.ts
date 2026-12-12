@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
 
+// Upstash is never called in tests: this stands in for its rate limiter.
+const upstashLimit = vi.hoisted(() => vi.fn());
+vi.mock("@upstash/ratelimit", () => ({
+  Ratelimit: Object.assign(class { limit = upstashLimit; }, { slidingWindow: () => ({}) }),
+}));
+
 const deliveryEnv = {
   RESEND_API_KEY: "test-api-key",
   CONTACT_TO_EMAIL: "owner@example.test",
@@ -10,6 +16,7 @@ const fetchMock = vi.fn<typeof fetch>();
 let unexpectedFetchCalls = 0;
 
 beforeEach(() => {
+  upstashLimit.mockReset();
   unexpectedFetchCalls = 0;
   fetchMock.mockReset().mockImplementation(async () => {
     unexpectedFetchCalls += 1;
@@ -186,5 +193,71 @@ describe("POST /api/contact", () => {
       body: stream, duplex: "half",
     };
     await expectFailure(new Request("https://portfolio.example.test/api/contact", init), 413, "invalid_request");
+  });
+
+  it("pretends to send, and sends nothing, when the hidden honeypot field is filled", async () => {
+    const response = await POST(request({ message: "Buy now", website: "https://spam.example.test" }, { "x-real-ip": "203.0.113.1" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sends normally when the honeypot is present but empty", async () => {
+    await expectSuccess(request({ message: "Hello", website: "" }, { "x-real-ip": "203.0.113.2" }));
+  });
+
+  it("allows 3 notes per visitor per hour, then answers 429 with Retry-After", async () => {
+    const visitor = { "x-real-ip": "203.0.113.3" };
+    for (let note = 0; note < 3; note += 1) {
+      fetchMock.mockResolvedValueOnce(Response.json({ id: `delivery-${note}` }));
+      expect((await POST(request({ message: `Note ${note}` }, visitor))).status).toBe(200);
+    }
+    const limited = await POST(request({ message: "One more" }, visitor));
+    expect(limited.status).toBe(429);
+    expect(await limited.json()).toEqual({ error: "rate_limited" });
+    expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(3500);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    // Another visitor is counted separately.
+    fetchMock.mockResolvedValueOnce(Response.json({ id: "other-visitor" }));
+    expect((await POST(request({ message: "Hello" }, { "x-real-ip": "203.0.113.4" }))).status).toBe(200);
+  });
+
+  it("counts a note that reached the limit check, even if its delivery failed", async () => {
+    const visitor = { "x-real-ip": "203.0.113.5" };
+    fetchMock.mockResolvedValueOnce(new Response("error", { status: 500 }));
+    expect((await POST(request({ message: "Failed" }, visitor))).status).toBe(502);
+    for (let note = 0; note < 2; note += 1) {
+      fetchMock.mockResolvedValueOnce(Response.json({ id: `delivery-${note}` }));
+      expect((await POST(request({ message: `Note ${note}` }, visitor))).status).toBe(200);
+    }
+    expect((await POST(request({ message: "One more" }, visitor))).status).toBe(429);
+  });
+
+  it("sends the note trimmed, and measures its length after trimming", async () => {
+    await expectSuccess(request({ message: `  ${"a".repeat(3000)}  ` }));
+    expect(sentPayload().text).toBe(`Message:\n${"a".repeat(3000)}\n\nReply email:\nAnonymous`);
+  });
+
+  it("uses Upstash Redis for the count when it is connected, keyed by a hash of the IP", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.example.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test-token");
+    upstashLimit.mockResolvedValueOnce({ success: false, reset: Date.now() + 30 * 60 * 1000 });
+    const limited = await POST(request({ message: "Hello" }, { "x-real-ip": "203.0.113.6" }));
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(1790);
+    expect(upstashLimit).toHaveBeenCalledTimes(1);
+    expect(upstashLimit.mock.calls[0][0]).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("falls back to the Runtime Cache when Upstash cannot be reached", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.example.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test-token");
+    upstashLimit.mockRejectedValue(new Error("unreachable"));
+    const visitor = { "x-real-ip": "203.0.113.7" };
+    for (let note = 0; note < 3; note += 1) {
+      fetchMock.mockResolvedValueOnce(Response.json({ id: `delivery-${note}` }));
+      expect((await POST(request({ message: `Note ${note}` }, visitor))).status).toBe(200);
+    }
+    expect((await POST(request({ message: "One more" }, visitor))).status).toBe(429);
   });
 });

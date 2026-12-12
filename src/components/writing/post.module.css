@@ -15,3 +15,24 @@
 .boundary { margin-top: 22px !important; padding-left: 14px; border-left: 1px solid var(--rule); color: var(--muted); font-size: 13.5px; line-height: 1.7; }
 .source { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 36px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); font: 11px/1.6 var(--font-editorial-mono); }
 .source span { flex-basis: 100%; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.post ul, .post ol { max-width: 40rem; margin: 0 0 18px; padding-left: 1.25rem; }
+.post li { margin: 0 0 8px; padding-left: 4px; }
+.post li::marker { color: var(--muted); }
+.post strong { color: var(--ink); font-weight: 500; }
+.figure { margin: 22px 0 26px; }
+.figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; }
+.figure figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.tableWrap { margin-block: 6px 20px; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
+.table thead th { color: var(--muted); font: 500 10px/1.6 var(--font-editorial-mono); letter-spacing: .06em; text-transform: uppercase; }
+.table tbody th { padding-left: 0; color: var(--body); font-weight: 400; text-align: left; }
+.table td { color: var(--ink); white-space: nowrap; }
+.paperLink { margin-top: 30px !important; padding-top: 16px; border-top: 1px solid var(--rule); font: 11px/1.6 var(--font-editorial-mono); }
+.paperLink a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+/* One centred reading column: text at most 640px (about 70 characters), the picture and the table up to 840px,
+   so a wide panel isn't left empty on one side. When the contents sit in a column beside the post, the post's
+   own column is 640px and this changes nothing. (Doubled class: outranks the Listen bar's own margins.) */
+.post.post > * { box-sizing: border-box; max-width: 640px; margin-left: auto; margin-right: auto; }
+.post.post > :is(.figure, .tableWrap) { max-width: 840px; }
+.post.post > .back { display: block; width: fit-content; margin-left: max(0px, calc((100% - 640px) / 2)); }

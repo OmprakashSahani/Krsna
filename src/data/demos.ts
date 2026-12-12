@@ -39,6 +39,7 @@ export const demos: Demo[] = [
     video: { src: introduction.video, poster: introduction.poster, label: "Introduction video", captions: introduction.captions },
     links: [],
   },
+  // The same descriptions as Current work, and one link order on every card: Live demo, Case study, GitHub.
   ...["LeRobot State Atlas", "Codex Benchmark Guardian"].map(title => ({
     title, area: project(title).area, text: project(title).description, video: videoOf(title), links: links(title),
   })),

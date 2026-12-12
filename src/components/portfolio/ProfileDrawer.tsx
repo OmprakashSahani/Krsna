@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { profileEducation, profileEducationDetails, profileHackathons, profileNow, profileProjects, profileSkills, profileWorkSetup } from "@/data/profile";
+import { profileEducation, profileEducationDetails, profileHackathons, profileGitHub, profileNow, profileProjects, profileSkills, profileWorkSetup, resumePath } from "@/data/profile";
+import { nowEmail } from "@/data/now";
 import styles from "./ProfileCard.module.css";
 
 // Profile › opens the profile across the whole right side, like the other sections, with the column still in
@@ -36,7 +37,7 @@ export function ProfileDrawer({ open, onClose }: { open: boolean; onClose: () =>
       <div id="drawer-tab-panel" role="tabpanel" aria-labelledby={`drawer-tab-${tab}`}>
       {tab === "background" && <div className={styles.drawerRow}>
       <Block id="drawer-experience" label="Experience">
-        <ul className={styles.list}>{profileNow.map(item => <li key={item.title}>
+        <ul className={styles.list}>{profileNow.map(item => <li key={item.title} data-focus={item.focus || undefined}>
           {item.href ? <External href={item.href}>{item.title}</External> : <b>{item.title}</b>}
           <span>{item.detail}</span>
           {item.points && <ul className={styles.points}>{item.points.map(point => <li key={point}>{point}</li>)}</ul>}
@@ -52,7 +53,11 @@ export function ProfileDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <b>{item.school}</b>
               <span className={styles.schoolMeta}>{item.title} · {item.years} · {details.place}</span>
               <span className={styles.schoolResult}>{item.result}</span>
-              <ul className={styles.points}>{details.points.map(point => <li key={point}>{point}</li>)}</ul>
+              {details.points.length > 0 && <ul className={styles.points}>{details.points.map(point => <li key={point}>{point}</li>)}</ul>}
+              {details.coursework && <>
+                <p className={styles.courseworkLabel}>Coursework</p>
+                <ul className={styles.points}>{details.coursework.map(([group, courses]) => <li key={group}><b className={styles.courseGroup}>{group}:</b> {courses}</li>)}</ul>
+              </>}
             </div>
           </li>;
         })}</ul>
@@ -79,6 +84,11 @@ export function ProfileDrawer({ open, onClose }: { open: boolean; onClose: () =>
       </div>
 
       <footer className={styles.drawerFoot}>
+        <p className={styles.drawerContact}>
+          <a href={`mailto:${nowEmail}`}>{nowEmail}</a>
+          <span aria-hidden="true"> · </span><External href={profileGitHub}>GitHub</External>
+          <span aria-hidden="true"> · </span><External href={resumePath}>Résumé (PDF)</External>
+        </p>
         <button type="button" className={styles.primary} onClick={() => dialog.current?.close()}>Close ×</button>
       </footer>
     </div>}

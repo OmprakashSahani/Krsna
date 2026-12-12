@@ -28,9 +28,11 @@ it.each(postOrder)("opens %s inside the Writing panel and returns to the list", 
   expect(window.location.search).toBe(`?panel=writing&post=${slug}`);
   const post = within(writing).getByRole("article", { name: posts[slug].title });
   expect(within(post).getByRole("heading", { level: 3, name: posts[slug].title })).toBeTruthy();
-  expect(post.querySelector("dl")?.children.length).toBeGreaterThan(2);
+  expect(post.querySelectorAll("h4[data-contents]").length).toBeGreaterThan(2);
   expect(document.activeElement?.textContent).toBe("← WRITING");
-  expect(within(post).getByRole("link", { name: /case study ↗$/ }).getAttribute("href")).toBe(projectHref(posts[slug].project));
+  const { project } = posts[slug];
+  if (project) expect(within(post).getByRole("link", { name: /case study ↗$/ }).getAttribute("href")).toBe(projectHref(project));
+  else expect(within(post).queryByRole("link", { name: /case study ↗$/ })).toBeNull();
   fireEvent.click(within(post).getByRole("button", { name: "← WRITING" }));
   expect(window.location.search).toBe("?panel=writing");
   expect(view.queryByRole("article", { name: posts[slug].title })).toBeNull();

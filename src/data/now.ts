@@ -1,16 +1,23 @@
 import type { ProjectSlug } from "./project-details";
-import { availability } from "./site";
-import { profileWorkSetup } from "./profile";
 
-// Now: what Omprakash is working on and open to, dated. Every line here is his own wording from elsewhere on
-// the site (the LeRobot State Atlas case study, the résumé, the old Contact panel); update it every month or two.
+// Now: what Omprakash is working on and open to, dated, in his words (December 2026). The paper comes first, so
+// the home strip, this page and Research interest tell one story. Update it every month, e.g. "Dataset analysis
+// done, starting simulation runs."
 export const nowUpdated = { label: "December 2026", date: "2026-12" };
 
-// Each item links to its case study (slug) or elsewhere (href).
-export const nowBuilding: readonly ({ title: string; text: string; slug: ProjectSlug } | { title: string; text: string; href: string })[] = [
+// Each item links to its case study (slug), or is the current paper, linking to a section of the site.
+// The paper is the page's one purple card (purple means "this is my work", grey means context).
+export const nowBuilding: readonly ({ title: string; text: string; slug: ProjectSlug } | { title: string; text: string; target: string; section: "research"; label: string })[] = [
+  {
+    title: "Workspace coverage in robot-learning datasets",
+    text: "Measuring how much of the reachable workspace open dual-arm datasets actually cover, starting with Dream Machines’ public data on Hugging Face. Next, I’ll test in simulation whether higher-coverage data trains better policies.",
+    target: "ICRA 2027 workshop · arXiv preprint",
+    section: "research",
+    label: "Research interest",
+  },
   {
     title: "LeRobot State Atlas",
-    text: "Extending the atlas toward reconstructed environment context using Gaussian Splatting, together with viewing diagnostics, camera constraints, and the calibration work required to relate the reconstructed scene to the robot workspace.",
+    text: "The tool behind the paper. I’m adding the coverage measurements to it, and keeping the Gaussian Splatting scene work as a side track.",
     slug: "lerobot-state-atlas",
   },
 ];
@@ -24,18 +31,23 @@ export const nowPaper = {
   href: "https://arxiv.org/abs/2509.23745",
 };
 
-// In Omprakash's words (December 2026), lightly edited.
+// What he is learning: specific things, matching the "Currently learning" line on his résumé.
 export const nowLearning: { text: string; title?: string; link?: { label: string; href: string } }[] = [
+  { text: "PyTorch, by training small models from scratch." },
+  { text: "Imitation learning: ACT and Diffusion Policy, the methods the coverage experiments use." },
+  { text: "Reinforcement learning: PPO, as background for LocoFormer." },
   {
     title: nowPaper.title,
-    text: `Reading {title}, by ${nowPaper.authors} (${nowPaper.venue}).`,
+    text: `Reading {title} (${nowPaper.surnames}; ${nowPaper.venue}).`,
     link: { label: "The paper", href: nowPaper.href },
   },
-  { text: "Humanoid robotics more broadly." },
-  { text: "Machine-learning techniques, and how to apply ML within software engineering." },
-  { text: "Exploring Dream Machines’ robot-arm data on Hugging Face." },
+  { text: "Math foundations: linear algebra and probability, a little every day." },
 ];
 
-export const nowOpenTo = [availability, profileWorkSetup];
+export const nowOpenTo = [
+  "Roles and research collaborations in ML systems, robot-learning data and AI evaluation.",
+  "Based in Kolhapur, India · available now · open to remote work and relocation · full-time, research and contract roles.",
+];
 
-export const nowHello = "If you’re working on something interesting in ML systems, research engineering, developer tools, or just want to say hello, feel free to reach out.";
+export const nowHello = "If you’re working on robot learning, ML systems or evaluation, or just want to say hello, I’d like to hear from you.";
+export const nowEmail = "hello@omprakashsahani.com";

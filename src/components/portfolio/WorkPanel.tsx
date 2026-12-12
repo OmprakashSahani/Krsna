@@ -16,12 +16,13 @@ const currentProjects: Project[] = [
   "ThermalShift AI",
 ].map(title => projects.find(project => project.title === title)!);
 
-export function WorkPanel({ active, showPreview, project: selectedProject, onProject, onBack }: {
+export function WorkPanel({ active, showPreview, project: selectedProject, onProject, onBack, onNavigate }: {
   active: boolean;
   showPreview: boolean;
   project: ProjectSlug | null;
   onProject: (slug: ProjectSlug) => void;
   onBack: () => void;
+  onNavigate?: (href: string) => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const listScroll = useRef(0);
@@ -56,6 +57,7 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
     <div ref={list} hidden={Boolean(selectedProject)} className={styles.cardGrid} data-columns="2">
       {currentProjects.map((project, index) => <article key={project.title} className={styles.project}>
         <p className={styles.annotation}>{String(index + 1).padStart(2, "0")} / {project.area}</p>
+        {project.focus && <p className={styles.projectFocus}>{project.focus}</p>}
         <h3>{project.title}</h3><p>{project.description}</p>
         {showPreview && project.preview?.type === "illustration" && (
           <Image className={styles.video} src={project.preview.src} alt={project.preview.alt} width={800} height={500} unoptimized />
@@ -70,6 +72,23 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
             playsInline
             preload="metadata"
           />
+        )}
+        {showPreview && project.preview?.type === "screenshot" && (
+          <a
+            href={project.preview.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.preview.label} (opens in a new tab)`}
+          >
+            <Image
+              className={styles.video}
+              src={project.preview.src}
+              alt={project.preview.alt}
+              width={project.preview.width}
+              height={project.preview.height}
+              sizes={stackedSizes("100vw", "50vw")}
+            />
+          </a>
         )}
         {showPreview && project.preview?.type === "certificate" && (
           <a
@@ -94,7 +113,7 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
             event.preventDefault();
             listScroll.current = list.current?.closest("aside")?.scrollTop ?? 0;
             onProject(project.slug!);
-          }}>View project ↗</a>}
+          }}>View project →</a>}
           {project.liveDemo && (
             <a
               href={project.liveDemo}
@@ -109,6 +128,6 @@ export function WorkPanel({ active, showPreview, project: selectedProject, onPro
         </div>
       </article>)}
     </div>
-    {selectedProject && <ProjectDetailContent project={selectedProject} onBack={onBack} />}
+    {selectedProject && <ProjectDetailContent project={selectedProject} onBack={onBack} onNavigate={onNavigate} />}
   </>;
 }

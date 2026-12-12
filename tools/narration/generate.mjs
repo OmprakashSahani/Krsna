@@ -19,6 +19,13 @@ const audioDir = path.join(root, "public/audio/narration");
 
 // How the text is said, not what it says: spell out acronyms, read symbols as words.
 const SAY = [
+  [/(\d\.\d+) cm\b/g, "$1 centimetres"], [/\bPR\b/g, "P R"], [/\bCI\b/g, "C I"], [/\bPUE\b/g, "P U E"],
+  [/\bCP-SAT\b/g, "C P SAT"], [/\bOR-Tools\b/g, "O R Tools"], [/\bP(10|90)\b/g, "P $1"],
+  [/\bThermalShift\b/g, "Thermal Shift"], [/\bFortyGuard\b/g, "Forty Guard"],
+  [/(\d)–(\d)/g, "$1 to $2"], [/\s×\s/g, " times "], [/\s−\s/g, " minus "], [/(\d) cm\b/g, "$1 centimetre"], [/(\d) Hz\b/g, "$1 hertz"],
+  [/\bACT\b/g, "A C T"], [/\bPPO\b/g, "P P O"], [/\bGRU\b/g, "G R U"], [/\bKV\b/g, "K V"], [/\bGPU\b/g, "G P U"],
+  [/\bICRA\b/g, "I C R A"], [/\bCoRL\b/g, "Coral"], [/\bDK1\b/g, "D K 1"], [/\bTransformer-XL\b/g, "Transformer X L"],
+  [/\barXiv\b/g, "archive"], [/\b3D\b/g, "3 D"], [/\b4h\b/g, "4 hour"],
   [/\bTF-IDF\b/g, "T F I D F"], [/\bBM25\b/g, "B M 25"], [/\bNDCG\b/g, "N D C G"], [/\bMRR\b/g, "M R R"],
   [/\bJSONL\b/g, "Jason L"], [/\bqrels\b/g, "Q rels"], [/\bURDF\b/g, "U R D F"], [/\bMCP\b/g, "M C P"],
   [/\bCLI\b/g, "C L I"], [/\bFastAPI\b/g, "Fast A P I"], [/\bHTTP\b/g, "H T T P"], [/\bAPI\b/g, "A P I"],

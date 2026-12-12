@@ -1,10 +1,16 @@
+import { ipAddress } from "@vercel/functions";
 import { isValidNoteEmail } from "@/lib/contact";
+import { checkNoteLimit } from "@/lib/note-rate-limit";
 
 const MAX_MESSAGE_LENGTH = 3000;
 const MAX_BODY_BYTES = 20000;
 
-function failure(status: number, error = "send_failed") {
-  return Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+function failure(status: number, error = "send_failed", headers: Record<string, string> = {}) {
+  return Response.json({ error }, { status, headers: { "Cache-Control": "no-store", ...headers } });
+}
+
+function sent() {
+  return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -45,10 +51,20 @@ export async function POST(request: Request) {
   } catch {
     return failure(400, "invalid_request");
   }
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)
-    || Object.keys(payload).some((key) => key !== "message" && key !== "email")
-    || !("message" in payload) || typeof payload.message !== "string"
-    || !payload.message.trim() || payload.message.length > MAX_MESSAGE_LENGTH) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return failure(400, "invalid_message");
+
+  // 1. The honeypot: a field people never see, so only a bot fills it. Pretend it was sent, and send nothing.
+  if ("website" in payload && payload.website !== "" && payload.website != null) return sent();
+
+  // 2. At most 3 notes per visitor per hour.
+  const limit = await checkNoteLimit(ipAddress(request));
+  if (!limit.allowed) return failure(429, "rate_limited", { "Retry-After": String(limit.retryAfterSeconds) });
+
+  // 3. Check the inputs here too: the browser's checks are easy to skip. A note is 1–3,000 characters once
+  // trimmed; the email is optional, and when given must look like one (at most 254 characters).
+  const message = "message" in payload && typeof payload.message === "string" ? payload.message.trim() : "";
+  if (Object.keys(payload).some((key) => key !== "message" && key !== "email" && key !== "website")
+    || !message || message.length > MAX_MESSAGE_LENGTH) {
     return failure(400, "invalid_message");
   }
   const suppliedEmail = "email" in payload ? payload.email : "";
@@ -60,7 +76,7 @@ export async function POST(request: Request) {
     return failure(400, "invalid_email");
   }
 
-  // These values are server-only. Delivery stays unavailable until all three are configured.
+  // 4. Send. These values are server-only; delivery stays unavailable until all three are configured.
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const to = process.env.CONTACT_TO_EMAIL?.trim();
   const from = process.env.CONTACT_FROM_EMAIL?.trim();
@@ -72,7 +88,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from, to: [to], subject: "New portfolio note",
-        text: `Message:\n${payload.message.trim()}\n\nReply email:\n${email || "Anonymous"}`,
+        text: `Message:\n${message}\n\nReply email:\n${email || "Anonymous"}`,
         ...(email ? { reply_to: email } : {}),
       }),
       signal: AbortSignal.timeout(10000),
@@ -81,7 +97,7 @@ export async function POST(request: Request) {
     if (!response.ok) return failure(502);
     const result = await response.json();
     if (typeof result?.id !== "string" || !result.id) return failure(502);
-    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+    return sent();
   } catch {
     return failure(502);
   }

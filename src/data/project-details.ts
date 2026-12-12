@@ -6,6 +6,8 @@ export const projectDetails = {
   "lerobot-state-atlas": { title: "LeRobot State Atlas", description: "Robot workspace intelligence: an editorial account of LeRobot dataset analysis, forward kinematics, spatial coverage, and ongoing environment reconstruction work." },
   "searcheval-lab": { title: "SearchEval Lab", description: "Search evaluation and benchmarking infrastructure with lexical retrieval baselines, ranking metrics, latency tracking, saved artifacts, and regression comparison." },
   "evidencepatch": { title: "EvidencePatch", description: "Evidence-governance and verification infrastructure for clinical-software maintenance, with deterministic dispositions, repository impact analysis, and provenance checks." },
+  "codex-benchmark-guardian": { title: "Codex Benchmark Guardian", description: "Evidence-backed performance repair for pull requests: deterministic benchmark analysis, an immutable Repair Contract, a bounded Codex goal and a protected verification gate." },
+  "thermalshift-ai": { title: "ThermalShift AI", description: "Thermal-aware scheduling for distributed AI workloads: FortyGuard temperature data, a site-by-hour thermal-stress grid and an OR-Tools CP-SAT scheduler." },
 } as const;
 
 export type ProjectSlug = keyof typeof projectDetails;
