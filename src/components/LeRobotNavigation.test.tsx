@@ -48,7 +48,10 @@ it("retains the workspace pipeline, validation evidence, calibration boundaries 
   const approach = page.getByRole("region", { name: "Approach" }).textContent;
   for (const text of ["TRLC-DK1 follower URDF", "Forward kinematics", "exact distances between voxel centres", "does not establish calibrated physical geometry"]) expect(approach).toContain(text);
   const boundaries = page.getByRole("region", { name: "Boundaries" }).textContent;
-  expect(boundaries).toContain("0.8 m baseline spacing is a visualization assumption");
+  for (const text of ["0.8 m apart", "Dream Machines’ robot cell is 68.5 cm", "not yet calibrated", "ten selected episodes"]) expect(boundaries).toContain(text);
   expect(boundaries).toContain("not a validated digital twin");
+  // Every AI tool named in the sentence has its own line above it.
+  const workflow = page.getByRole("region", { name: "Development Workflow" }).textContent;
+  for (const text of ["Codex", "ChatGPT", "Claude", "Opus 5.5", "AI-assisted development (Codex, ChatGPT, Claude)"]) expect(workflow).toContain(text);
   expect(page.getByRole("link", { name: /Live Demo.*opens in a new tab/ }).getAttribute("href")).toBe("https://lerobot-state-atlas.vercel.app");
 });

@@ -4,7 +4,7 @@ export const sections = [
   { id: "about", index: "01", label: "About", side: "left", card: true },
   { id: "now", index: "02", label: "Now", side: "right", card: true },
   { id: "work", index: "03", label: "Current work", side: "left", card: true },
-  { id: "favorites", index: "04", label: "Favorites", side: "right", card: true },
+  { id: "reading", index: "04", label: "Reading", side: "right", card: true },
   { id: "research", index: "05", label: "Research interest", side: "right", card: true },
   { id: "writing", index: "06", label: "Writing", side: "left", card: true },
   { id: "demos", index: "07", label: "Demos", side: "left", card: true },

@@ -144,7 +144,7 @@
 .navLabel[data-section="about"] { left: calc(50% + var(--shift) - 149.2 * var(--u)); top: calc(50% - 378.8 * var(--u)); transform: translate(-100%, -50%); }
 .navLabel[data-section="now"] { left: calc(50% + var(--shift) + 149.2 * var(--u)); top: calc(50% - 378.8 * var(--u)); transform: translate(0, -50%); }
 .navLabel[data-section="work"] { left: calc(50% + var(--shift) + 360.3 * var(--u)); top: calc(50% - 156.9 * var(--u)); transform: translate(0, -50%); }
-.navLabel[data-section="favorites"] { left: calc(50% + var(--shift) + 360.3 * var(--u)); top: calc(50% + 156.9 * var(--u)); transform: translate(0, -50%); }
+.navLabel[data-section="reading"] { left: calc(50% + var(--shift) + 360.3 * var(--u)); top: calc(50% + 156.9 * var(--u)); transform: translate(0, -50%); }
 .navLabel[data-section="research"] { left: calc(50% + var(--shift) + 149.2 * var(--u)); top: calc(50% + 378.8 * var(--u)); transform: translate(0, -50%); }
 .navLabel[data-section="writing"] { left: calc(50% + var(--shift) - 149.2 * var(--u)); top: calc(50% + 378.8 * var(--u)); transform: translate(-100%, -50%); }
 .navLabel[data-section="demos"] { left: calc(50% + var(--shift) - 360.3 * var(--u)); top: calc(50% + 156.9 * var(--u)); transform: translate(-100%, -50%); }
@@ -200,7 +200,7 @@
   .panel[data-card="true"] .panelBody { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 48px; padding-inline: 48px; }
   .panel[data-card="true"] .panelContent { padding: 40px 0 72px; }
   /* About and the posts keep a comfortable line length; a case study uses the width for its facts. */
-  .panel[data-card="true"] .panelContent [data-narration-root]:not([data-project]) { max-width: 780px; }
+  .panel[data-card="true"] .panelContent [data-narration-root]:not([data-project], [data-post]) { max-width: 780px; }
 }
 @media (min-width: 1280px) {
   /* A long read's contents column is there from the first paint, so the text doesn't move when the list fills in. */
@@ -213,6 +213,7 @@
 .contents button { display: block; width: 100%; margin-left: -1px; padding: 7px 0 7px 14px; border: 0; border-left: 1px solid transparent; background: none; color: var(--muted); font: 11.5px/1.5 var(--font-editorial-mono); text-align: left; cursor: pointer; transition: color .2s, border-color .2s; }
 .contents button:hover { color: var(--ink); }
 .contents button[aria-current] { border-left-color: var(--ink); color: var(--ink); }
+.contentsRelated { display: none; }
 @media (min-width: 1101px) and (max-width: 1200px), (min-width: 1001px) and (max-width: 1200px) and (orientation: landscape) {
   .navLabel { font-size: 11px; gap: 7px; }
   .navMarker { width: 18px; }
@@ -539,4 +540,24 @@
   @container page (min-width: 1001px) and (max-height: 760px) { .menuList button { min-height: 24px; } }
   .quickLinks .actionPill, .quickLinks > a:not(.actionPill) { height: 38px; }
   .quickLinks > a:not(.actionPill) { width: 38px; }
+}
+
+/* A post on a wide card: its contents move into a sticky column on the right ("On this page", then Related), so the
+   text keeps a comfortable 640px line and the space beside it becomes navigation. Measured on the card itself,
+   because the page is scaled to fit the screen: about 1280px and wider on a laptop. Narrower, the buttons stay on top. */
+@media (min-width: 1101px), (min-width: 1001px) and (orientation: landscape), (min-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  .panel[data-card="true"][data-read="post"] { container: reading / inline-size; }
+}
+@container reading (min-width: 896px) {
+  .panel[data-card="true"][data-long="true"][data-read="post"] .panelBody { grid-template-columns: minmax(0, 640px) 200px; column-gap: 56px; }
+  .panel[data-card="true"][data-long="true"][data-read="post"] .panelContent { grid-column: 1; grid-row: 1; padding-top: 40px; }
+  .panel[data-card="true"][data-long="true"][data-read="post"] .contents { grid-column: 2; grid-row: 1; top: 96px; padding: 40px 0 24px; border-bottom: 0; background: none; }
+  .panel[data-card="true"][data-read="post"] .contents p { display: block; }
+  .panel[data-card="true"][data-read="post"] .contents ol { display: block; border-left: 0; }
+  .panel[data-card="true"][data-read="post"] .contents button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 6px 0; border: 0; border-radius: 0; }
+  .panel[data-card="true"][data-read="post"] .contents button::before { content: ""; flex: none; box-sizing: border-box; width: 7px; height: 7px; border: 1px solid var(--muted); border-radius: 50%; translate: 0 -1px; }
+  /* The one purple mark inside a post: the section being read. */
+  .panel[data-card="true"][data-read="post"] .contents button[aria-current]::before { border-color: var(--feature, #a9abff); background: var(--feature, #a9abff); }
+  .panel[data-card="true"][data-read="post"] .contentsRelated { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--panel-rule); }
+  .contentsRelated a { color: var(--ink); font: 11.5px/1.6 var(--font-editorial-mono); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 }

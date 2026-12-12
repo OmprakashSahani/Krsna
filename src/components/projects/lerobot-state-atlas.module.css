@@ -67,3 +67,7 @@
 @container panel (min-width: 820px) {
   .introLayout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 2.5rem; }
 }
+
+.workflow .guidanceNote {
+  margin-top: .75rem;
+}

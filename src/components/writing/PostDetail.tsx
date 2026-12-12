@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { projectDetails, projectHref } from "@/data/project-details";
 import { projects } from "@/data/projects";
-import { formatPostDate, posts, type PostSlug } from "@/data/writing";
+import { formatPostDate, postByline, posts, type PostSlug } from "@/data/writing";
 import { ListenBar } from "@/components/narration/ListenBar";
 import { postBodies } from "./posts";
 import styles from "./post.module.css";
@@ -19,12 +19,12 @@ export function PostDetail({ post, onBack, onProject }: { post: PostSlug; onBack
 
   return <article className={styles.post} aria-labelledby={`post-title-${post}`} data-post={post} data-narration-root>
     <button ref={back} className={styles.back} type="button" onClick={onBack} data-panel-autofocus>← WRITING</button>
-    <p className={styles.meta} data-narration-skip><time dateTime={date}>{formatPostDate(date)}</time> · {minutes} min read · {projectDetails[project].title}</p>
+    <p className={styles.meta} data-narration-skip><time dateTime={date}>{formatPostDate(date)}</time> · {minutes} min read · {postByline(post)}</p>
     <h3 id={`post-title-${post}`}>{title}</h3>
     <p className={styles.dek}>{description}</p>
     <ListenBar id={`post-${post}`} title={title} />
     <Body />
-    <p className={styles.source} data-narration-skip>
+    {project && <p className={styles.source} data-narration-skip>
       <span>From the project</span>
       <a href={projectHref(project)} onClick={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -32,6 +32,6 @@ export function PostDetail({ post, onBack, onProject }: { post: PostSlug; onBack
         onProject(projectHref(project));
       }}>{projectDetails[project].title} case study ↗</a>
       {repository && <a href={repository} target="_blank" rel="noopener noreferrer" aria-label={`${projectDetails[project].title} — GitHub (opens in a new tab)`}>GitHub ↗</a>}
-    </p>
+    </p>}
   </article>;
 }

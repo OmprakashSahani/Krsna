@@ -3,6 +3,7 @@ import { setTestUrl } from "@/test/portfolio-navigation";
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { NOTE_SENT, RATE_LIMITED } from "./NotePanel";
 import { PortfolioHub } from "./PortfolioHub";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -49,7 +50,7 @@ function fillNote() {
   const email = screen.getByLabelText<HTMLInputElement>("EMAIL (OPTIONAL)");
   fireEvent.change(message, { target: { value: "Please keep this draft." } });
   fireEvent.change(email, { target: { value: "visitor@example.test" } });
-  const submit = screen.getByRole<HTMLButtonElement>("button", { name: "SEND NOTE" });
+  const submit = screen.getByRole<HTMLButtonElement>("button", { name: "Send note" });
   return { ...view, message, email, submit };
 }
 
@@ -99,7 +100,7 @@ it("preserves the draft and enables retry after a non-JSON 429 response", async 
 
   await waitFor(() => {
     expect(screen.getByRole("status").textContent).toBe(
-      "Too many notes sent recently. Please try again in a few minutes.",
+      RATE_LIMITED,
     );
     expect(submit.disabled).toBe(false);
   });
@@ -114,7 +115,7 @@ it("clears both fields after a successful submission", async () => {
   const { message, email, submit } = fillNote();
   fireEvent.click(submit);
 
-  await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Note sent."));
+  await waitFor(() => expect(screen.getByRole("status").textContent).toBe(NOTE_SENT));
   expect(message.value).toBe("");
   expect(email.value).toBe("");
   expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -133,7 +134,7 @@ it("preserves the draft and allows retry after a network rejection", async () =>
   expect(submit.disabled).toBe(false);
   fetchMock.mockResolvedValueOnce(Response.json({ ok: true }));
   fireEvent.click(submit);
-  await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Note sent."));
+  await waitFor(() => expect(screen.getByRole("status").textContent).toBe(NOTE_SENT));
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
@@ -150,7 +151,7 @@ it("protects pending fields and rejects duplicate form submissions", async () =>
   fireEvent.submit(submit.form!);
   expect(fetchMock).toHaveBeenCalledTimes(1);
   await act(async () => { response.resolve(Response.json({ ok: true })); });
-  expect(screen.getByRole("status").textContent).toBe("Note sent.");
+  expect(screen.getByRole("status").textContent).toBe(NOTE_SENT);
 });
 
 it("aborts an in-flight request and clears its timeout on unmount", async () => {
@@ -216,14 +217,14 @@ it("keeps the same request pending across close and reopen", async () => {
   fireEvent.submit(submit.form!);
   expect(fetchMock).toHaveBeenCalledTimes(1);
   await act(async () => { response.resolve(Response.json({ ok: true })); });
-  expect(screen.getByRole("status").textContent).toBe("Note sent.");
+  expect(screen.getByRole("status").textContent).toBe(NOTE_SENT);
 });
 
 it("starts a fresh editable draft when reopening after success", async () => {
   fetchMock.mockResolvedValueOnce(Response.json({ ok: true }));
   const { message, email, submit } = fillNote();
   fireEvent.click(submit);
-  await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Note sent."));
+  await waitFor(() => expect(screen.getByRole("status").textContent).toBe(NOTE_SENT));
   expect(submit.disabled).toBe(true);
   fireEvent.submit(submit.form!);
   expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -241,7 +242,7 @@ it("starts a fresh draft when browser history reopens a successfully sent note",
   fetchMock.mockResolvedValueOnce(Response.json({ ok: true }));
   const { message, email, submit } = fillNote();
   fireEvent.click(submit);
-  await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Note sent."));
+  await waitFor(() => expect(screen.getByRole("status").textContent).toBe(NOTE_SENT));
   closeNote();
   await act(async () => {
     window.history.back();
@@ -309,8 +310,8 @@ it("keeps a draft while switching sections and submits an anonymous payload", as
   reopenNote();
   expect(message.value).toBe("Please keep this draft.");
   fetchMock.mockResolvedValueOnce(Response.json({ ok: true }));
-  fireEvent.click(screen.getByRole("button", { name: "SEND NOTE" }));
-  await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Note sent."));
+  fireEvent.click(screen.getByRole("button", { name: "Send note" }));
+  await waitFor(() => expect(screen.getByRole("status").textContent).toBe(NOTE_SENT));
   expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toEqual({ message: "Please keep this draft." });
 });
 

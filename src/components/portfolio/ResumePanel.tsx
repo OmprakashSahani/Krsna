@@ -1,11 +1,11 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { profileWorkSetup, resumePath } from "@/data/profile";
-import { resumeEducation, resumeExperience, resumeMore, resumePage, resumeProjects, resumeRole, resumeSkills, resumeSummary, type ResumeLink } from "@/data/resume";
+import { resumePath } from "@/data/profile";
+import { resumeEducation, resumeEmail, resumeExperience, resumeGitHub, resumeMore, resumePage, resumeProjects, resumeResearch, resumeRole, resumeSkills, resumeSummary, resumeWorkSetup, type ResumeLink } from "@/data/resume";
 import { stackedSizes } from "./layout-media";
 import styles from "./panels.module.css";
 
-// **…** in the résumé text is what the PDF sets in bold.
+// **…** in the résumé text is set in bold.
 function Rich({ text }: { text: string }) {
   return <>{text.split("**").map((part, index) => index % 2 ? <strong key={index}>{part}</strong> : part)}</>;
 }
@@ -28,7 +28,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   </section>;
 }
 
-// The résumé card: the page as it looks on paper beside the same résumé as text, with one Download button.
+// The résumé card: the page as it looks on paper beside the résumé as text, with one Download button.
 // On a phone the text comes first.
 export function ResumePanel({ onNavigate }: { onNavigate: (href: string) => void }) {
   return <div className={styles.resumeLayout}>
@@ -39,26 +39,32 @@ export function ResumePanel({ onNavigate }: { onNavigate: (href: string) => void
     <div className={styles.resume}>
     <h3 className={styles.title}>Omprakash Sahani</h3>
     <p className={styles.resumeRole}>{resumeRole}</p>
-    <p className={styles.annotation}>{profileWorkSetup}</p>
+    <p className={styles.annotation}>{resumeWorkSetup}</p>
+    <p className={styles.resumeContact}>
+      <a href={`mailto:${resumeEmail}`}>{resumeEmail}</a>
+      <span aria-hidden="true"> · </span>
+      <a href={resumeGitHub} target="_blank" rel="noopener noreferrer">GitHub ↗<span className="sr-only"> (opens in a new tab)</span></a>
+    </p>
     <div className={styles.resumeActions}>
       <a className={styles.download} href={resumePath} download>Download résumé <span aria-hidden="true">↓</span></a>
     </div>
     <p className={styles.resumeSummary}>{resumeSummary}</p>
 
-    <Section id="education" title="Education">
-      {resumeEducation.map(entry => <div key={entry.school} className={styles.entry}>
-        <p className={styles.entryWhen}>{entry.when} · {entry.where}</p>
-        <p className={styles.entryTitle}>{entry.school}</p>
-        <p className={styles.entryMeta}>{entry.title}</p>
-        <ul className={styles.entryPoints}>{entry.points.map(point => <li key={point}><Rich text={point} /></li>)}</ul>
-      </div>)}
+    <Section id="research" title="Research">
+      <div className={`${styles.researchQuestion} ${styles.resumeResearch}`}>
+        <p className={styles.questionLabel}>{resumeResearch.when}</p>
+        <p className={styles.entryTitle}>{resumeResearch.title}</p>
+        <ul className={styles.entryPoints}>{resumeResearch.points.map(point => <li key={point}><Rich text={point} /></li>)}</ul>
+        <Links links={resumeResearch.links} name="Research" onNavigate={onNavigate} />
+      </div>
     </Section>
 
-    <Section id="projects" title="Projects (May 2026 – present)">
+    <Section id="projects" title="Projects">
       {resumeProjects.map(entry => <div key={entry.title} className={styles.entry}>
         <p className={styles.entryTitle}>{entry.title}<span className={styles.entryStatus}> · {entry.status}</span></p>
-        {entry.note && <p className={styles.entryText}>{entry.note}</p>}
+        <p className={styles.entryMeta}>{entry.stack}</p>
         <ul className={styles.entryPoints}>{entry.points.map(point => <li key={point}><Rich text={point} /></li>)}</ul>
+        {entry.note && <p className={styles.entryText}>{entry.note}</p>}
         <Links links={entry.links} name={entry.title} onNavigate={onNavigate} />
       </div>)}
     </Section>
@@ -74,16 +80,23 @@ export function ResumePanel({ onNavigate }: { onNavigate: (href: string) => void
       </ol>
     </Section>
 
-    <Section id="skills" title="Technical skills">
+    <Section id="education" title="Education">
+      {resumeEducation.map(entry => <div key={entry.school} className={styles.entry}>
+        <p className={styles.entryWhen}>{entry.when}</p>
+        <p className={styles.entryTitle}>{entry.school}, {entry.where}</p>
+        <p className={styles.entryMeta}>{entry.title}</p>
+        {entry.points.length > 0 && <ul className={styles.entryPoints}>{entry.points.map(point => <li key={point}><Rich text={point} /></li>)}</ul>}
+      </div>)}
+    </Section>
+
+    <Section id="skills" title="Skills">
       <dl className={styles.skills}>
         {resumeSkills.map(entry => <div key={entry.title}><dt>{entry.title}</dt><dd>{entry.text}</dd></div>)}
       </dl>
     </Section>
 
     <Section id="more" title="Additional">
-      <dl className={styles.skills}>
-        {resumeMore.map(entry => <div key={entry.title}><dt>{entry.title}</dt><dd><Rich text={entry.text} /></dd></div>)}
-      </dl>
+      <p className={styles.entryText}>{resumeMore}</p>
     </Section>
     </div>
   </div>;

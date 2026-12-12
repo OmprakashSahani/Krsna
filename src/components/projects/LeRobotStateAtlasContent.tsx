@@ -5,10 +5,11 @@ import {
   ProjectRailSection,
   ProjectStorySection,
 } from "@/components/projects/ProjectPage";
+import { ProjectResearchCallout } from "@/components/projects/ProjectResearchCallout";
 import styles from "@/components/projects/project-page.module.css";
 import localStyles from "./lerobot-state-atlas.module.css";
 
-export default function LeRobotStateAtlasContent() {
+export default function LeRobotStateAtlasContent({ onNavigate }: { onNavigate?: (href: string) => void }) {
   return (
       <article className={styles.projectComposition} aria-labelledby="project-title">
         <div className={localStyles.introLayout}>
@@ -37,17 +38,19 @@ export default function LeRobotStateAtlasContent() {
 
         <ProjectGlance
           rows={[
-            ["Problem", "Raw robot trajectories don't show where demonstrations spend their time, which areas are rarely reached, or where more data may help."],
-            ["Built", "A forward-kinematics pipeline from LeRobot joint states to dual-arm tool trajectories and voxel coverage, with a web viewer, trajectory playback and uncommon-space analysis."],
-            ["Result", "On validation episodes 0–9: 5,124 frames, 10,248 tool-point visits and 1,224 arm-specific occupied voxels."],
+            ["Problem", "Robot datasets are described by episodes and hours, not by where the robot actually went, so rarely visited regions stay hidden."],
+            ["Built", "A forward-kinematics pipeline from LeRobot joint states to dual-arm tool trajectories and 2 cm voxel coverage, with a web viewer, trajectory playback and uncommon-space analysis."],
+            ["Result", "Episodes 0–9: 5,124 frames and 1,224 arm-specific occupied voxels. The busiest 10% of voxels hold 58% (left) and 47% (right) of frames, and about three-quarters of visited voxels appear in only one episode."],
             ["Stack", "Python · LeRobot · PyTorch · Next.js · Three.js"],
-            ["Status", "Active development · Apache-2.0"],
+            ["Status", "Active development · basis of my first paper · Apache-2.0"],
           ]}
           links={<>
             <a href="https://lerobot-state-atlas.vercel.app" target="_blank" rel="noopener noreferrer">Live demo ↗<span className="sr-only"> (opens in a new tab)</span></a>
             <a href="https://github.com/OmprakashSahani/lerobot-state-atlas" target="_blank" rel="noopener noreferrer">GitHub ↗<span className="sr-only"> (opens in a new tab)</span></a>
           </>}
         />
+
+        <ProjectResearchCallout onNavigate={onNavigate} />
 
         <div className={styles.bodyGrid}>
           <div className={styles.narrative}>
@@ -81,11 +84,11 @@ export default function LeRobotStateAtlasContent() {
             </ProjectStorySection>
 
             <ProjectStorySection headingId="current-work-heading" title="Current Work">
-              <p>I am currently extending the atlas toward reconstructed environment context using Gaussian Splatting, together with viewing diagnostics, camera constraints, and the calibration work required to relate the reconstructed scene to the robot workspace.</p>
+              <p>State Atlas is the measurement tool for my first paper: how much of the reachable workspace open dual-arm datasets cover, and whether higher coverage trains better policies. Next, I’m adding reachable-workspace estimates from the URDF so coverage can be reported as a percentage. Gaussian Splat scene work continues as a side track.</p>
             </ProjectStorySection>
 
             <ProjectStorySection headingId="boundaries-heading" title="Boundaries">
-              <p>Shared-world arm placement remains configurable. The 0.8 m baseline spacing is a visualization assumption, not calibrated geometry. Environment reconstruction and robot-to-environment registration remain active work; the system is not a validated digital twin.</p>
+              <p>The export places the arm bases 0.8 m apart; the spacing measured on Dream Machines’ robot cell is 68.5 cm, and arm orientation and height are not yet calibrated. Per-arm counts are unaffected because each arm’s voxels are counted relative to its own base. Environment reconstruction and robot-to-environment registration are still in progress; this is not a validated digital twin. The counts cover ten selected episodes, not the full dataset.</p>
             </ProjectStorySection>
           </div>
 
@@ -139,12 +142,14 @@ export default function LeRobotStateAtlasContent() {
               <dl className={styles.facts}>
                 <div><dt>Codex</dt><dd>GPT-6 Astra · High</dd></div>
                 <div><dt>ChatGPT</dt><dd>GPT-5.6 Sol</dd></div>
+                <div><dt>Claude</dt><dd>Opus 5.5</dd></div>
               </dl>
+              <p className={localStyles.guidanceNote}>AI-assisted development (Codex, ChatGPT, Claude). I review, test and commit every change.</p>
             </ProjectRailSection>
 
             <ProjectRailSection headingId="guidance-heading" title="Context" className={localStyles.guidance}>
               <p className={localStyles.guideName}>Dream Machines (Zurich)</p>
-              <p className={localStyles.guidanceNote}>Problem suggested by Dream Machines; built with their feedback.</p>
+              <p className={localStyles.guidanceNote}>The idea came from Dream Machines, who suggested a 3D map of the robot states a dataset visits. Built independently on their public dataset and robot URDF. Not an official Dream Machines project.</p>
             </ProjectRailSection>
           </aside>
         </div>

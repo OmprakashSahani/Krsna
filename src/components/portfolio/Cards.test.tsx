@@ -90,11 +90,15 @@ it("says what's happening now, dated, and leads to a note", () => {
   const view = render(<PortfolioHub />);
   fireEvent.click(view.getByRole("button", { name: "02 Now" }));
   const now = view.getByRole("complementary", { name: "02 / Now" });
-  expect(within(now).getByText(nowUpdated.label).getAttribute("dateTime")).toBe(nowUpdated.date);
+  // Reading shares the right-hand panel, hidden, with its own date.
+  expect(within(now).getAllByText(nowUpdated.label).find(date => !date.closest("[hidden]"))!.getAttribute("dateTime")).toBe(nowUpdated.date);
   expect(within(now).getAllByRole("heading", { level: 3 }).map(heading => heading.textContent)).toEqual(["Building", "Learning", "Open to", "Say hello"]);
   expect(within(now).getByRole("link", { name: "LeRobot State Atlas →" }).getAttribute("href")).toBe(projectHref("lerobot-state-atlas"));
   expect(within(now).getByRole("link", { name: /^The paper ↗/ }).getAttribute("href")).toBe("https://arxiv.org/abs/2509.23745");
-  expect(within(now).getByRole("link", { name: "Email ↗" }).getAttribute("href")).toBe("mailto:omprakash@omprakashsahani.com");
+  expect(within(now).getByRole("link", { name: "hello@omprakashsahani.com" }).getAttribute("href")).toBe("mailto:hello@omprakashsahani.com");
+  fireEvent.click(within(now).getByRole("link", { name: "Research interest →" }));
+  expect(window.location.search).toBe("?panel=research");
+  fireEvent.click(view.getByRole("button", { name: "02 Now" }));
   fireEvent.click(within(now).getByRole("link", { name: "Leave a note →" }));
   expect(window.location.search).toBe("?panel=note");
 });

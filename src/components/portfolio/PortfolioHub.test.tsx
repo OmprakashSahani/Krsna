@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortfolioHub } from "./PortfolioHub";
-import { AboutFavoritesCarousel } from "@/components/AboutFavoritesCarousel";
 import { aboutStories } from "@/data/about";
 import { sections } from "./sections";
 import { postHref, postOrder } from "@/data/writing";
@@ -24,7 +23,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
   const document = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const content = document.body.textContent;
   for (const story of aboutStories) for (const paragraph of story.paragraphs) expect(content).toContain(paragraph.text);
-  for (const text of ["Omprakash Sahani", "Technical skills", "Malleable Software", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SearchEval Lab", "EvidencePatch", "ThermalShift AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
+  for (const text of ["Omprakash Sahani", "Learning now", "Malleable Software", "Download résumé", "Open the PDF", "LeRobot State Atlas", "SearchEval Lab", "EvidencePatch", "ThermalShift AI", "ML Systems", "Generation and governance are different jobs", "Building", "Say hello", "The work, to watch or to try."])
     expect(content).toContain(text);
   expect(document.querySelector('a[download]')?.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(document.querySelector('a[href^="mailto:"]')?.getAttribute("href")).toBe("mailto:omprakash@omprakashsahani.com");
@@ -41,7 +40,7 @@ it("includes panel content in the initial HTML without mounting heavyweight prev
 it("gives a project or post address only its own panel in the initial HTML, and the rest when opened", () => {
   // Otherwise every page carries the whole site's text, and search engines take it for a copy of the home page.
   const about = aboutStories[0].paragraphs[0].text;
-  const research = "Things I want to understand more deeply.";
+  const research = "Two questions I’m working on, and the areas around them.";
   for (const [address, own] of [["/?panel=work&project=evidencepatch", "EvidencePatch"], ["/?panel=writing&post=measure-search-changes", "A search change isn't better until it's measured"]]) {
     setTestUrl(address);
     const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html").body.textContent;
@@ -117,8 +116,9 @@ it("serves the résumé as a page in the initial HTML, with no PDF embed", () =>
   const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
   const headings = Array.from(html.querySelectorAll("h4[id^='resume-']"), heading => heading.textContent);
   // The new résumé's order.
-  expect(headings).toEqual(["Education", "Projects (May 2026 – present)", "Experience", "Technical skills", "Additional"]);
-  expect(html.body.textContent).toContain("Validated it on a 100-episode, 47,455-frame pilot");
+  expect(headings).toEqual(["Research", "Projects", "Experience", "Education", "Skills", "Additional"]);
+  expect(html.body.textContent).toContain("On a 100-episode, 47,455-frame pilot");
+  expect(html.body.textContent).not.toMatch(/linkedin/i);
   expect(html.querySelector("object, video")).toBeNull();
 });
 
@@ -167,9 +167,9 @@ it("preserves the complete About narrative, PDF actions, and the Writing list", 
   expect(download.getAttribute("href")).toBe("/documents/omprakash-sahani-resume.pdf");
   expect(download.hasAttribute("download")).toBe(true);
   // The spoken name is the visible text (WCAG 2.5.3), with no separate label.
-  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => [button.getAttribute("aria-label"), button.textContent].join(""))).toEqual(["01 About", "02 Now", "03 Current work", "04 Favorites", "05 Research interest", "06 Writing", "07 Demos", "08 Leave a note"]);
+  expect(view.getAllByRole("button", { name: /^0[1-8] / }).map(button => [button.getAttribute("aria-label"), button.textContent].join(""))).toEqual(["01 About", "02 Now", "03 Current work", "04 Reading", "05 Research interest", "06 Writing", "07 Demos", "08 Leave a note"]);
   fireEvent.click(view.getByRole("button", { name: "06 Writing" }));
-  expect(view.getByText("Notes on ML systems, evaluation, and what I learn while building.")).toBeTruthy();
+  expect(view.getByText("Notes on robot-learning data, ML systems and evaluation, and what I learn while building.")).toBeTruthy();
   expect(view.getAllByRole("link", { name: / — Read$/ }).map(link => link.getAttribute("href"))).toEqual(postOrder.map(postHref));
 });
 
@@ -185,34 +185,32 @@ it("makes only the covered mobile background inert, and restores it on close", (
   expect(document.activeElement).toBe(trigger);
 });
 
-it("makes all nine favorites and the original Vedabase links reachable manually", () => {
-  const view = render(<AboutFavoritesCarousel />);
-  const seen: string[] = [];
-  for (let index = 0; index < 9; index++) {
-    seen.push(view.getByRole("img").getAttribute("alt")!);
-    if (index < 3) expect(view.getByRole("link").getAttribute("href")).toBe(["https://vedabase.io/en/library/kb/", "https://vedabase.io/en/library/sb/", "https://vedabase.io/en/library/bg/"][index]);
-    fireEvent.click(view.getByRole("button", { name: "Next favorite" }));
-  }
-  expect(new Set(seen).size).toBe(9);
-  expect(view.getByRole("img").getAttribute("alt")).toBe(seen[0]);
-  fireEvent.click(view.getByRole("button", { name: "Previous favorite" }));
-  expect(view.getByRole("img").getAttribute("alt")).toBe("Superman");
+it("opens Reading: one purple Reading now card, two numbered lists, and no Read section while it is empty", () => {
+  const view = render(<PortfolioHub />);
+  fireEvent.click(view.getByRole("button", { name: "04 Reading" }));
+  const panel = view.getByRole("complementary", { name: "04 / Reading" });
+  const now = within(panel).getByRole("region", { name: "Reading now" });
+  expect(now.textContent).toContain("LocoFormer: Generalist Locomotion via Long-Context Adaptation");
+  expect(within(now).getByRole("link", { name: /LocoFormer.*paper/ }).getAttribute("href")).toBe("https://arxiv.org/abs/2509.23745");
+  fireEvent.click(within(now).getByRole("link", { name: "My notes →" }));
+  expect(window.location.search).toBe("?panel=writing&post=reading-locoformer");
 });
 
-it("restarts Favorites at the first book after closing or switching panels", () => {
+it("opens Reading from an old Favorites link, and shows the new address", () => {
+  setTestUrl("/?panel=favorites");
   const view = render(<PortfolioHub />);
-  const open = () => fireEvent.click(view.getByRole("button", { name: "04 Favorites" }));
-  open();
-  fireEvent.click(view.getByRole("button", { name: "Next favorite" }));
-  expect(view.getByRole("status").textContent).toMatch(/^02/);
-  fireEvent.click(view.getByRole("button", { name: "Close favorites" }));
-  open();
-  expect(view.getByRole("status").textContent).toMatch(/^01/);
-  fireEvent.click(view.getByRole("button", { name: "Previous favorite" }));
-  fireEvent.click(view.getByRole("button", { name: "01 About" }));
-  open();
-  expect(view.getByRole("status").textContent).toMatch(/^01/);
-  expect(view.getByRole("link", { name: /Kṛṣṇa: The Supreme Personality of Godhead/ }).getAttribute("href")).toBe("https://vedabase.io/en/library/kb/");
+  expect(window.location.search).toBe("?panel=reading");
+  expect(view.getByRole("region", { name: "Reading now" })).toBeTruthy();
+});
+
+it("numbers the reading lists 1–10 straight through, each paper linked to arXiv", () => {
+  setTestUrl("/?panel=reading");
+  const html = new DOMParser().parseFromString(renderToStaticMarkup(<PortfolioHub />), "text/html");
+  const lists = [...html.querySelectorAll("section[aria-labelledby^='reading-'] ol")];
+  expect(lists.map(list => [list.getAttribute("start"), list.children.length])).toEqual([["1", 5], ["6", 4], ["10", 1]]);
+  for (const link of html.querySelectorAll("section[aria-labelledby^='reading-'] a[aria-label$='paper (opens in a new tab)']")) expect(link.getAttribute("href")).toMatch(/^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{5}$/);
+  expect(html.getElementById("reading-done")).toBeNull();
+  expect(html.body.textContent).toContain("Vikash Kumar");
 });
 
 it("opens the introduction video from the Moon and closes it back to the Moon", () => {
@@ -270,14 +268,6 @@ it("keeps the column's summary to the one 'I like building…' sentence", () => 
   const summary = view.getByText("I like building something, measuring it, finding where it breaks, and making it better.");
   expect(summary.closest("aside")).toBeNull();
   expect(view.queryAllByText(/^I work on machine learning systems/).filter(element => !element.closest("aside"))).toHaveLength(0);
-});
-
-it("downloads the Favorites images only once Favorites has been opened", () => {
-  const view = render(<PortfolioHub />);
-  const images = () => Array.from(view.container.querySelectorAll("img"), image => image.getAttribute("src") ?? "");
-  expect(images().some(src => src.includes("book-cover"))).toBe(false);
-  fireEvent.click(view.getByRole("button", { name: "04 Favorites" }));
-  expect(images().some(src => src.includes("krsna-book-cover"))).toBe(true);
 });
 
 it("shows a still Moon when WebGL is unavailable, inside the introduction button", () => {

@@ -20,12 +20,24 @@ export type ProjectPreview =
       alt: string;
       width: number;
       height: number;
+    }
+  | {
+      // A screenshot of the project's own result or live demo, linking to it.
+      type: "screenshot";
+      src: string;
+      href: string;
+      label: string;
+      alt: string;
+      width: number;
+      height: number;
     };
 
 export type Project = {
   title: string;
   area: string;
   description: string;
+  // A purple label above the title on its Current work card: the main work, like the purple cards on Now and Research.
+  focus?: string;
   slug?: ProjectSlug;
   repository?: string;
   liveDemo?: string;
@@ -60,23 +72,27 @@ export const projects: readonly Project[] = [
   {
     title: "EvidencePatch",
     area: "Software evidence",
-    description: "Governed evidence-to-code workflow with deterministic provenance verification.",
+    description:
+      "Evidence-to-code workflow for clinical-software rules: a deterministic PATCH / NO_PATCH / ESCALATE gate with provenance checks. 12 of 12 synthetic cases verified, against 11 of 12 for plain Codex.",
     slug: "evidencepatch",
     repository: "https://github.com/OmprakashSahani/evidencepatch",
+    // The disposition section of the public MCP demo on GitHub (docs/public_mcp_demo.md), December 2026.
     preview: {
-      type: "certificate",
-      src: "/images/projects/evidencepatch/micro1-frontier-engineering-challenge-certificate.png",
-      href: "/documents/projects/evidencepatch/micro1-frontier-engineering-challenge-certificate.pdf",
-      alt: "micro1 Frontier Engineering Challenge 2026 Certificate of Participation for Omprakash Sahani",
-      width: 2040,
-      height: 1332,
+      type: "screenshot",
+      src: "/images/projects/evidencepatch/public-mcp-demo-escalate.webp",
+      href: "https://github.com/OmprakashSahani/evidencepatch/blob/main/docs/public_mcp_demo.md",
+      label: "EvidencePatch public MCP demo",
+      alt: "EvidencePatch public MCP demo result: action ESCALATE, human review required, no files changed, repository clean, and all five provenance checks passed",
+      width: 1200,
+      height: 690,
     },
   },
   {
     title: "Codex Benchmark Guardian",
     area: "Benchmark engineering",
     description:
-      "Benchmark regression and repair workflow for pull requests with deterministic analysis, FastAPI/Next.js tooling, protected verification, and human approval.",
+      "Turns a pull-request performance regression into a bounded Codex repair task, then verifies the fix against protected benchmark evidence. On a real PR: a +135% latency regression fixed to zero material regressions.",
+    slug: "codex-benchmark-guardian",
     repository: "https://github.com/OmprakashSahani/codex-benchmark-guardian",
     liveDemo: "https://codex-benchmark-guardian.vercel.app",
     preview: {
@@ -90,16 +106,19 @@ export const projects: readonly Project[] = [
     title: "ThermalShift AI",
     area: "GPU scheduling",
     description:
-      "Thermal-aware GPU scheduler using FortyGuard data and OR-Tools CP-SAT; reduced modeled thermal exposure by 20.1% vs. First Available in the summer historical replay while preserving 100% deadline satisfaction.",
+      "GPU scheduler that moves flexible AI workloads across sites and hours to cut modeled heat exposure, using FortyGuard temperature data and OR-Tools CP-SAT. Summer replay: 20.1% lower than First Available, all 10 workloads on time.",
+    slug: "thermalshift-ai",
     repository: "https://github.com/OmprakashSahani/thermalshift-ai",
     liveDemo: "https://thermalshift-ai.onrender.com/",
+    // The same live-demo screenshot as Demos (December 2026); the certificate is on the case study.
     preview: {
-      type: "certificate",
-      src: "/images/projects/thermalshift-ai/fortyguard-hackathon-certificate.webp",
-      href: "/documents/projects/thermalshift-ai/fortyguard-hackathon-certificate.jpg",
-      alt: "FortyGuard Hackathon 2026 certificate for Omprakash Sahani",
-      width: 1600,
-      height: 1132,
+      type: "screenshot",
+      src: "/images/projects/thermalshift-ai/live-demo.webp",
+      href: "https://thermalshift-ai.onrender.com/",
+      label: "ThermalShift AI live demo",
+      alt: "The ThermalShift AI live demo: historical evidence for thermal-aware GPU scheduling",
+      width: 1200,
+      height: 750,
     },
   },
   {
@@ -119,9 +138,11 @@ export const projects: readonly Project[] = [
     title: "LeRobot State Atlas",
     area: "Robotics data systems",
     description:
-      "Dual-arm LeRobot dataset analysis using URDF-based forward kinematics, tool trajectories, voxelized workspace coverage, and Gaussian Splat environment reconstruction.",
+      "Dual-arm LeRobot dataset analysis: workspace coverage from URDF forward kinematics, tool trajectories, and Gaussian Splat scene reconstruction.",
+    focus: "Current focus · Paper in progress",
     slug: "lerobot-state-atlas",
     repository: "https://github.com/OmprakashSahani/lerobot-state-atlas",
+    liveDemo: "https://lerobot-state-atlas.vercel.app",
     preview: {
       type: "video",
       src: "/videos/projects/lerobot-state-atlas/gaussian-splat-demo.mp4",

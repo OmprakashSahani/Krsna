@@ -49,7 +49,7 @@ export default function EvidencePatchContent() {
           rows={[
             ["Problem", "An evidence-to-code workflow folds interpretation, authority, action and verification into one generative step, which makes a consequential software change hard to audit."],
             ["Built", "A Clinical Change Contract and a deterministic PATCH / NO_PATCH / ESCALATE gate, with repository-impact analysis, provenance verification and an MCP server."],
-            ["Result", "12 / 12 synthetic cases verified, against 11 / 12 for plain Codex, at 1.75× the Codex calls. Not a claim of clinical safety."],
+            ["Result", "12 / 12 synthetic cases verified, against 11 / 12 for plain Codex, at 1.75× the Codex calls and 1.83× the solver time. A reliability-for-compute trade-off, not a claim of clinical safety."],
             ["Stack", "Python · MCP SDK · OpenAI Codex CLI · Exa MCP · Pytest"],
             ["Status", "Research prototype · micro1 Frontier Engineering Challenge 2026"],
           ]}

@@ -49,7 +49,7 @@ describe("Current Work project previews", () => {
     ).toBe("https://github.com/OmprakashSahani/codex-benchmark-guardian");
   });
 
-  it("renders ThermalShift AI with its certificate and live app", () => {
+  it("renders ThermalShift AI with its live-demo picture and live app", () => {
     const view = render(<PortfolioHub />);
 
     fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
@@ -59,15 +59,13 @@ describe("Current Work project previews", () => {
 
     expect(
       view.getByRole("link", {
-        name: "ThermalShift AI certificate (opens in a new tab)",
+        name: "ThermalShift AI live demo (opens in a new tab)",
       }).getAttribute("href"),
-    ).toBe(
-      "/documents/projects/thermalshift-ai/fortyguard-hackathon-certificate.jpg",
-    );
+    ).toBe("https://thermalshift-ai.onrender.com/");
 
     expect(
       view.getByRole("img", {
-        name: "FortyGuard Hackathon 2026 certificate for Omprakash Sahani",
+        name: "The ThermalShift AI live demo: historical evidence for thermal-aware GPU scheduling",
       }),
     ).toBeTruthy();
 
@@ -76,5 +74,19 @@ describe("Current Work project previews", () => {
         name: "ThermalShift AI — Live demo (opens in a new tab)",
       }).getAttribute("href"),
     ).toBe("https://thermalshift-ai.onrender.com/");
+  });
+
+  it("marks State Atlas as the current focus and shows EvidencePatch's demo result", () => {
+    const view = render(<PortfolioHub />);
+    fireEvent.click(view.getByRole("button", { name: "03 Current work" }));
+    const work = view.getByRole("complementary", { name: "03 / Current work" });
+
+    // Only State Atlas carries the purple label.
+    expect([...work.querySelectorAll("article p")].filter(line => line.textContent === "Current focus · Paper in progress")).toHaveLength(1);
+    expect(within(work).getByRole("link", { name: "EvidencePatch public MCP demo (opens in a new tab)" }).getAttribute("href"))
+      .toBe("https://github.com/OmprakashSahani/evidencepatch/blob/main/docs/public_mcp_demo.md");
+    for (const title of ["LeRobot State Atlas", "SearchEval Lab", "EvidencePatch", "Codex Benchmark Guardian", "ThermalShift AI"]) {
+      expect(within(work).getByRole("link", { name: `${title} — View project` }).textContent).toBe("View project →");
+    }
   });
 });

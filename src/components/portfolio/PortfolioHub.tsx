@@ -17,13 +17,14 @@ import { SidePanel } from "./SidePanel";
 import { AboutPanel } from "./AboutPanel";
 import { ResumePanel } from "./ResumePanel";
 import { WorkPanel } from "./WorkPanel";
-import { FavoritesPanel } from "./FavoritesPanel";
+import { ReadingPanel } from "./ReadingPanel";
 import { ResearchPanel } from "./ResearchPanel";
 import { WritingPanel } from "./WritingPanel";
 import { NowPanel } from "./NowPanel";
 import { DemosPanel } from "./DemosPanel";
 import { NotePanel, type NotePanelHandle } from "./NotePanel";
 import { IntroductionDialog } from "./IntroductionDialog";
+import { PostRelated } from "@/components/writing/PostRelated";
 import { Icon } from "@/components/Icon";
 import { panelDefinitions, type PanelId } from "./sections";
 import { PHONE_MEDIA, STACKED_MEDIA } from "./layout-media";
@@ -83,7 +84,7 @@ export function PortfolioHub() {
   const [lastSection, setLastSection] = useState<PanelId>(active ?? "about");
   const [lastOnSide, setLastOnSide] = useState({
     left: initialSide === "left" && active ? active : "about",
-    right: initialSide === "right" && active ? active : "favorites",
+    right: initialSide === "right" && active ? active : "reading",
   } as Record<"left" | "right", PanelId>);
   const [paused, setPaused] = useState(false);
   const [introductionOpen, setIntroductionOpen] = useState(false);
@@ -259,6 +260,9 @@ export function PortfolioHub() {
       router.replace(project ? projectHref(project) : sectionHref(active), { scroll: false });
     } else if (searchParams.has("post") && (!post || panelParams.length !== 1 || searchParams.get("panel") !== "writing")) {
       router.replace(post ? postHref(post) : sectionHref(active), { scroll: false });
+    } else if (active && panelParams.length === 1 && searchParams.get("panel") !== active) {
+      // A renamed section's old address (?panel=favorites) shows the current one.
+      router.replace(sectionHref(active), { scroll: false });
     }
   }, [active, project, post, panelParams.length, router, searchParams]);
 
@@ -284,8 +288,8 @@ export function PortfolioHub() {
   }, [active]);
 
   const panels = {
-    about: <AboutPanel active={active === "about"} />, resume: <ResumePanel onNavigate={href => router.push(href, { scroll: false })} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} />,
-    favorites: <FavoritesPanel active={active === "favorites"} showPreview={visited.includes("favorites")} />, research: <ResearchPanel />,
+    about: <AboutPanel active={active === "about"} />, resume: <ResumePanel onNavigate={href => router.push(href, { scroll: false })} />, work: <WorkPanel active={active === "work"} showPreview={visited.includes("work")} project={project} onProject={openProject} onBack={closeProject} onNavigate={href => router.push(href, { scroll: false })} />,
+    reading: <ReadingPanel onNavigate={href => router.push(href, { scroll: false })} />, research: <ResearchPanel onNavigate={href => router.push(href, { scroll: false })} onNote={() => select("note")} />,
     writing: <WritingPanel post={post} onPost={openPost} onBack={closePost} onNavigate={href => router.push(href, { scroll: false })} />,
     now: <NowPanel onNavigate={href => router.push(href, { scroll: false })} onNote={() => select("note")} />,
     demos: <DemosPanel active={active === "demos"} showPreview={visited.includes("demos")} onNavigate={href => router.push(href, { scroll: false })} />,
@@ -349,7 +353,8 @@ export function PortfolioHub() {
     {(["left", "right"] as const).map(side => {
       const current = panelDefinitions.find(item => item.id === lastOnSide[side])!;
       const shown = active !== null && section.side === side;
-      return <SidePanel key={side} section={current} open={shown} onClose={close} long={shown && Boolean(readKey)} readKey={shown ? readKey ?? undefined : undefined}>
+      return <SidePanel key={side} section={current} open={shown} onClose={close} long={shown && Boolean(readKey)} readKey={shown ? readKey ?? undefined : undefined}
+        related={shown && post ? <PostRelated post={post} onNavigate={href => router.push(href, { scroll: false })} onNote={() => select("note")} /> : undefined}>
         {/* Any other address (a project, a post, a panel) has only its own panel in its HTML; the rest render
             when opened. With every panel's text, search engines took each project and post for a copy of the home page. */}
         {panelDefinitions.filter(item => item.side === side).map(item => <div key={item.id} hidden={item.id !== current.id}>

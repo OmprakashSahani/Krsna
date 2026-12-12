@@ -24,7 +24,7 @@ export function AboutPath({ active }: { active: boolean }) {
   }, [active]);
 
   return <ol ref={list} className={styles.path} aria-label="Path so far">
-    {aboutPath.map((step, index) => <li key={step.what} style={{ "--i": index } as React.CSSProperties}>
+    {aboutPath.map((step, index) => <li key={step.what} style={{ "--i": index } as React.CSSProperties} data-focus={step.focus || undefined}>
       <span className={styles.pathWhen}>{step.when}</span>
       <span className={styles.pathWhat}>{step.what}</span>
       <span className={styles.pathWhere}>{step.where}</span>

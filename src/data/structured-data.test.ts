@@ -21,5 +21,5 @@ it("lists the home page, each case study and each post at their canonical addres
   // Escaped for XML: a bare "&" would make the whole sitemap invalid.
   expect(urls).toContain(`${siteUrl}/?panel=work&amp;project=lerobot-state-atlas`);
   expect(urls).toContain(`${siteUrl}/?panel=writing&amp;post=measure-search-changes`);
-  expect(urls).toHaveLength(1 + 3 + 3);
+  expect(urls).toHaveLength(1 + 5 + 5);
 });

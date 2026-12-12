@@ -4,7 +4,6 @@ export const siteName = "Omprakash Sahani";
 export const siteTitle = "Omprakash Sahani — Software Engineer, ML Systems";
 export const siteDescription =
   "Portfolio of Omprakash Sahani, a software engineer in ML systems, building robot-learning data tools, evaluation and search systems.";
-export const availability = "Open to roles and research collaborations in ML systems, robotics, search and AI evaluation.";
 // The link-preview card (src/app/opengraph-image.png). Next adds it to the home page by itself;
 // project and post links set their own Open Graph data, so they name it explicitly.
 export const socialImage = {
